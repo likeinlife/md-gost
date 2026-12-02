@@ -4,12 +4,14 @@ output = "example.docx"
 prefer_vector = true
 
 chapters = [
+  "inserts/title.docx",
   "01_INTRO.md",
   "02_CHAPTER_1.md",
   "03_REFERENCES.md",
   "04_APPENDIX_A.md",
   "05_APPENDIX_B.md",
   "06_APPENDIX_C.md",
+  "inserts/checklist.docx",
 ]
 
 # Presence of the [frame] table enables the GOST frame (рамка + основная надпись).
@@ -20,6 +22,5 @@ checker = "Петров П.П."
 title = "Демонстрационный отчёт по инструменту md-to-gost"
 org = "ДГТУ, кафедра «ИТ»"
 designation = "ДП.090301.001"
-sheets = "15"
-first_sheet = "1"
+sheets = "17"
 page_start = 1

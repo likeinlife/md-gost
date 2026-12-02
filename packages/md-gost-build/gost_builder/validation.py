@@ -3,6 +3,7 @@
 import re
 import shutil
 import sys
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,11 +39,11 @@ def preflight(src: Path, manifest: Manifest) -> Preflight:
     """Fail early, with a usable message, instead of deep inside pandoc."""
     pandoc = _pandoc()
     plantuml = None
-    if _has_diagrams(src, manifest.chapters):
+    if _has_diagrams(src, manifest.markdown):
         plantuml = resolve_plantuml()
         _warn_graphviz()
     if manifest.number_sections:
-        _check_manual_numbers(src, manifest.chapters)
+        _check_manual_numbers(src, manifest.markdown)
     return Preflight(pandoc=pandoc, plantuml=plantuml)
 
 
@@ -87,3 +88,15 @@ def _check_manual_numbers(src: Path, chapters: list[str]) -> None:
             + "\n  Drop the numbers from the source — the build assigns them. A "
             "section that must stay unnumbered is marked `{-}`.",
         )
+
+
+def verify_output(output: Path) -> None:
+    """Check the final ZIP and report its media count."""
+    sys.stdout.write("==> Verifying integrity\n")
+    with zipfile.ZipFile(output) as archive:
+        damaged = archive.testzip()
+        if damaged is not None:
+            message = f"corrupt archive member: {damaged}"
+            raise BuildError(message)
+        media = [name for name in archive.namelist() if name.startswith("word/media/")]
+    sys.stdout.write(f"OK: embedded media: {len(media)}\n")

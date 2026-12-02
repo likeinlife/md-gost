@@ -117,7 +117,9 @@ Chapter order lives in the document's `book.toml`, **not** in the directory stru
 Only files listed in `chapters` are built; any other `.md` is ignored. A new chapter
 file must be added to that list or it silently will not appear.
 
-- `chapters` — required, ordered list of `.md` files.
+- `chapters` — required, ordered list of `.md` and `.docx` files. DOCX entries
+  are merged as native Word sections after formatting the Markdown chapters.
+  Only generated pages receive the configured GOST frame.
 - `output` — output file name, default `output.docx`.
 - `toc` — default `true`. A one-chapter document often sets `toc = false`.
   `example/` leaves the default on.

@@ -69,6 +69,16 @@ def test_cascade_refreshes_after_config_saves(tmp_path: Path) -> None:
 
 
 class TestDiskChanges:
+    def test_docx_chapter_is_not_loaded_as_markdown(self, tmp_path: Path) -> None:
+        title = "Титул.DOCX"
+        (tmp_path / title).write_bytes(b"PK\xff\xfe")
+        _manifest(tmp_path, title, CHAPTER, SOURCE)
+        books = _snapshot(tmp_path, {tmp_path / CHAPTER: REFERENCE, tmp_path / SOURCE: DEFINITION})
+        work = books.load(tmp_path / MANIFEST).work
+        assert title in work.chapters
+        assert [document.path.name for document in work.docs] == [CHAPTER, SOURCE]
+        assert not _missing(books, tmp_path / CHAPTER)
+
     def test_unopened_chapter_tracks_disk_changes(self, tmp_path: Path) -> None:
         _manifest(tmp_path, CHAPTER, SOURCE)
         prose = tmp_path / CHAPTER

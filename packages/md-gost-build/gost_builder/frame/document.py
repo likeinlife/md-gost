@@ -8,9 +8,9 @@ from gost_builder.frame.headers import build_headers
 from gost_builder.frame.settings import load_params
 
 
-def add_frame(path: Path, manifest: Path) -> None:
+def add_frame(path: Path, manifest: Path, *, continuous: bool = False) -> None:
     """Insert the frame and its stamp fields using settings from book.toml."""
-    settings = load_params(manifest)
+    settings = load_params(manifest, continuous=continuous)
     headers = build_headers(settings)
     members = read_package(path)
     update_package(members, settings, headers)

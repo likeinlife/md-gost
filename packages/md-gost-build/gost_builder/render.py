@@ -5,9 +5,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from gost_builder.inserts.order import ChapterOrder
 from gost_builder.manifest import Manifest
 from gost_builder.plantuml_cmd import PlantUML
 from gost_builder.reference.template import style_reference
+from gost_builder.validation import Preflight
 
 PACKAGE = Path(__file__).resolve().parent
 GENERATED_IMAGES = (
@@ -60,15 +62,20 @@ def _filter_environment(
     return environment
 
 
-def render(pandoc: str, src: Path, manifest: Manifest, plantuml: PlantUML | None) -> Path:
-    """Handle render."""
-    work = src / ".md-to-gost"
+def render(
+    src: Path,
+    manifest: Manifest,
+    ready: Preflight,
+    order: ChapterOrder,
+    output: Path,
+) -> None:
+    """Render all Markdown chapters together, including markers for interior inserts."""
+    work = output.parent if order.sources else src / ".md-to-gost"
     images = _image_directory(work)
     sys.stdout.write("==> Generating GOST reference template\n")
-    reference = _reference(pandoc, work)
-    output = (src / manifest.output).resolve()
+    reference = _reference(ready.pandoc, work)
     arguments = [
-        pandoc,
+        ready.pandoc,
         "--from=markdown",
         "--to=docx",
         "--output",
@@ -81,12 +88,11 @@ def render(pandoc: str, src: Path, manifest: Manifest, plantuml: PlantUML | None
     ]
     if manifest.toc:
         arguments.extend(["--toc", "--toc-depth=2", "--metadata", "toc-title=Содержание"])
-    arguments.extend(str(src / chapter) for chapter in manifest.chapters)
+    arguments.extend(map(str, order.inputs))
     sys.stdout.write("==> Running pandoc\n")
     subprocess.run(
         arguments,
         cwd=src,
-        env=_filter_environment(images, manifest, plantuml),
+        env=_filter_environment(images, manifest, ready.plantuml),
         check=True,
     )
-    return output

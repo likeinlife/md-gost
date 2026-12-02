@@ -26,6 +26,7 @@ include-package-data = false
 packages = [
     "gost_builder",
     "gost_builder.frame",
+    "gost_builder.inserts",
     "gost_builder.reference",
     "gost_builder.postprocess",
     "gost_builder.postprocess.tables",

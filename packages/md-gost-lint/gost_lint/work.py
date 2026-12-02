@@ -20,6 +20,10 @@ DocumentDefinitions = tuple[Document, DefinitionMap]
 DocumentLoader = Callable[[Path, Path], Document | None]
 
 
+def _is_markdown(name: str) -> bool:
+    return Path(name).suffix.lower() == ".md"
+
+
 def load_chapter(path: Path, root: Path) -> Document | None:
     """Load chapter."""
     return Document.load(path, root) if path.is_file() else None
@@ -54,7 +58,8 @@ class Work:
         """Build from manifest."""
         cfg = tomllib.loads(manifest.read_text(encoding="utf-8"))
         chapters = _manifest_chapters(cfg)
-        loaded = (loader(manifest.parent / name, repo_root) for name in chapters)
+        markdown = filter(_is_markdown, chapters)
+        loaded = (loader(manifest.parent / name, repo_root) for name in markdown)
         docs = list(filter(None, loaded))
         return cls(
             manifest.parent,
@@ -111,7 +116,8 @@ class Work:
 
     def is_lab(self) -> bool:
         """One chapter, no table of contents — the shape every lab here has."""
-        return len(self.chapters) == 1 and not self.toc
+        chapters = list(filter(_is_markdown, self.chapters))
+        return len(chapters) == 1 and not self.toc
 
     def definitions(self) -> list[DocumentDefinitions]:
         """Handle definitions."""

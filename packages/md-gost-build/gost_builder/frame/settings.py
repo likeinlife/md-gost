@@ -21,12 +21,14 @@ DEFAULTS = MappingProxyType(
 )
 
 
-def load_params(manifest: Path) -> FrameSettings:
+def load_params(manifest: Path, *, continuous: bool = False) -> FrameSettings:
     """Load params."""
     with manifest.open("rb") as source_file:
         cfg = tomllib.load(source_file)
     frame = cfg.get("frame")
     frame_settings = dict(DEFAULTS)
+    if continuous:
+        frame_settings.pop("first_sheet")
     if isinstance(frame, dict):
         _warn_unknown_keys(frame)
         frame_settings.update(_known_frame_settings(frame))

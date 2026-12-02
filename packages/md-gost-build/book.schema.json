@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "chapters": {
-      "description": "Файлы глав в порядке сборки.",
+      "description": "Файлы .md и .docx в порядке сборки.",
       "type": "array",
       "items": {
         "type": "string"
