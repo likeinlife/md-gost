@@ -7,10 +7,11 @@ from types import MappingProxyType
 from typing import Any
 
 from gost_builder.frame.settings import DEFAULTS
-from gost_builder.manifest import Manifest
+from gost_builder.manifest import MAX_TOC_DEPTH, MIN_TOC_DEPTH, PAGE_NUMBER_PATTERN, Manifest
 
 TYPE = "type"
-SCALAR_TYPES: MappingProxyType[Any, str] = MappingProxyType({str: "string", bool: "boolean"})
+STRING = "string"
+SCALAR_TYPES: MappingProxyType[Any, str] = MappingProxyType({str: STRING, bool: "boolean"})
 SCHEMA_PATH = Path(__file__).resolve().parent / "book.schema.json"
 
 
@@ -20,13 +21,10 @@ def make_schema() -> dict[str, Any]:
     required = []
     for manifest_field in fields(Manifest):
         name = manifest_field.name
-        schema: dict[str, Any] = {"description": manifest_field.metadata["description"]}
-        if name == "chapters":
-            schema.update({TYPE: "array", "items": {TYPE: "string"}, "minItems": 1})
-        elif name == "frame":
-            schema["oneOf"] = [{TYPE: "boolean"}, _frame_schema()]
-        else:
-            schema[TYPE] = SCALAR_TYPES[manifest_field.type]
+        schema = {
+            "description": manifest_field.metadata["description"],
+            **_field_schema(name, manifest_field.type),
+        }
         if manifest_field.default is MISSING:
             required.append(name)
         else:
@@ -43,10 +41,22 @@ def make_schema() -> dict[str, Any]:
     }
 
 
+def _field_schema(name: str, annotation: type | str) -> dict[str, Any]:
+    if name == "chapters":
+        return {TYPE: "array", "items": {TYPE: STRING}, "minItems": 1}
+    if name == "frame":
+        return {"oneOf": [{TYPE: "boolean"}, _frame_schema()]}
+    if name == "page_numbers":
+        return {"oneOf": [{TYPE: "boolean"}, {TYPE: STRING, "pattern": PAGE_NUMBER_PATTERN}]}
+    if name == "toc_depth":
+        return {TYPE: "integer", "minimum": MIN_TOC_DEPTH, "maximum": MAX_TOC_DEPTH}
+    return {TYPE: SCALAR_TYPES[annotation]}
+
+
 def _frame_schema() -> dict[str, Any]:
     properties: dict[str, Any] = {}
     for name, default in DEFAULTS.items():
-        properties[name] = {TYPE: ["string", "integer"], "default": default}
+        properties[name] = {TYPE: [STRING, "integer"], "default": default}
     return {TYPE: "object", "properties": properties, "additionalProperties": False}
 
 

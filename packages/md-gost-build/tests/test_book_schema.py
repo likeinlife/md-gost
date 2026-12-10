@@ -59,11 +59,25 @@ def test_empty_frame_table_enables_frame(tmp_path: Path) -> None:
     assert load_manifest(tmp_path).frame
 
 
-def test_vector_preference_requires_boolean(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "option",
+    [
+        'prefer_vector = "false"',
+        "toc_depth = 0",
+        "toc_depth = 7",
+        "toc_depth = true",
+        'toc_depth = "4"',
+        "page_numbers = 1",
+        'page_numbers = "P-PREFIX-N"',
+        'page_numbers = "{page}-{page}"',
+        r'page_numbers = "{page}\n"',
+    ],
+)
+def test_invalid_layout_options(tmp_path: Path, option: str) -> None:
     (tmp_path / "chapter.md").write_text("# Тест\n", encoding=ENCODING)
     (tmp_path / "book.toml").write_text(
-        'chapters = ["chapter.md"]\nprefer_vector = "false"\n',
+        f'chapters = ["chapter.md"]\n{option}\n',
         encoding=ENCODING,
     )
-    with pytest.raises(BuildError, match="prefer_vector"):
+    with pytest.raises(BuildError, match=option.partition(" ")[0]):
         load_manifest(tmp_path)

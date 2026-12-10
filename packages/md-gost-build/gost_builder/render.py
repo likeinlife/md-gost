@@ -87,7 +87,9 @@ def render(
         str(reference),
     ]
     if manifest.toc:
-        arguments.extend(["--toc", "--toc-depth=2", "--metadata", "toc-title=Содержание"])
+        arguments.extend(
+            ["--toc", f"--toc-depth={manifest.toc_depth}", "--metadata", "toc-title=Содержание"],
+        )
     arguments.extend(map(str, order.inputs))
     sys.stdout.write("==> Running pandoc\n")
     subprocess.run(

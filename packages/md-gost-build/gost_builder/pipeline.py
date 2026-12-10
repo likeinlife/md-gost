@@ -10,6 +10,7 @@ from gost_builder.inserts.order import ChapterOrder
 from gost_builder.lint import lint_docx, lint_markdown
 from gost_builder.manifest import MANIFEST, Manifest, load_manifest
 from gost_builder.postprocess.document import postprocess
+from gost_builder.postprocess.page_numbers import add_page_numbers
 from gost_builder.render import render
 from gost_builder.validation import preflight, verify_output
 
@@ -60,4 +61,6 @@ def _generate(
     if manifest.frame:
         sys.stdout.write("==> Adding GOST frame (рамка + основная надпись)\n")
         add_frame(output, src / MANIFEST, continuous=bool(order.sources))
+    if manifest.page_numbers:
+        add_page_numbers(output, setting=manifest.page_numbers, framed=manifest.frame)
     lint_docx(output)

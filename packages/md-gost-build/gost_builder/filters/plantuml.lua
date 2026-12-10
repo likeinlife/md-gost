@@ -52,6 +52,7 @@ local bib_order = {}   -- list of "bib:key" in citation order
 -- formatting itself lives in that one place.
 local STYLE_FIG_CAPTION = "GOSTImageCaption"
 local STYLE_TBL_CAPTION = "GOSTTableCaption"
+local STYLE_TBL_LABEL = "GOSTTableLabel"
 local STYLE_BIBLIOGRAPHY = "GOSTBibliography"
 local STYLE_FORMULA = "GOSTFormula"
 local STYLE_FORMULA_NUMBER = "GOSTFormulaNumber"
@@ -564,9 +565,12 @@ local function table_caption(label, text)
   if not text or text == "" then
     text = "Таблица"
   end
-  return styled_para(
-    string.format("Таблица %d %s %s", tbl_counter, CAPTION_DASH, text),
-    STYLE_TBL_CAPTION)
+  local word = pandoc.Span({ pandoc.Str("Таблица") },
+    pandoc.Attr("", {}, { ["custom-style"] = STYLE_TBL_LABEL }))
+  local caption = pandoc.Para({
+    word, pandoc.Space(), pandoc.Str(string.format("%d %s %s", tbl_counter, CAPTION_DASH, text)),
+  })
+  return styled_div({ caption }, STYLE_TBL_CAPTION)
 end
 
 local EQ_MARKER = "^%s*<!%-%-%s*#(eq:%S+)%s*(.-)%s*%-%->%s*$"
