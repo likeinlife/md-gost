@@ -1,11 +1,13 @@
 """Apply shared body, heading, code, and page settings."""
 
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Cm
 
 from gost_builder.reference import constants
 from gost_builder.reference.formatting import find_style, force_tnr, set_font, set_para
+from gost_builder.reference.toc import format_toc_entry
 
 HEADING_STYLES = (
     ("Heading 1", constants.HEADING_FONT_SIZE, constants.HEADING_SPACE_BEFORE_PT, 6),
@@ -69,10 +71,18 @@ def _format_heading(style: constants.Style, size: int, before: int, after: int) 
 
 
 def apply_toc_style(styles: constants.Style) -> None:
-    """Заголовок «Содержание»: чёрный, жирный, по центру."""
+    """Заголовок «Содержание» и строки оглавления с висячим отступом."""
     style = find_style(styles, "TOC Heading")
     if style is not None:
         _format_toc_heading(style)
+    normal = find_style(styles, "Normal")
+    for level in range(1, constants.TOC_ENTRY_LEVELS + 1):
+        entry = find_style(styles, f"toc {level}")
+        if entry is None:
+            entry = styles.add_style(f"toc {level}", WD_STYLE_TYPE.PARAGRAPH)
+            if normal is not None:
+                entry.base_style = normal
+        format_toc_entry(entry, level)
 
 
 def _format_toc_heading(style: constants.Style) -> None:

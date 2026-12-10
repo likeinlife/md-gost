@@ -145,6 +145,30 @@
         "course-paper",
         "other"
       ]
+    },
+    "front": {
+      "description": "Титул, задание и аннотация ВКР. Содержание ставится после аннотации.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Файл титульного листа, .docx."
+        },
+        "assignment": {
+          "type": "string",
+          "description": "Файл бланка задания, .docx."
+        },
+        "annotation": {
+          "type": "string",
+          "description": "Файл аннотации, .md или .docx."
+        }
+      },
+      "required": [
+        "title",
+        "assignment",
+        "annotation"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -178,6 +202,46 @@
       "then": {
         "required": [
           "profile"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "work_type": {
+            "enum": [
+              "vkr-bachelor",
+              "vkr-other"
+            ]
+          }
+        },
+        "required": [
+          "work_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "front"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "front"
+        ]
+      },
+      "then": {
+        "properties": {
+          "work_type": {
+            "enum": [
+              "vkr-bachelor",
+              "vkr-other"
+            ]
+          }
+        },
+        "required": [
+          "work_type"
         ]
       }
     }

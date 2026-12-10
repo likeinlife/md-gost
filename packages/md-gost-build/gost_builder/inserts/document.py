@@ -4,8 +4,8 @@ from dataclasses import replace
 from pathlib import Path
 
 from docx import Document
-from lxml import etree
 from lxml.etree import _Element as Element
+from lxml.etree import fromstring
 
 from gost_builder.frame.archive import read_package, write_package
 from gost_builder.frame.sections import word_tag
@@ -41,7 +41,7 @@ def _page_start(body: Element) -> int | None:
 
 
 def _assemble(host: dict[str, bytes], headers: SectionHeaders, order: ChapterOrder) -> None:
-    document = etree.fromstring(host[format_parts.DOCUMENT])
+    document = fromstring(host[format_parts.DOCUMENT])
     body = document_body(document)
     importer = ChapterImporter(host, DocumentIds.from_document(document, host))
     bodies, parities = importer.load(order.sources)
@@ -56,10 +56,12 @@ def _assemble(host: dict[str, bytes], headers: SectionHeaders, order: ChapterOrd
     host[format_parts.DOCUMENT] = opc.xml_bytes(document)
 
 
-def insert_documents(output: Path, order: ChapterOrder) -> None:
+def insert_documents(output: Path, order: ChapterOrder, *, hide_front: bool = False) -> None:
     """Join the completed Markdown package and the inserted documents in manifest order."""
     headers = _prepare_headers(output)
     host = read_package(output)
     _assemble(host, headers, order)
     verify.verify_relationships(host)
     write_package(output, host)
+    if hide_front:
+        verify.hide_front_page_numbers(output)

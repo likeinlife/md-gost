@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 from gost_builder.errors import BuildError
+from gost_builder.front import NAMED_ITEM_DEPTH, VKR_TYPES, Front, read_front
 from gost_builder.profile import Profile, Setting, WorkType, read_choice
 
 DESCRIPTION = "description"
@@ -50,6 +51,12 @@ class Manifest:
         default=None,
         metadata={DESCRIPTION: "Вид письменной работы. Обязателен, когда выбран профиль ДГТУ."},
     )
+    front: Front | None = field(
+        default=None,
+        metadata={
+            DESCRIPTION: "Титул, задание и аннотация ВКР. Содержание ставится после аннотации.",
+        },
+    )
 
     def __post_init__(self) -> None:
         """Check page numbers, the table of contents, and the DSTU profile."""
@@ -60,6 +67,14 @@ class Manifest:
             chosen[Setting.WORK_TYPE] = str(self.work_type)
         read_choice(chosen)
         depth = self.toc_depth
+        if (
+            self.front is not None
+            and isinstance(depth, int)
+            and not isinstance(depth, bool)
+            and depth < NAMED_ITEM_DEPTH
+        ):
+            depth = NAMED_ITEM_DEPTH
+            object.__setattr__(self, "toc_depth", depth)
         if (
             isinstance(depth, bool)
             or not isinstance(depth, int)
@@ -99,23 +114,27 @@ def load_manifest(src: Path) -> Manifest:
             f'    output = "thesis.docx"\n'
             f'    chapters = ["INTRO.md", "CHAPTER_1.md", "REFERENCES.md"]',
         )
-    with path.open("rb") as source_file:
-        cfg = tomllib.load(source_file)
+    cfg = tomllib.loads(path.read_text(encoding="utf-8"))
     if not isinstance(cfg.get("prefer_vector", Manifest.prefer_vector), bool):
         _fail(f"{MANIFEST}: `prefer_vector` must be true or false")
     profile, work_type = read_choice(cfg)
+    chapters = _validated_chapters(cfg, src, _validated_output(cfg))
     return Manifest(
-        chapters=_validated_chapters(cfg, src, _validated_output(cfg)),
+        chapters=chapters,
         output=_validated_output(cfg),
         frame=_frame_enabled(cfg),
         toc=bool(cfg.get("toc", Manifest.toc)),
-        toc_depth=cfg.get("toc_depth", Manifest.toc_depth),
+        toc_depth=cfg.get(
+            "toc_depth",
+            NAMED_ITEM_DEPTH if work_type in VKR_TYPES else Manifest.toc_depth,
+        ),
         page_numbers=cfg.get("page_numbers", Manifest.page_numbers),
         number_sections=bool(cfg.get("number_sections", Manifest.number_sections)),
         prefer_vector=cfg.get("prefer_vector", Manifest.prefer_vector),
         page_break_before_h1=bool(cfg.get("page_break_before_h1", Manifest.page_break_before_h1)),
         profile=profile,
         work_type=work_type,
+        front=read_front(cfg, work_type, chapters),
     )
 
 

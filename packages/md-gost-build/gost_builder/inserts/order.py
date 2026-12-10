@@ -7,7 +7,15 @@ from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.frame.sections import word_tag
+from gost_builder.manifest import Manifest
 from gost_builder.ooxml import WORD_NAMESPACE
+
+
+def _chapter_path(src: Path, name: str) -> Path:
+    path = Path(name)
+    if path.is_absolute():
+        return path
+    return src / name
 
 
 def _marker(index: int) -> Element:
@@ -28,11 +36,22 @@ class ChapterOrder:
     trailing: list[int] = field(default_factory=list)
 
     @classmethod
-    def prepare(cls, src: Path, chapters: list[str], work: Path) -> "ChapterOrder":
+    def prepare(
+        cls,
+        src: Path,
+        chapters: list[str],
+        work: Path,
+        manifest: Manifest | None = None,
+    ) -> "ChapterOrder":
         """Write a raw OpenXML placeholder only for inserts between Markdown chapters."""
+        if manifest is not None:
+            # Imported lazily: front_render renders through this module.
+            from gost_builder.front_render import chapters_with_annotation  # noqa: PLC0415
+
+            chapters = chapters_with_annotation(src, manifest, work)
         order = cls()
         for name in chapters:
-            path = src / name
+            path = _chapter_path(src, name)
             if path.suffix.lower() == ".docx":
                 indices = order.trailing if order.inputs else order.leading
                 indices.append(len(order.sources))

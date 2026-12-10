@@ -36,12 +36,14 @@ def _staging_directory(src: Path) -> tempfile.TemporaryDirectory[str]:
 
 
 def _build_staged(src: Path, manifest: Manifest, staged: Path, *, lint_enabled: bool) -> None:
-    order = ChapterOrder.prepare(src, manifest.chapters, staged.parent)
+    if lint_enabled and manifest.markdown:
+        lint_markdown(src, manifest.markdown)
+    order = ChapterOrder.prepare(src, manifest.chapters, staged.parent, manifest)
     if order.inputs:
-        _generate(src, manifest, order, staged, lint_enabled=lint_enabled)
+        _generate(src, manifest, order, staged, lint_enabled=False)
     if order.sources:
         sys.stdout.write("==> Inserting native DOCX chapters\n")
-        insert_documents(staged, order)
+        insert_documents(staged, order, hide_front=manifest.front is not None)
 
 
 def _generate(

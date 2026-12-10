@@ -13,10 +13,17 @@ ROOT = Path(__file__).resolve().parents[3]
 CHAPTER = "chapter.md"
 
 
-def _write_work(directory: Path, options: str) -> None:
-    (directory / CHAPTER).write_text("# Тема\n\nТекст.\n", encoding=ENCODING)
-    listing = f'chapters = ["{CHAPTER}"]\n'
-    (directory / MANIFEST).write_text(options + listing, encoding=ENCODING)
+def _quote(name: str) -> str:
+    return f'"{name}"'
+
+
+def _write_work(directory: Path, options: str, chapters: list[str] | None = None) -> None:
+    names = chapters or [CHAPTER]
+    for name in names:
+        (directory / name).write_text("# Тема\n\nТекст.\n", encoding=ENCODING)
+    quoted = ", ".join(map(_quote, names))
+    text = f"chapters = [{quoted}]\n{options}"
+    (directory / MANIFEST).write_text(text, encoding=ENCODING)
 
 
 def _line(key: Setting, literal: str, *, quoted: bool) -> str:
@@ -39,11 +46,23 @@ def test_example_document_has_no_profile() -> None:
 
 @pytest.mark.parametrize("work_type", list(WorkType))
 def test_dstu_profile_accepts_each_work_type(tmp_path: Path, work_type: WorkType) -> None:
-    options = (
+    options = [
         _line(Setting.PROFILE, Profile.DSTU.value, quoted=True),
         _line(Setting.WORK_TYPE, work_type.value, quoted=True),
-    )
-    _write_work(tmp_path, "".join(options))
+    ]
+    chapters = [CHAPTER]
+    if work_type in {WorkType.VKR_BACHELOR, WorkType.VKR_OTHER}:
+        chapters = ["title.docx", "task.docx", "annotation.md", CHAPTER]
+        options.extend(
+            [
+                "[frame]\n",
+                "[front]\n",
+                'title = "title.docx"\n',
+                'assignment = "task.docx"\n',
+                'annotation = "annotation.md"\n',
+            ],
+        )
+    _write_work(tmp_path, "".join(options), chapters)
     manifest = load_manifest(tmp_path)
     assert manifest.profile is Profile.DSTU
     assert manifest.work_type is work_type
