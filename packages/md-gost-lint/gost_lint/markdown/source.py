@@ -12,6 +12,7 @@ from gost_lint.markdown.refs import LabelSpan, declaration, line_key_spans
 from gost_lint.markdown.syntax import source_lines
 from gost_lint.markdown.types import Block
 from gost_lint.paths import relative_path
+from gost_lint.profile import Profile, WorkType
 
 
 @dataclass
@@ -23,6 +24,8 @@ class DocumentSource:
     text: str
     lines: list[str]
     blocks: list[Block]
+    profile: Profile | None = None
+    work_type: WorkType | None = None
 
     @classmethod
     def load(cls, path: Path, root: Path) -> Self:

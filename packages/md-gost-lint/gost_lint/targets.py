@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from gost_lint.diagram import is_diagram
+from gost_lint.profile import ManifestError
 from gost_lint.work import Work, find_manifests
 
 
@@ -10,6 +11,7 @@ class Targets:
     """Path validation and work discovery operations."""
 
     lintable = (".md", ".puml", ".iuml")
+    manifest_error = ManifestError
 
     def check_targets(self, paths: list[Path]) -> list[str]:
         """Check targets."""

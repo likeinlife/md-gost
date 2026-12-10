@@ -199,7 +199,11 @@ def run_lint(request: LintRequest, *, listing: bool) -> int:
     rules = load_rules()
     if listing:
         return Options().list_rules(rules)
-    return Command(request, rules).run()
+    try:
+        return Command(request, rules).run()
+    except Targets.manifest_error as exc:
+        sys.stderr.write(f"md-lint: {exc}\n")
+        return USAGE_ERROR
 
 
 def run_cli(argv: list[str] | None = None) -> int:

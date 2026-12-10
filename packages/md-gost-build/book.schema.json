@@ -127,10 +127,59 @@
       "description": "Начинать заголовки первого уровня с новой страницы.",
       "type": "boolean",
       "default": true
+    },
+    "profile": {
+      "description": "Профиль оформления. Для правил ДГТУ 2026 укажите dstu-2026.",
+      "type": "string",
+      "enum": [
+        "dstu-2026"
+      ]
+    },
+    "work_type": {
+      "description": "Вид письменной работы. Обязателен, когда выбран профиль ДГТУ.",
+      "type": "string",
+      "enum": [
+        "vkr-bachelor",
+        "vkr-other",
+        "course-project",
+        "course-paper",
+        "other"
+      ]
     }
   },
   "required": [
     "chapters"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "const": "dstu-2026"
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "then": {
+        "required": [
+          "work_type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "work_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "profile"
+        ]
+      }
+    }
+  ]
 }

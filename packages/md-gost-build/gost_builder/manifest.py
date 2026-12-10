@@ -4,9 +4,10 @@ import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from gost_builder.errors import BuildError
+from gost_builder.profile import Profile, Setting, WorkType, read_choice
 
 DESCRIPTION = "description"
 MANIFEST = "book.toml"
@@ -41,9 +42,23 @@ class Manifest:
         default=True,
         metadata={DESCRIPTION: "Начинать заголовки первого уровня с новой страницы."},
     )
+    profile: Profile | None = field(
+        default=None,
+        metadata={DESCRIPTION: "Профиль оформления. Для правил ДГТУ 2026 укажите dstu-2026."},
+    )
+    work_type: WorkType | None = field(
+        default=None,
+        metadata={DESCRIPTION: "Вид письменной работы. Обязателен, когда выбран профиль ДГТУ."},
+    )
 
     def __post_init__(self) -> None:
-        """Check the configuration for page numbers and the table of contents."""
+        """Check page numbers, the table of contents, and the DSTU profile."""
+        chosen: dict[str, str] = {}
+        if self.profile is not None:
+            chosen[Setting.PROFILE] = str(self.profile)
+        if self.work_type is not None:
+            chosen[Setting.WORK_TYPE] = str(self.work_type)
+        read_choice(chosen)
         depth = self.toc_depth
         if (
             isinstance(depth, bool)
@@ -68,7 +83,7 @@ class Manifest:
         return [name for name in self.chapters if Path(name).suffix.lower() == ".md"]
 
 
-def _fail(text: str) -> None:
+def _fail(text: str) -> NoReturn:
     raise BuildError(text)
 
 
@@ -86,20 +101,21 @@ def load_manifest(src: Path) -> Manifest:
         )
     with path.open("rb") as source_file:
         cfg = tomllib.load(source_file)
-    output = _validated_output(cfg)
-    prefer_vector = cfg.get("prefer_vector", Manifest.prefer_vector)
-    if not isinstance(prefer_vector, bool):
+    if not isinstance(cfg.get("prefer_vector", Manifest.prefer_vector), bool):
         _fail(f"{MANIFEST}: `prefer_vector` must be true or false")
+    profile, work_type = read_choice(cfg)
     return Manifest(
-        chapters=_validated_chapters(cfg, src, output),
-        output=output,
+        chapters=_validated_chapters(cfg, src, _validated_output(cfg)),
+        output=_validated_output(cfg),
         frame=_frame_enabled(cfg),
         toc=bool(cfg.get("toc", Manifest.toc)),
         toc_depth=cfg.get("toc_depth", Manifest.toc_depth),
         page_numbers=cfg.get("page_numbers", Manifest.page_numbers),
         number_sections=bool(cfg.get("number_sections", Manifest.number_sections)),
-        prefer_vector=prefer_vector,
+        prefer_vector=cfg.get("prefer_vector", Manifest.prefer_vector),
         page_break_before_h1=bool(cfg.get("page_break_before_h1", Manifest.page_break_before_h1)),
+        profile=profile,
+        work_type=work_type,
     )
 
 
