@@ -1,8 +1,13 @@
 """Set borders, alignment, and automatic sizing for Word tables."""
 
+from typing import Any
+
 from docx.table import Table
 
 from gost_builder.ooxml import WORD_TAG_PREFIX
+
+# A4 content width shared by default GOST margins and the DSTU frame pgMar.
+TEXT_WIDTH_TWIPS = 9639
 
 
 def table_borders(table: Table) -> None:
@@ -23,9 +28,36 @@ def table_borders(table: Table) -> None:
 
 
 def autofit_table(table: Table) -> None:
-    """Handle autofit table."""
+    """Force the table to the full text width between the page margins.
+
+    Pandoc writes a narrow ``tblGrid``. With ``autofit``, Word then shrinks to
+    that preferred width, so the table sits against the leading margin (and the
+    GOST frame) instead of spanning the body. Prefer a fixed 100% width and an
+    equal column grid that adds up to the text area.
+    """
     properties = table._tbl.tblPr
-    table.autofit = True
+    _set_width_and_layout(properties)
+    _equalize_grid(table)
+    _clear_cell_widths(table)
+
+
+def align_table_to_margins(table: Table) -> None:
+    """Pin the table to the text margins (same left edge as body and caption)."""
+    properties = table._tbl.tblPr
+    alignment = properties.find(f"{WORD_TAG_PREFIX}jc")
+    if alignment is None:
+        alignment = properties.makeelement(f"{WORD_TAG_PREFIX}jc", {})
+        properties.append(alignment)
+    alignment.set(f"{WORD_TAG_PREFIX}val", "left")
+    indent = properties.find(f"{WORD_TAG_PREFIX}tblInd")
+    if indent is None:
+        indent = properties.makeelement(f"{WORD_TAG_PREFIX}tblInd", {})
+        properties.append(indent)
+    indent.set(f"{WORD_TAG_PREFIX}w", "0")
+    indent.set(f"{WORD_TAG_PREFIX}type", "dxa")
+
+
+def _set_width_and_layout(properties: Any) -> None:
     width = properties.find(f"{WORD_TAG_PREFIX}tblW")
     if width is None:
         width = properties.makeelement(f"{WORD_TAG_PREFIX}tblW", {})
@@ -33,22 +65,34 @@ def autofit_table(table: Table) -> None:
     width.set(f"{WORD_TAG_PREFIX}w", "5000")
     width.set(f"{WORD_TAG_PREFIX}type", "pct")
     layout = properties.find(f"{WORD_TAG_PREFIX}tblLayout")
-    if layout is not None:
-        layout.set(f"{WORD_TAG_PREFIX}type", "autofit")
+    if layout is None:
+        layout = properties.makeelement(f"{WORD_TAG_PREFIX}tblLayout", {})
+        properties.append(layout)
+    layout.set(f"{WORD_TAG_PREFIX}type", "fixed")
+
+
+def _equalize_grid(table: Table) -> None:
+    grid = table._tbl.find(f"{WORD_TAG_PREFIX}tblGrid")
+    if grid is None:
+        return
+    columns = list(grid.findall(f"{WORD_TAG_PREFIX}gridCol"))
+    if not columns:
+        return
+    _write_equal_widths(columns)
+
+
+def _write_equal_widths(columns: list[Any]) -> None:
+    share, remainder = divmod(TEXT_WIDTH_TWIPS, len(columns))
+    for index, column in enumerate(columns):
+        extra = remainder if index == 0 else 0
+        column.set(f"{WORD_TAG_PREFIX}w", str(share + extra))
+
+
+def _clear_cell_widths(table: Table) -> None:
     for row in table.rows:
         for cell in row.cells:
-            properties = cell._tc.get_or_add_tcPr()
-            width = properties.find(f"{WORD_TAG_PREFIX}tcW")
-            if width is not None:
-                width.set(f"{WORD_TAG_PREFIX}w", "0")
-                width.set(f"{WORD_TAG_PREFIX}type", "auto")
-
-
-def center_table(table: Table) -> None:
-    """Handle center table."""
-    properties = table._tbl.tblPr
-    alignment = properties.find(f"{WORD_TAG_PREFIX}jc")
-    if alignment is None:
-        alignment = properties.makeelement(f"{WORD_TAG_PREFIX}jc", {})
-        properties.append(alignment)
-    alignment.set(f"{WORD_TAG_PREFIX}val", "center")
+            cell_properties = cell._tc.get_or_add_tcPr()
+            cell_width = cell_properties.find(f"{WORD_TAG_PREFIX}tcW")
+            if cell_width is not None:
+                cell_width.set(f"{WORD_TAG_PREFIX}w", "0")
+                cell_width.set(f"{WORD_TAG_PREFIX}type", "auto")
