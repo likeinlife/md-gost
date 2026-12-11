@@ -9,6 +9,7 @@ import typer
 
 from gost_builder.errors import BuildError
 from gost_builder.pipeline import build as assemble
+from gost_builder.postprocess.tables.continue_cmd import continue_tables_docx
 from gost_docx_lint import check as check_docx
 from gost_lint.cli import FIXABLE, PATHS_HELP, USAGE_ERROR, LintRequest, run_lint
 from gost_lint.format_run import Session
@@ -17,6 +18,7 @@ from gost_lint.profile import ManifestError
 
 Report = Literal["text", "json"]
 HELP_NAMES = ("-h", "--help")
+BREAK_HELP = "разрыв TABLE:ROW[,ROW...] (индекс таблицы и строки новой страницы)"
 app = typer.Typer(
     name="md-gost",
     help="Сборка, проверка и форматирование Markdown учебных работ.",
@@ -127,6 +129,30 @@ def build(
 def postlint(document: Annotated[Path, typer.Argument(help="готовый .docx")]) -> None:
     """Проверить OOXML собранного документа."""
     raise typer.Exit(check_docx(document))
+
+
+@app.command(name="continue-tables")
+def continue_tables(
+    document: Annotated[Path, typer.Argument(help="готовый .docx")],
+    breaks: Annotated[
+        list[str] | None,
+        typer.Option("--break", help=BREAK_HELP),
+    ] = None,
+) -> None:
+    """Вставить «Продолжение/Окончание таблицы» по известным разрывам страниц.
+
+    Обычный ``build`` этого не делает: без пагинации Word надпись нельзя
+    поставить только на хвост. Передайте ``--break`` для каждой таблицы,
+    которая реально ушла на следующий лист.
+    """
+    if not breaks:
+        sys.stderr.write("md-gost: continue-tables needs at least one --break\n")
+        raise typer.Exit(USAGE_ERROR)
+    try:
+        continue_tables_docx(document, breaks)
+    except (BuildError, OSError, ValueError) as exc:
+        sys.stderr.write(f"md-gost: {exc}\n")
+        raise typer.Exit(1) from exc
 
 
 @app.command()

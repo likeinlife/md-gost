@@ -61,6 +61,7 @@ allowed-confusables = ["А", "Б", "В", "Г", "Д", "Е", "Ж", "З", "И", "Й
 "tests/test_dstu_appendices.py" = ["SLF001"]
 "tests/test_front_build.py" = ["SLF001"]
 "tests/front_samples.py" = ["SLF001"]
+"tests/test_table_continuation.py" = ["SLF001", "ANN401"]
 
 [tool.pyrefly]
 preset = "strict"
