@@ -1,11 +1,10 @@
 # Примеры документов md-gost
 
 Каждый подкаталог — отдельная собираемая работа со своим `book.toml`.
-Исходный [example/](../example/) остаётся полной витриной разметки без профиля
-ДГТУ. Здесь — короткие образцы разных видов работ и опций манифеста.
 
 | Каталог | Профиль | Вид | Что показывает |
 |---------|---------|-----|----------------|
+| [markup/](markup/) | нет | витрина разметки | полный набор приёмов Pandoc/GOST, фикстура golden-теста |
 | [lab/](lab/) | нет | лабораторная / короткий отчёт | `toc = false`, без рамки, номера страниц, сплошные `#` |
 | [course-paper/](course-paper/) | `dstu-2026` | курсовая работа | рамка, списки, таблица, формула, листинг в приложении |
 | [course-project/](course-project/) | `dstu-2026` | курсовой проект | `object_numbering = "section"`, `number_sections` |
@@ -14,6 +13,7 @@
 Сборка из корня репозитория:
 
 ```bash
+uv run md-gost build examples/markup/
 uv run md-gost build examples/lab/
 uv run md-gost build examples/course-paper/
 uv run md-gost build examples/course-project/

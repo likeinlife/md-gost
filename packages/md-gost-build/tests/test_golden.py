@@ -1,4 +1,4 @@
-"""Golden test: example/ must build into exactly the document it built before.
+"""Golden test: examples/markup/ must build into exactly the document it built before.
 
 Run with --update-golden after an intended change to the output.
 """
@@ -16,7 +16,7 @@ pytestmark = [needs_pandoc, pytest.mark.build]
 
 @pytest.fixture(scope="module")
 def example_snapshot(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
-    """Собирает копию example/, а не сам каталог.
+    """Собирает копию examples/markup/, а не сам каталог.
 
     example.docx — файл под контролем версий; прогон тестов не должен его
     переписывать, иначе любой запуск pytest оставляет за собой грязное дерево.
@@ -25,7 +25,7 @@ def example_snapshot(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]
     shutil.copytree(EXAMPLE, work, ignore=shutil.ignore_patterns(".md-to-gost", "example.docx"))
     completed_process = build(work)
     assert completed_process.returncode == 0, (
-        f"example/ не собрался:\n{completed_process.stdout}\n{completed_process.stderr}"
+        f"examples/markup/ не собрался:\n{completed_process.stdout}\n{completed_process.stderr}"
     )
     return snapshot(work / "example.docx")
 

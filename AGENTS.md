@@ -27,8 +27,12 @@ Pandoc, PlantUML and Graphviz live in `INSTALL.md`. Contributor checks live in
 ├── CONTRIBUTING.md            # human contributor checks (Russian)
 ├── CLAUDE.md                  # one line: loads this file
 ├── AGENTS.md
-├── example/                   # demonstration document (book.toml + example.docx)
-├── examples/                  # short samples by work type (lab, course-*, vkr)
+├── examples/                  # buildable sample documents (see examples/README.md)
+│   ├── markup/                # full markup showcase + golden-test fixture
+│   ├── lab/                   # short report without DSTU profile
+│   ├── course-paper/
+│   ├── course-project/
+│   └── vkr-bachelor/
 ├── .claude/skills/gost-doc/   # prose rules for writing chapters
 ├── .claude/skills/gost-config/ # book.toml and mdlint.toml options
 ├── .claude/skills/idef0/      # IDEF0 diagram rules for chapters
@@ -42,16 +46,15 @@ Pandoc, PlantUML and Graphviz live in `INSTALL.md`. Contributor checks live in
 ```
 
 Every directory holding a `book.toml` is an independently buildable document.
-In this repository those directories are `example/` (full markup showcase) and
-`examples/*` (short samples by work type). Files not listed in `chapters`
-are ignored by the build.
+In this repository those directories live under `examples/`. Files not listed
+in `chapters` are ignored by the build.
 
 ## Building
 
 Pass the directory that contains the manifest:
 
 ```bash
-md-gost build example/
+md-gost build examples/markup/
 ```
 
 One command does everything: lints the sources, renders PlantUML diagrams to PNG,
@@ -111,7 +114,7 @@ its `pyproject.toml` (100). A tool that already has a `[tool.pyrefly]` block is
 held to the `strict` preset with zero findings, so a missing annotation is a
 regression rather than a backlog item.
 
-Python under `example/` is document fixture code (listings and plots). Root
+Python under `examples/markup/` is document fixture code (listings and plots). Root
 `ruff.toml` excludes that directory. Do not treat those files as tool source.
 
 ### The `book.toml` manifest
@@ -125,7 +128,7 @@ what each flag changes (TOC, frame, `profile` / `work_type`, `[front]`,
 document manifest.
 
 To add a document: create the directory, write the Markdown, add a `book.toml`
-with `chapters` and `output`, then build. `example/` is the reference for markup.
+with `chapters` and `output`, then build. `examples/markup/` is the reference for markup.
 
 ## Authoring conventions
 
@@ -154,8 +157,8 @@ Do not restate these rules here — another copy is what this split removed.
 of every build. Run it directly while editing — it is instant and needs no venv:
 
 ```bash
-md-gost lint example/          # a document directory, or a single .md
-md-gost format example/
+md-gost lint examples/markup/          # a document directory, or a single .md
+md-gost format examples/markup/
 ```
 
 Errors block the build, warnings do not. The rule list is
@@ -164,7 +167,7 @@ Errors block the build, warnings do not. The rule list is
 Severity lives in `mdlint.toml`, and those cascade: the root one sets the baseline,
 a document's own — next to its `book.toml` — overrides it for that directory only.
 A rule that is wrong for a given document is turned off in that document's config,
-not in the root one and not worked around in the text. `example/` turns the prose
+not in the root one and not worked around in the text. `examples/markup/` turns the prose
 rules off because it demonstrates markup, not exposition; see the root `mdlint.toml`.
 
 ## Editing the pipeline
@@ -178,8 +181,8 @@ The builder package lives in `packages/md-gost-build/gost_builder/`.
   to the generated document, including table layout in `postprocess/tables/`.
 - `frame/` owns the optional GOST frame, its settings and XML templates.
 
-The tool is generic. When changing the pipeline, build `example/` and run the
-package tests. `example/` is the fixture the golden test compares.
+The tool is generic. When changing the pipeline, build `examples/markup/` and run the
+package tests. `examples/markup/` is the fixture the golden test compares.
 
 Tests run from the tool's own directory:
 
@@ -197,14 +200,14 @@ so a new rule that fires on an old fixture must be reviewed, not silenced.
 
 After a build, confirm:
 
-- `md-gost lint example/` is clean, or every remaining warning is a conscious decision.
-- The build of `example/` exits 0.
+- `md-gost lint examples/markup/` is clean, or every remaining warning is a conscious decision.
+- The build of `examples/markup/` exits 0.
 - Captions render as `Рисунок N` / `Таблица N` in sequential order.
 - Prose citations resolve to bare numbers.
 
 ## Git
 
-- `example/example.docx` is the committed sample of the demonstration document.
+- `examples/markup/example.docx` is the committed sample of the demonstration document.
   Rebuild it when its sources change.
 - Build caches (`.md-to-gost/`, `.venv/`) are gitignored; do not force-add them.
 - Only commit when the user requests it.

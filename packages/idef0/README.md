@@ -214,7 +214,7 @@ Python-библиотеку можно установить из `packages/idef0
 (A6 → A1), а испытатели передают замечания разработчикам по управлению (A4 → A3).
 [Рисунок с обратными связями](e2e/img/feedback.png) · [Модель](e2e/feedback.py)
 
-Два примера включены также в `example/example.docx`.
+Два примера включены также в `examples/markup/example.docx`.
 
 Из каталога `packages/idef0` выполните:
 

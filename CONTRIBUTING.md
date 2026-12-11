@@ -12,7 +12,7 @@
 | `packages/md-gost-lint/` | Линтер исходных `.md` |
 | `packages/md-gost-postlint/` | Проверка OOXML готового `.docx` |
 | `packages/idef0/` | Диаграммы IDEF0 |
-| `example/` | Демонстрационный документ со своим `book.toml` |
+| `examples/` | Образцы документов (`markup/`, lab, курсовые, ВКР) |
 | `editors/zed/`, `editors/vscode/` | Расширения редактора поверх `md-gost lsp` |
 | `.claude/skills/gost-doc/` | Правила текста, которые сборка не проверяет |
 | `.claude/skills/gost-config/` | Опции `book.toml` и `mdlint.toml` |
@@ -50,6 +50,6 @@ cd packages/md-gost-build && uv run --group dev --extra plots pytest
 cd packages/md-gost-lint && uv run --group dev pytest
 ```
 
-Золотой тест сборщика сверяет `example/`. После правки исходников этого
-документа пересоберите `example/example.docx` и коммитьте его вместе с ними.
+Золотой тест сборщика сверяет `examples/markup/`. После правки исходников этого
+документа пересоберите `examples/markup/example.docx` и коммитьте его вместе с ними.
 Кеш `.md-to-gost/` в коммит не входит.
