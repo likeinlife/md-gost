@@ -1,6 +1,8 @@
 """Keep headings and captions with the document objects they introduce."""
 
 from docx.document import Document as DocxDocument
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm, Pt
 from docx.text.paragraph import Paragraph
 
 from gost_builder.postprocess.image_paths import drop_machine_paths
@@ -36,18 +38,41 @@ def keep_captions_with_their_object(doc: DocxDocument) -> None:
     """
     paragraphs = doc.paragraphs
     for index, para in enumerate(paragraphs):
-        style = style_name(para)
-        if style == "GOSTImageCaption":
-            para.paragraph_format.keep_together = True
-            _keep_figure_block(paragraphs, index)
-        elif style == FIGURE_LEGEND:
-            para.paragraph_format.keep_together = True
-            para.paragraph_format.keep_with_next = True
-        elif style in ("GOSTTableCaption", "GOSTListingCaption"):
-            # Подпись стоит над объектом, поэтому держать за следующий абзац
-            # нужно её саму.
-            para.paragraph_format.keep_together = True
-            para.paragraph_format.keep_with_next = True
+        _keep_caption_paragraph(paragraphs, index, para)
+
+
+def _keep_caption_paragraph(
+    paragraphs: list[Paragraph],
+    index: int,
+    para: Paragraph,
+) -> None:
+    style = style_name(para)
+    if style == "GOSTImageCaption":
+        para.paragraph_format.keep_together = True
+        _keep_figure_block(paragraphs, index)
+        return
+    if style == FIGURE_LEGEND:
+        para.paragraph_format.keep_together = True
+        para.paragraph_format.keep_with_next = True
+        return
+    if style == "GOSTListingCaption":
+        # Подпись стоит над объектом — keepNext на самой подписи.
+        para.paragraph_format.keep_together = True
+        para.paragraph_format.keep_with_next = True
+        return
+    if style == "GOSTTableCaption":
+        _pin_table_caption(para)
+
+
+def _pin_table_caption(paragraph: Paragraph) -> None:
+    """Left, flush to the table; keepNext so the pair does not split."""
+    formatting = paragraph.paragraph_format
+    formatting.keep_together = True
+    formatting.keep_with_next = True
+    formatting.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    formatting.first_line_indent = Cm(0)
+    formatting.left_indent = Cm(0)
+    formatting.space_after = Pt(0)
 
 
 def _keep_figure_block(paragraphs: list[Paragraph], caption_index: int) -> None:
