@@ -39,18 +39,27 @@ def _format_heading(
         _structural_look(paragraph)
         return
     if work_type in PAGE_BREAK_WORK_TYPES or page_break:
-        paragraph.paragraph_format.page_break_before = True
+        _start_section_page(paragraph)
 
 
 def _structural_look(paragraph: Paragraph) -> None:
     formatting = paragraph.paragraph_format
     formatting.alignment = WD_ALIGN_PARAGRAPH.CENTER
     formatting.first_line_indent = Cm(0)
-    formatting.page_break_before = True
     formatting.keep_with_next = True
-    space = Pt(constants.DSTU_HEADING_SPACE_PT)
-    formatting.space_before = space
-    formatting.space_after = space
+    _start_section_page(paragraph)
+    formatting.space_after = Pt(constants.DSTU_HEADING_SPACE_PT)
     for run in paragraph.runs:
         run.font.bold = True
         run.font.size = Pt(constants.HEADING_FONT_SIZE)
+
+
+def _start_section_page(paragraph: Paragraph) -> None:
+    """Open the heading on a new page without a top-of-page space_before gap.
+
+    Word keeps ``space_before`` after a page break, so the DSTU two-line отбивка
+    would otherwise sit between the frame and the heading. Keep the after-gap.
+    """
+    formatting = paragraph.paragraph_format
+    formatting.page_break_before = True
+    formatting.space_before = Pt(0)

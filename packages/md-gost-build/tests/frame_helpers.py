@@ -86,6 +86,7 @@ class _Form:
         assert len(anchors) == 1, self._part
         self._offsets(anchors[0])
         self._extent(anchors[0])
+        self._outer_group(anchors[0])
 
     def _offsets(self, box: Element) -> None:
         horizontal = self._position(box, "positionH")
@@ -108,6 +109,22 @@ class _Form:
         assert extent is not None
         assert extent.get("cx") == str(geometry.FRAME_WIDTH_EMU)
         assert extent.get("cy") == str(geometry.FRAME_HEIGHT_EMU)
+
+    def _outer_group(self, box: Element) -> None:
+        matched = False
+        for properties in box.iter(f"{{{placement.WORD_GROUP}}}grpSpPr"):
+            transform = properties.find(f"{{{placement.DRAWING_MAIN}}}xfrm")
+            assert transform is not None
+            extent = transform.find(f"{{{placement.DRAWING_MAIN}}}ext")
+            child = transform.find(f"{{{placement.DRAWING_MAIN}}}chExt")
+            if extent is None or child is None:
+                continue
+            if int(extent.get("cx", "0")) < geometry.FRAME_WIDTH_EMU // 2:
+                continue
+            assert extent.get("cx") == str(geometry.FRAME_WIDTH_EMU)
+            assert extent.get("cy") == str(geometry.FRAME_HEIGHT_EMU)
+            matched = True
+        assert matched, self._part
 
 
 class _Cipher:

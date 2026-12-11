@@ -8,6 +8,7 @@ from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
+from gost_builder.frame.host import clear_host_spacing
 from gost_builder.frame.placement import place_frame
 from gost_builder.frame.sections import word_tag
 from gost_builder.frame.settings import FrameSettings
@@ -38,6 +39,7 @@ def substitute(xml_bytes: bytes, frame_settings: FrameSettings) -> bytes:
         else:
             node.text = _replace_fields(node.text, frame_settings)
     place_frame(tree)
+    clear_host_spacing(tree)
     return etree.tostring(tree, xml_declaration=True, encoding="UTF-8", standalone=True)
 
 
