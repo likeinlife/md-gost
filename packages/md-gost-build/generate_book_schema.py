@@ -10,6 +10,7 @@ from typing import Any
 from gost_builder.frame.settings import DEFAULTS
 from gost_builder.front import FRONT, VKR_TYPES, Role
 from gost_builder.manifest import MAX_TOC_DEPTH, MIN_TOC_DEPTH, PAGE_NUMBER_PATTERN, Manifest
+from gost_builder.object_numbering import OPTION, ObjectNumbering
 from gost_builder.profile import Profile, Setting, WorkType
 
 TYPE = "type"
@@ -51,10 +52,9 @@ def make_schema() -> dict[str, Any]:
 
 
 def _field_schema(name: str, annotation: type | str) -> dict[str, Any]:
-    if name == Setting.PROFILE:
-        return _choice_schema(Profile)
-    if name == Setting.WORK_TYPE:
-        return _choice_schema(WorkType)
+    choice = _named_choice(name)
+    if choice is not None:
+        return choice
     if name == FRONT:
         descriptions = {
             Role.TITLE: "Файл титульного листа, .docx.",
@@ -72,6 +72,18 @@ def _field_schema(name: str, annotation: type | str) -> dict[str, Any]:
     if layout is not None:
         return layout
     return {TYPE: SCALAR_TYPES[annotation]}
+
+
+def _named_choice(name: str) -> dict[str, Any] | None:
+    choices: MappingProxyType[str, type[StrEnum]] = MappingProxyType(
+        {
+            Setting.PROFILE.value: Profile,
+            Setting.WORK_TYPE.value: WorkType,
+            OPTION: ObjectNumbering,
+        },
+    )
+    kind = choices.get(name)
+    return None if kind is None else _choice_schema(kind)
 
 
 def _choice_schema(kind: type[StrEnum]) -> dict[str, Any]:
@@ -92,21 +104,27 @@ def _layout_schema(name: str) -> dict[str, Any] | None:
 
 def _profile_rules() -> list[dict[str, Any]]:
     profile = Setting.PROFILE.value
-    work_type = Setting.WORK_TYPE.value
-    has_profile = {NEED: [profile]}
-    has_work_type = {NEED: [work_type]}
+    work = Setting.WORK_TYPE.value
+    need_profile = {NEED: [profile]}
     vkr = {
-        PROPS: {work_type: {"enum": [kind.value for kind in VKR_TYPES]}},
-        NEED: [work_type],
+        PROPS: {work: {"enum": [kind.value for kind in VKR_TYPES]}},
+        NEED: [work],
     }
     return [
         {
-            WHEN: {PROPS: {profile: {"const": Profile.DSTU.value}}, **has_profile},
-            THEN: has_work_type,
+            WHEN: {PROPS: {profile: {"const": Profile.DSTU.value}}, **need_profile},
+            THEN: {NEED: [work]},
         },
-        {WHEN: has_work_type, THEN: has_profile},
+        {WHEN: {NEED: [work]}, THEN: need_profile},
         {WHEN: vkr, THEN: {NEED: [FRONT]}},
         {WHEN: {NEED: [FRONT]}, THEN: vkr},
+        {
+            WHEN: {
+                PROPS: {OPTION: {"const": ObjectNumbering.SECTION.value}},
+                NEED: [OPTION],
+            },
+            THEN: {PROPS: {profile: {"const": Profile.DSTU.value}}, **need_profile},
+        },
     ]
 
 
