@@ -13,7 +13,11 @@ FONT = "Times New Roman"
 
 BODY_FONT_SIZE = 14
 
-INDENT_TWIPS = 709  # 1.25 cm in twips (1.25 * 567)
+# Marker sits at the body first-line indent (1.25 cm).
+INDENT_TWIPS = 709
+# Previous firstLine + default tab left ~one Word tab (720 twips) between the
+# marker and the text. Rules only require the 1.25 cm list indent, so use half.
+MARKER_GAP_TWIPS = 360
 
 BRACKET_FORMATS: Final = frozenset(
     ("decimal", "lowerLetter", "upperLetter", "russianLower", "russianUpper"),
@@ -32,14 +36,22 @@ def set_rfonts(rpr: Any) -> Any:
 
 
 def set_marker_indent(ppr: Any) -> None:
-    """Marker/first line at 1.25 cm, wrapped lines flush left (0)."""
-    ind = ppr.find(f"{WORD_TAG_PREFIX}ind")
-    if ind is None:
-        ind = ppr.makeelement(f"{WORD_TAG_PREFIX}ind", {})
-        ppr.append(ind)
-    ind.set(f"{WORD_TAG_PREFIX}left", "0")
-    ind.set(f"{WORD_TAG_PREFIX}firstLine", str(INDENT_TWIPS))
-    ind.attrib.pop(f"{WORD_TAG_PREFIX}hanging", None)
+    """Put the marker at 1.25 cm; text starts a half-tab further right.
+
+    Hanging indent keeps wrapped lines under the text, not under the marker.
+    """
+    text_left = INDENT_TWIPS + MARKER_GAP_TWIPS
+    ind = _get_or_create(ppr, "ind")
+    ind.set(f"{WORD_TAG_PREFIX}left", str(text_left))
+    ind.set(f"{WORD_TAG_PREFIX}hanging", str(MARKER_GAP_TWIPS))
+    ind.attrib.pop(f"{WORD_TAG_PREFIX}firstLine", None)
+    tabs = _get_or_create(ppr, "tabs")
+    for child in list(tabs):
+        tabs.remove(child)
+    tab = tabs.makeelement(f"{WORD_TAG_PREFIX}tab", {})
+    tab.set(f"{WORD_TAG_PREFIX}val", "num")
+    tab.set(f"{WORD_TAG_PREFIX}pos", str(text_left))
+    tabs.append(tab)
 
 
 def _update_marker(level: Any, kind: str | None, *, profile: Profile | None) -> None:
