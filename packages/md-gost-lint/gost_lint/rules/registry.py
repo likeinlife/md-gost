@@ -17,6 +17,7 @@ RULE_MODULES = (
     "formula_refs",
     "manual_numbers",
     "numbering",
+    "object_refs",
     "refs",
     "reference_order",
     "structure",

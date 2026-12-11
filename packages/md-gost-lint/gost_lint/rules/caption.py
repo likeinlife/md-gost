@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 
 from gost_lint.markdown import Block, Document
+from gost_lint.profile import Profile
 from gost_lint.rules.registry import rule
 
 FileIssue = Iterator[tuple[int, int, str]]
@@ -13,15 +14,17 @@ CAPTION_PREVIEW_LENGTH = 40
 def caption_form(doc: Document) -> FileIssue:
     """Handle caption form."""
     for block in doc.blocks:
-        yield from _caption_issues(block)
+        yield from _caption_issues(doc, block)
 
 
-def _caption_issues(block: Block) -> FileIssue:
+def _caption_issues(doc: Document, block: Block) -> FileIssue:
     caption = block.meta.get("caption")
     if caption is None or block.kind == "code":
         return
     label = block.meta.get("label", block.kind)
     if not caption.strip():
+        if doc.profile is Profile.DSTU and block.kind == "table_marker":
+            return
         yield (block.start, 1, f"пустая подпись у {label}")
         return
     yield from _punctuation_issue(block, caption)

@@ -24,7 +24,7 @@ from gost_builder.profile import Profile, WorkType
 def _apply_content_passes(doc: document.Document, *, profile: Profile | None) -> None:
     replace_emdash(doc)
     fix_paragraphs(doc)
-    fix_table_borders(doc)
+    fix_table_borders(doc, profile=profile)
     format_formula_tables(doc)
     check_table_captions(doc)
     finish_tables(doc, profile=profile)

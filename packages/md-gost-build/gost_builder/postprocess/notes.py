@@ -2,6 +2,7 @@
 
 from docx.document import Document as DocxDocument
 
+from gost_builder.postprocess.figure_legends import place_figure_legends
 from gost_builder.postprocess.footnote_pages import restart_footnotes_each_page
 from gost_builder.postprocess.note_labels import space_note_intros
 from gost_builder.postprocess.table_notes import embed_table_notes
@@ -13,5 +14,6 @@ def format_dstu_notes(doc: DocxDocument, *, profile: Profile | None) -> None:
     if profile is not Profile.DSTU:
         return
     embed_table_notes(doc)
+    place_figure_legends(doc, profile=profile)
     space_note_intros(doc)
     restart_footnotes_each_page(doc)
