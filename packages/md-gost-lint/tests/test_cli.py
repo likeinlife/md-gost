@@ -58,7 +58,7 @@ class TestGroup2:
     ) -> None:
         completed = cli("--list-rules")
         assert completed.returncode == 0
-        for group in ("STRUCT", "REF", "BIB", "STYLE", "TYPO", "BUILD"):
+        for group in ("STRUCT", "REF", "BIB", "STYLE", "TYPO", "UNIT", "BUILD"):
             assert group in completed.stdout
 
     def test_json_report_shape(self, fixtures: Path) -> None:
