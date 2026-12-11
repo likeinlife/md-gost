@@ -31,17 +31,23 @@ def enable_auto_hyphenation(doc: DocxDocument) -> None:
         settings.append(settings.makeelement(AUTO_HYPHENATION, {}))
 
 
-def format_dstu_heading(style: constants.Style, size: int) -> None:
-    """Section and subsection heading look for the DSTU 2026 profile."""
-    space = constants.DSTU_HEADING_SPACE_PT
+def format_dstu_heading(style: constants.Style, size: int, *, name: str) -> None:
+    """Section or subsection heading look for the DSTU 2026 profile."""
+    before, after = _dstu_gaps(name)
     set_font(style, size, bold=True, color=(0, 0, 0))
     set_para(
         style,
         align=WD_ALIGN_PARAGRAPH.LEFT,
         spacing=constants.DSTU_HEADING_LINE_SPACING,
         first_indent=Cm(constants.FIRST_LINE_INDENT_CM),
-        space_before=space,
-        space_after=space,
+        space_before=before,
+        space_after=after,
     )
     keep_with_next(style)
     suppress_hyphens(style)
+
+
+def _dstu_gaps(name: str) -> tuple[float, float]:
+    if name == "Heading 1":
+        return constants.DSTU_SECTION_BEFORE_PT, constants.DSTU_SECTION_AFTER_PT
+    return constants.DSTU_SUBSECTION_SPACE_PT, constants.DSTU_SUBSECTION_SPACE_PT
