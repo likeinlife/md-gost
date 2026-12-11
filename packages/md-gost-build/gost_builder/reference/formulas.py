@@ -1,7 +1,7 @@
 """Define formula and bibliography paragraph styles."""
 
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Cm
+from docx.shared import Cm, Twips
 
 from gost_builder.reference import constants
 from gost_builder.reference.formatting import make_para_style
@@ -61,15 +61,25 @@ def _explanation(styles: object, normal: object) -> None:
 
 
 def _bibliography(styles: object, normal: object) -> None:
-    make_para_style(
+    # Hanging wrap under the entry text (same gap as body lists). Justify is
+    # avoided: a section break on the last entry stretches the final line.
+    style = make_para_style(
         styles,
         "GOSTBibliography",
         normal,
         size=constants.BODY_FONT_SIZE,
-        align=WD_ALIGN_PARAGRAPH.JUSTIFY,
+        align=WD_ALIGN_PARAGRAPH.LEFT,
         spacing=constants.BODY_LINE_SPACING,
-        first_indent=Cm(constants.FIRST_LINE_INDENT_CM),
+        first_indent=Cm(0),
         space_before=0,
         space_after=0,
         italic=False,
     )
+    _hanging_bib_indent(style)
+
+
+def _hanging_bib_indent(style: constants.Style) -> None:
+    text_left = constants.INDENT_TWIPS + constants.MARKER_GAP_TWIPS
+    formatting = style.paragraph_format
+    formatting.left_indent = Twips(text_left)
+    formatting.first_line_indent = Twips(-constants.MARKER_GAP_TWIPS)

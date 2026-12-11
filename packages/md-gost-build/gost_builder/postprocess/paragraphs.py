@@ -7,6 +7,7 @@ from docx.text.paragraph import Paragraph
 from docx.text.run import Run
 
 from gost_builder.ooxml import WORD_TAG_PREFIX
+from gost_builder.postprocess.bibliography import fix_bibliography
 from gost_builder.postprocess.numbering import BODY_FONT_SIZE, FONT, set_marker_indent, set_rfonts
 from gost_builder.postprocess.styles import style_name
 
@@ -23,14 +24,16 @@ def set_run_font(run: Run, size: int = 14, *, italic: bool | None = None) -> Non
 
 
 def fix_paragraphs(doc: DocxDocument) -> None:
-    """GOST formatting for list items.
+    """GOST formatting for list items and bibliography entries.
 
-    Captions and bibliography entries arrive already styled from the filter and
-    are skipped, so this function is the single owner of list formatting.
+    Captions arrive already styled from the filter and are skipped. Bibliography
+    entries share list numbering, so their hanging indent is applied after body
+    lists.
     """
     for paragraph in doc.paragraphs:
         if _is_list_paragraph(paragraph):
             _format_list_paragraph(paragraph)
+    fix_bibliography(doc)
 
 
 def _is_list_paragraph(paragraph: Paragraph) -> bool:

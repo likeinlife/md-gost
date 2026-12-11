@@ -22,6 +22,11 @@ NOTE_LINE_SPACING = 1.0
 
 FIRST_LINE_INDENT_CM = 1.25
 
+# 1.25 cm in twips; list/bibliography marker sits here.
+INDENT_TWIPS = 709
+# Half a default Word tab (720): marker→text gap for hanging lists.
+MARKER_GAP_TWIPS = 360
+
 # 1,3 пт разрядки вводного слова «Примечание» / «Примечания» (§ 5.1).
 NOTE_LABEL_SPACING_TWIPS = "26"
 
