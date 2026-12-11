@@ -25,6 +25,6 @@ def apply_styles(doc: DocxDocument, profile: Profile | None = None) -> None:
 
 
 def _block_styles(styles: object, normal: object, profile: Profile | None) -> None:
-    apply_caption_styles(styles, normal)
+    apply_caption_styles(styles, normal, profile)
     apply_formula_styles(styles, normal)
     apply_note_styles(styles, normal, profile)

@@ -16,7 +16,7 @@ from gost_lint.rules.registry import rule
 FileIssue = Iterator[tuple[int, int, str]]
 
 IGNORED = ("comment",)  # invisible in the output, carries no meaning
-NOISE = (*IGNORED, "table_marker", "eq_marker")
+NOISE = (*IGNORED, "table_marker", "eq_marker", "eq_unnumbered")
 MAX_SHORT_TITLE = 42
 ATTACHMENT_NAME = MappingProxyType(
     {

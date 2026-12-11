@@ -43,6 +43,11 @@ CASES = (
         "a formula has a number, not a caption",
     ),
     (
+        "unnumbered formula with a citable label",
+        "<!-- #eq:k {.unnumbered} -->\n\n$$a = b$$\n",
+        "unnumbered computation cannot carry a reference label",
+    ),
+    (
         "listing with both a file and a body",
         '```{.python #lst:a file="src/x.py"}\nкод\n```\n',
         "keep one of them",
