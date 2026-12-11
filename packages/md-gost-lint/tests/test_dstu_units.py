@@ -17,6 +17,7 @@ MARKS = "UNIT002"
 STANDARD = "UNIT003"
 SPAN = "UNIT004"
 PRODUCT = "UNIT005"
+NOTE = "message"
 
 
 def _work(sandbox: Path, body: str) -> Path:
@@ -87,7 +88,7 @@ class TestRangesAndProducts:
         work = _work(sandbox, "Интервал от 1 мм до 5 мм и от 15 % до 30 %.")
         assert SPAN in _rules(work)
         _, issues = run_lint(work, NO_CONFIG)
-        notes = [row["message"] for row in issues if row["rule"] == SPAN]
+        notes = [row[NOTE] for row in issues if row["rule"] == SPAN]
         assert any("от 1 до 5 мм" in note for note in notes)
         assert all("%" not in note for note in notes)
 
@@ -107,5 +108,5 @@ class TestRangesAndProducts:
             "```\n"
         )
         found = _rules(_work(sandbox, body))
-        blocked = {UNIT_SPACE, MARKS, SPAN, PRODUCT}
+        blocked = {UNIT_SPACE, MARKS, SPAN, PRODUCT, "UNIT006", "UNIT007"}
         assert found.isdisjoint(blocked)
