@@ -37,6 +37,12 @@ local last_header_text = nil  -- most recent section title (for figure captions)
 local DSTU_PROFILE = os.getenv("MD2GOST_PROFILE") == "dstu-2026"
 local current_appendix = nil  -- uppercase letter, or nil in the main text
 local appendix_object_counters = {}  -- letter -> { fig=, tbl=, eq=, lst= }
+-- Main-text object numbering: continuous (default) or per numbered H1 section.
+local SECTION_OBJECT_NUMBERING = DSTU_PROFILE
+  and os.getenv("MD2GOST_OBJECT_NUMBERING") == "section"
+local main_section_count = 0
+local current_main_section = nil  -- number of the active numbered H1, or nil
+local section_object_counters = { fig = 0, tbl = 0, eq = 0, lst = 0 }
 
 -- Cross-reference support.
 --   * diagrams labeled inline on the fence:  ```{.plantuml #fig:label caption="..."}
@@ -207,6 +213,33 @@ local function enter_appendix_context(el)
   current_appendix = word and pandoc.text.upper(letter) or nil
 end
 
+local function heading_unnumbered(el)
+  for _, cls in ipairs(el.classes) do
+    if cls == "unnumbered" then return true end
+  end
+  return false
+end
+
+-- Track the active numbered main-part H1 for section object numbering.
+-- Unnumbered structural headings (Введение {-}, Заключение {-}, …) clear the
+-- active section so objects there fall back to continuous arabic numbers.
+local function enter_section_context(el)
+  if not SECTION_OBJECT_NUMBERING or el.t ~= "Header" or el.level ~= 1 then return end
+  if is_appendix(el) or heading_unnumbered(el) then
+    current_main_section = nil
+    return
+  end
+  main_section_count = main_section_count + 1
+  current_main_section = main_section_count
+  section_object_counters = { fig = 0, tbl = 0, eq = 0, lst = 0 }
+end
+
+local function reset_section_context()
+  main_section_count = 0
+  current_main_section = nil
+  section_object_counters = { fig = 0, tbl = 0, eq = 0, lst = 0 }
+end
+
 local function next_render_index()
   render_seq = render_seq + 1
   return render_seq
@@ -214,8 +247,9 @@ end
 
 -- Allocate the next display number for a figure/table/formula/listing.
 -- Under DSTU inside an appendix the number carries the letter prefix and uses a
--- per-appendix counter; the main text (and the whole document without the
--- profile) keeps a continuous count.
+-- per-appendix counter. With object_numbering = "section", a numbered main-part
+-- H1 yields R.K; before the first such section (and without the option) the
+-- count stays continuous arabic.
 local function next_object_number(kind)
   if DSTU_PROFILE and current_appendix then
     local bag = appendix_object_counters[current_appendix]
@@ -225,6 +259,11 @@ local function next_object_number(kind)
     end
     bag[kind] = bag[kind] + 1
     return current_appendix .. "." .. tostring(bag[kind])
+  end
+  if SECTION_OBJECT_NUMBERING and current_main_section then
+    section_object_counters[kind] = section_object_counters[kind] + 1
+    return tostring(current_main_section) .. "."
+      .. tostring(section_object_counters[kind])
   end
   if kind == "fig" then
     fig_counter = fig_counter + 1
@@ -413,9 +452,10 @@ local function finish_header(el, result)
 end
 
 function Header(el)
-  -- Appendix context must be known before any object under this heading is
-  -- numbered; set it before the early returns below.
+  -- Appendix / section context must be known before any object under this
+  -- heading is numbered; set it before the early returns below.
   enter_appendix_context(el)
+  enter_section_context(el)
 
   -- Table-caption headings are numbered in Blocks, in document order alongside
   -- marker-labelled tables. Leave them untouched here.
@@ -879,9 +919,9 @@ end
 -- marker which is not directly followed by a table is reported instead of
 -- silently attaching itself to some later table.
 --
--- Under DSTU, recompute appendix context while walking: Blocks runs after every
--- Header filter, so current_appendix would otherwise stick at the last H1.
-local function blocks_restart_appendix(blocks)
+-- Under DSTU, recompute appendix / section context while walking: Blocks runs
+-- after every Header filter, so the counters would otherwise stick at the last H1.
+local function blocks_restart_numbering(blocks)
   if not DSTU_PROFILE then return false end
   for _, block in ipairs(blocks) do
     if block.t == "Header" and block.level == 1 then return true end
@@ -890,7 +930,10 @@ local function blocks_restart_appendix(blocks)
 end
 
 function Blocks(blocks)
-  if blocks_restart_appendix(blocks) then current_appendix = nil end
+  if blocks_restart_numbering(blocks) then
+    current_appendix = nil
+    if SECTION_OBJECT_NUMBERING then reset_section_context() end
+  end
 
   local out = pandoc.Blocks({})
   local i = 1
@@ -898,6 +941,7 @@ function Blocks(blocks)
     local b = blocks[i]
     local consumed = 0
     enter_appendix_context(b)
+    enter_section_context(b)
 
     if b.t == "RawBlock" and b.format == "html" then
       local label, text = b.text:match(TBL_MARKER)
