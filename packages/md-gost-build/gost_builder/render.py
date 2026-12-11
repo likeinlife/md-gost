@@ -54,6 +54,7 @@ def _filter_environment(
         **os.environ,
         "MD2GOST_IMG_DIR": str(images),
         "MD2GOST_NUMBER_SECTIONS": "1" if manifest.number_sections else "0",
+        "MD2GOST_OBJECT_NUMBERING": manifest.object_numbering.value,
         "MD2GOST_IMAGE_FORMAT": "svg" if manifest.prefer_vector else "png",
         "MD2GOST_PYTHON": sys.executable,
         "MD2GOST_PLOT_RENDERER": str(PACKAGE / "plots.py"),
