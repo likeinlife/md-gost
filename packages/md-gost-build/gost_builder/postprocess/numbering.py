@@ -8,16 +8,11 @@ from docx.document import Document as DocxDocument
 from gost_builder.ooxml import WORD_TAG_PREFIX
 from gost_builder.postprocess.dashes import EN_DASH
 from gost_builder.profile import Profile
+from gost_builder.reference.constants import INDENT_TWIPS, MARKER_GAP_TWIPS
 
 FONT = "Times New Roman"
 
 BODY_FONT_SIZE = 14
-
-# Marker sits at the body first-line indent (1.25 cm).
-INDENT_TWIPS = 709
-# Previous firstLine + default tab left ~one Word tab (720 twips) between the
-# marker and the text. Rules only require the 1.25 cm list indent, so use half.
-MARKER_GAP_TWIPS = 360
 
 BRACKET_FORMATS: Final = frozenset(
     ("decimal", "lowerLetter", "upperLetter", "russianLower", "russianUpper"),

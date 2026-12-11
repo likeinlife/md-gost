@@ -6,11 +6,29 @@ from pathlib import Path
 import pytest
 from conftest import BuiltFactory, WorkFactory, needs_pandoc
 from docx import Document
+from lxml.etree import _Element as Element
+from lxml.etree import fromstring
 from test_helpers import ENCODING, W_T, build
+
+from gost_builder.postprocess.numbering import INDENT_TWIPS, MARKER_GAP_TWIPS
 
 pytestmark = [needs_pandoc, pytest.mark.build]
 OUTPUT = "out.docx"
 DOCUMENT_XML = "word/document.xml"
+WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+DSTU_MANIFEST = """\
+output = "out.docx"
+chapters = ["CHAPTER_1.md"]
+profile = "dstu-2026"
+work_type = "course-paper"
+page_break_before_h1 = false
+"""
+LONG_BIB = (
+    '<!-- #bib:gost book author="ГОСТ Р 7.0.100–2018" '
+    'title="Библиографическая запись. Библиографическое описание. '
+    'Общие требования и правила составления" '
+    'place="Москва" publisher="Стандартинформ" year="2018" pages="128" -->'
+)
 
 
 class TestBibliography:
@@ -87,6 +105,66 @@ class TestBibliography:
         texts = _texts(directory)
         assert "Сведения подтверждены (Росстат, 2023)." in texts
         assert "Числовая отсылка [1]." in texts
+
+    def test_hanging_indent_period_marker_left_align(self, work: WorkFactory) -> None:
+        completed, directory = work(
+            f"# Глава\n\nСсылка [@bib:gost].\n\n{LONG_BIB}\n",
+            manifest=DSTU_MANIFEST,
+        )
+        assert completed.returncode == 0, f"{completed.stdout}\n{completed.stderr}"
+        docx = directory / OUTPUT
+        entry = _bibliography_paragraph(docx)
+        indent = entry.find(f"{WORD}pPr/{WORD}ind")
+        assert indent is not None
+        assert indent.get(f"{WORD}firstLine") in (None, "")
+        assert indent.get(f"{WORD}hanging") == str(MARKER_GAP_TWIPS)
+        assert indent.get(f"{WORD}left") == str(INDENT_TWIPS + MARKER_GAP_TWIPS)
+        jc = entry.find(f"{WORD}pPr/{WORD}jc")
+        assert jc is not None
+        assert jc.get(f"{WORD}val") == "left"
+        assert _bibliography_marker(docx, entry) == "%1."
+        assert not _has_soft_break(entry)
+
+
+def _bibliography_paragraph(docx: Path) -> Element:
+    root = fromstring(zipfile.ZipFile(docx).read(DOCUMENT_XML))
+    body = root.find(f"{WORD}body")
+    assert body is not None
+    for paragraph in body.findall(f"{WORD}p"):
+        style = paragraph.find(f"{WORD}pPr/{WORD}pStyle")
+        if style is not None and style.get(f"{WORD}val") == "GOSTBibliography":
+            return paragraph
+    message = "missing GOSTBibliography paragraph"
+    raise AssertionError(message)
+
+
+def _bibliography_marker(docx: Path, entry: Element) -> str:
+    num_id = entry.find(f"{WORD}pPr/{WORD}numPr/{WORD}numId")
+    assert num_id is not None
+    wanted = num_id.get(f"{WORD}val")
+    numbering = fromstring(zipfile.ZipFile(docx).read("word/numbering.xml"))
+    abstract_id = None
+    for num in numbering.findall(f"{WORD}num"):
+        if num.get(f"{WORD}numId") == wanted:
+            ref = num.find(f"{WORD}abstractNumId")
+            assert ref is not None
+            abstract_id = ref.get(f"{WORD}val")
+            break
+    assert abstract_id is not None
+    for abstract in numbering.findall(f"{WORD}abstractNum"):
+        if abstract.get(f"{WORD}abstractNumId") != abstract_id:
+            continue
+        level = abstract.find(f"{WORD}lvl")
+        assert level is not None
+        marker = level.find(f"{WORD}lvlText")
+        assert marker is not None
+        return marker.get(f"{WORD}val") or ""
+    message = "bibliography abstractNum missing"
+    raise AssertionError(message)
+
+
+def _has_soft_break(paragraph: Element) -> bool:
+    return paragraph.find(f"{WORD}r/{WORD}br") is not None
 
 
 def _document_text(parts: dict[str, str]) -> str:
