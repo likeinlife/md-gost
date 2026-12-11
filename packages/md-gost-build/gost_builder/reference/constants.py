@@ -12,11 +12,18 @@ BODY_FONT_SIZE = 14
 
 CAPTION_FONT_SIZE = 12
 
+NOTE_FONT_SIZE = 12
+
 HEADING_FONT_SIZE = 16
 
 BODY_LINE_SPACING = 1.5
 
+NOTE_LINE_SPACING = 1.0
+
 FIRST_LINE_INDENT_CM = 1.25
+
+# 1,3 пт разрядки вводного слова «Примечание» / «Примечания» (§ 5.1).
+NOTE_LABEL_SPACING_TWIPS = "26"
 
 A4_WIDTH_MM = 210
 
