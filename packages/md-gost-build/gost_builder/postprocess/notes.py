@@ -1,0 +1,17 @@
+"""DSTU note letter-spacing, table notes, and per-page footnote numbering."""
+
+from docx.document import Document as DocxDocument
+
+from gost_builder.postprocess.footnote_pages import restart_footnotes_each_page
+from gost_builder.postprocess.note_labels import space_note_intros
+from gost_builder.postprocess.table_notes import embed_table_notes
+from gost_builder.profile import Profile
+
+
+def format_dstu_notes(doc: DocxDocument, *, profile: Profile | None) -> None:
+    """Apply DSTU note typography and place marked table notes inside tables."""
+    if profile is not Profile.DSTU:
+        return
+    embed_table_notes(doc)
+    space_note_intros(doc)
+    restart_footnotes_each_page(doc)

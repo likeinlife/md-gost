@@ -13,21 +13,21 @@ from gost_builder.postprocess.paragraphs import fix_paragraphs
 from gost_builder.postprocess.spacing import (
     blank_line_after_code,
     blank_line_after_image_captions,
-    blank_line_after_tables,
     blank_lines_around_formulas,
+    finish_tables,
 )
 from gost_builder.postprocess.tables.formatting import fix_table_borders
 from gost_builder.postprocess.tables.formulas import format_formula_tables
 from gost_builder.profile import Profile, WorkType
 
 
-def _apply_content_passes(doc: document.Document) -> None:
+def _apply_content_passes(doc: document.Document, *, profile: Profile | None) -> None:
     replace_emdash(doc)
     fix_paragraphs(doc)
     fix_table_borders(doc)
     format_formula_tables(doc)
     check_table_captions(doc)
-    blank_line_after_tables(doc)
+    finish_tables(doc, profile=profile)
     blank_lines_around_formulas(doc)
     blank_line_after_code(doc)
     blank_line_after_image_captions(doc)
@@ -46,7 +46,7 @@ def postprocess(
         fix_numbering(doc, profile=profile)
     except Exception as error:  # noqa: BLE001 — numbering part may be absent
         sys.stdout.write(f"WARN numbering: {error}\n")
-    _apply_content_passes(doc)
+    _apply_content_passes(doc, profile=profile)
     apply_layout(
         doc,
         page_break=page_break_before_h1,

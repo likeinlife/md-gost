@@ -6,10 +6,18 @@ from docx.text.paragraph import Paragraph
 
 from gost_builder.ooxml import WORD_TAG_PREFIX
 from gost_builder.postprocess.blank_lines import add_blank_line_after, add_blank_line_before
+from gost_builder.postprocess.notes import format_dstu_notes
 from gost_builder.postprocess.styles import style_name
 from gost_builder.postprocess.tables.kinds import is_formula_table
+from gost_builder.profile import Profile
 
 CODE_STYLE = "Source Code"
+
+
+def finish_tables(doc: DocxDocument, *, profile: Profile | None) -> None:
+    """Embed DSTU table notes, then leave one blank line after each data table."""
+    format_dstu_notes(doc, profile=profile)
+    blank_line_after_tables(doc)
 
 
 def blank_line_after_tables(doc: DocxDocument) -> None:
