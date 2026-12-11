@@ -1,0 +1,10 @@
+#:schema ../../packages/md-gost-build/book.schema.json
+
+output = "lab.docx"
+toc = false
+page_break_before_h1 = false
+page_numbers = true
+
+chapters = [
+  "01_report.md",
+]

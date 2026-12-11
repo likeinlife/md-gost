@@ -1,0 +1,26 @@
+#:schema ../../packages/md-gost-build/book.schema.json
+
+output = "course-project.docx"
+profile = "dstu-2026"
+work_type = "course-project"
+number_sections = true
+object_numbering = "section"
+toc = true
+toc_depth = 3
+
+chapters = [
+  "01_intro.md",
+  "02_design.md",
+  "03_conclusion.md",
+  "04_references.md",
+  "05_appendix_a.md",
+]
+
+[frame]
+author = "Студент С.С."
+checker = "Преподаватель П.П."
+title = "Курсовой проект. Конвейер сборки отчётов"
+org = "ДГТУ, кафедра «ИТ»"
+designation = "КП.090301.001"
+sheets = "24"
+page_start = 1

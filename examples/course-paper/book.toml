@@ -1,0 +1,24 @@
+#:schema ../../packages/md-gost-build/book.schema.json
+
+output = "course-paper.docx"
+profile = "dstu-2026"
+work_type = "course-paper"
+toc = true
+toc_depth = 2
+
+chapters = [
+  "01_intro.md",
+  "02_analysis.md",
+  "03_conclusion.md",
+  "04_references.md",
+  "05_appendix_a.md",
+]
+
+[frame]
+author = "Студент С.С."
+checker = "Преподаватель П.П."
+title = "Курсовая работа. Сравнение способов кэширования"
+org = "ДГТУ, кафедра «ИТ»"
+designation = "КР.090301.001"
+sheets = "20"
+page_start = 1

@@ -11,6 +11,7 @@ from gost_lint.markdown.syntax import (
     MATH_DELIM,
 )
 from gost_lint.markdown.types import Block
+from gost_lint.structural import bare_title
 
 
 def heading_block(line: str, number: int) -> Block:
@@ -24,7 +25,10 @@ def heading_block(line: str, number: int) -> Block:
         number,
         number,
         [line],
-        {"level": len(match.group("hashes")), "title": match.group("text")},
+        {
+            "level": len(match.group("hashes")),
+            "title": bare_title(match.group("text")),
+        },
     )
 
 

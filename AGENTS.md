@@ -28,6 +28,7 @@ Pandoc, PlantUML and Graphviz live in `INSTALL.md`. Contributor checks live in
 ├── CLAUDE.md                  # one line: loads this file
 ├── AGENTS.md
 ├── example/                   # demonstration document (book.toml + example.docx)
+├── examples/                  # short samples by work type (lab, course-*, vkr)
 ├── .claude/skills/gost-doc/   # prose rules for writing chapters
 ├── .claude/skills/gost-config/ # book.toml and mdlint.toml options
 ├── .claude/skills/idef0/      # IDEF0 diagram rules for chapters
@@ -41,7 +42,8 @@ Pandoc, PlantUML and Graphviz live in `INSTALL.md`. Contributor checks live in
 ```
 
 Every directory holding a `book.toml` is an independently buildable document.
-In this repository that directory is `example/`. Files not listed in `chapters`
+In this repository those directories are `example/` (full markup showcase) and
+`examples/*` (short samples by work type). Files not listed in `chapters`
 are ignored by the build.
 
 ## Building
