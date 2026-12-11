@@ -3,6 +3,9 @@
 import re
 from dataclasses import dataclass
 
+from gost_lint.lsp.completion_bibliography import (  # noqa: F401
+    bibliography_suggestions,
+)
 from gost_lint.lsp.completion_types import Suggestion
 from gost_lint.lsp.titles import title_for
 from gost_lint.markdown import Document

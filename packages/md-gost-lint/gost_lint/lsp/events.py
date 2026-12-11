@@ -1,21 +1,28 @@
 """Register workspace notifications and keep diagnostics synchronized."""
 
 import asyncio
+from pathlib import Path
 
 from lsprotocol import types
+from pygls import uris
 
+from gost_lint.lsp import toml_buffers
 from gost_lint.lsp.fence_languages import pandoc_languages
 from gost_lint.lsp.session import GostServer
 
 
 def did_open(ls: GostServer, event: types.DidOpenTextDocumentParams) -> None:
     """Handle did open."""
-    ls.synchronize(event.text_document.uri, opening=True)
+    uri = event.text_document.uri
+    ls.synchronize(uri, opening=True)
+    toml_buffers.remember_document(ls.workspace.get_text_document(uri), uri)
 
 
 def did_change(ls: GostServer, event: types.DidChangeTextDocumentParams) -> None:
     """Handle did change."""
-    ls.synchronize(event.text_document.uri)
+    uri = event.text_document.uri
+    ls.synchronize(uri)
+    toml_buffers.remember_document(ls.workspace.get_text_document(uri), uri)
 
 
 def did_save(ls: GostServer, _event: types.DidSaveTextDocumentParams) -> None:
@@ -26,6 +33,9 @@ def did_save(ls: GostServer, _event: types.DidSaveTextDocumentParams) -> None:
 def did_close(ls: GostServer, event: types.DidCloseTextDocumentParams) -> None:
     """Handle did close."""
     ls.close(event.text_document.uri)
+    path = uris.to_fs_path(event.text_document.uri)
+    if path:
+        toml_buffers.forget(Path(path).resolve())
 
 
 async def initialized(ls: GostServer, _event: types.InitializedParams) -> None:

@@ -11,6 +11,7 @@ from gost_lint.lsp.formatting import formatting
 from gost_lint.lsp.navigation import hover_title, key_locations, key_range, label_at
 from gost_lint.lsp.semantic_tokens import register_semantic_tokens
 from gost_lint.lsp.session import Cursor, GostServer
+from gost_lint.lsp.toml_complete import toml_completion_items
 
 server = GostServer()
 register_code_actions(server)
@@ -21,7 +22,10 @@ register_semantic_tokens(server)
 server.feature(types.TEXT_DOCUMENT_DOCUMENT_LINK, types.DocumentLinkOptions())(document_links)
 MARKUP_TRIGGERS = ("@", ":", "|", "#", "!", "[", "(", "/", "+")
 FENCE_TRIGGERS = ("`", "~", "{", ".", '"', "'")
-COMPLETION = types.CompletionOptions(trigger_characters=[*MARKUP_TRIGGERS, *FENCE_TRIGGERS])
+TOML_TRIGGERS = ("=", '"', "'", "[", ".")
+COMPLETION = types.CompletionOptions(
+    trigger_characters=[*MARKUP_TRIGGERS, *FENCE_TRIGGERS, *TOML_TRIGGERS],
+)
 
 
 def _snippets_supported() -> bool:
@@ -31,11 +35,14 @@ def _snippets_supported() -> bool:
     return bool(options and options.snippet_support)
 
 
-def _completion_item(cursor: Cursor, suggestion: Suggestion) -> types.CompletionItem:
-    line = cursor.position.line
+def _completion_item(
+    lines: list[str],
+    line: int,
+    suggestion: Suggestion,
+) -> types.CompletionItem:
     start = types.Position(line, suggestion.start)
     span = types.Range(start, types.Position(line, suggestion.end))
-    edit = server.workspace.position_codec.range_to_client_units(cursor.document.lines, span)
+    edit = server.workspace.position_codec.range_to_client_units(lines, span)
     formats = types.InsertTextFormat
     return types.CompletionItem(
         label=suggestion.label,
@@ -51,11 +58,14 @@ def completion(request: types.CompletionParams) -> list[types.CompletionItem]:
     """Handle completion."""
     cursor = server.cursor(request.text_document.uri, request.position)
     if cursor is None:
-        return []
+        return toml_completion_items(server, request, _completion_item)
     point = cursor.position
     options = EditorOptions(_snippets_supported(), server.pandoc_languages, cursor.book.root)
     suggestions = complete(cursor.document, cursor.book.work, point.line, point.character, options)
-    return [_completion_item(cursor, suggestion) for suggestion in suggestions]
+    return [
+        _completion_item(cursor.document.lines, point.line, suggestion)
+        for suggestion in suggestions
+    ]
 
 
 def _locations(cursor: Cursor | None, *, declarations: bool, uses: bool) -> list[types.Location]:

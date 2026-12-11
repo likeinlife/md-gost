@@ -26,11 +26,33 @@ GRID = Template(
     ("tbl", "table"),
 )
 LINK = Template("Ссылка", ("link", "ссылка", "["), "[${1:Текст ссылки}](${2:адрес})")
+BIB = "bib"
 BIBLIOGRAPHY = Template(
     "Источник",
-    ("bib", "источник"),
+    (BIB, "источник"),
     "<!-- #bib:${1:KEY} ${2:Описание источника} -->",
-    ("bib", "source"),
+    (BIB, "source"),
+)
+BIBLIOGRAPHY_BOOK = Template(
+    "Источник book",
+    ("bib-book", "книга"),
+    (
+        '<!-- #bib:${1:KEY} book author="${2:}" title="${3:}" '
+        'place="${4:}" publisher="${5:}" year="${6:}" -->'
+    ),
+    (BIB, "book"),
+)
+BIBLIOGRAPHY_ARTICLE = Template(
+    "Источник article",
+    ("bib-article", "статья"),
+    ('<!-- #bib:${1:KEY} article author="${2:}" title="${3:}" journal="${4:}" year="${5:}" -->'),
+    (BIB, "article"),
+)
+BIBLIOGRAPHY_WEB = Template(
+    "Источник web",
+    ("bib-web", "сайт"),
+    '<!-- #bib:${1:KEY} web title="${2:}" url="${3:}" accessed="${4:}" -->',
+    (BIB, "web"),
 )
 FORMULA = Template(
     "Формула",
@@ -41,7 +63,18 @@ FORMULA = Template(
     r"где \$${3:E}\$ — ${4:пояснение}.",
     ("eq", "formula"),
 )
-TEMPLATES = (TABLE, FIGURE, GRID, LINK, BIBLIOGRAPHY, FORMULA, *BLOCK_TEMPLATES)
+TEMPLATES = (
+    TABLE,
+    FIGURE,
+    GRID,
+    LINK,
+    BIBLIOGRAPHY,
+    BIBLIOGRAPHY_BOOK,
+    BIBLIOGRAPHY_ARTICLE,
+    BIBLIOGRAPHY_WEB,
+    FORMULA,
+    *BLOCK_TEMPLATES,
+)
 LINK_START = re.compile(r"(?<![!\\])\[$")
 
 

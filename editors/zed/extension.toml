@@ -7,5 +7,5 @@ description = "Проверка глав и автодополнение ссы�
 
 [language_servers.md-gost-lsp]
 name = "md-gost-lsp"
-languages = ["Markdown"]
-opt_in_languages = ["Markdown"]
+languages = ["Markdown", "TOML"]
+opt_in_languages = ["Markdown", "TOML"]
