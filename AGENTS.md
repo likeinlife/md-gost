@@ -29,6 +29,7 @@ Pandoc, PlantUML and Graphviz live in `INSTALL.md`. Contributor checks live in
 ├── AGENTS.md
 ├── example/                   # demonstration document (book.toml + example.docx)
 ├── .claude/skills/gost-doc/   # prose rules for writing chapters
+├── .claude/skills/gost-config/ # book.toml and mdlint.toml options
 ├── .claude/skills/idef0/      # IDEF0 diagram rules for chapters
 ├── editors/                   # Zed and VS Code / Cursor extensions
 └── packages/
@@ -115,21 +116,11 @@ Python under `example/` is document fixture code (listings and plots). Root
 
 Chapter order lives in the document's `book.toml`, **not** in the directory structure.
 Only files listed in `chapters` are built; any other `.md` is ignored. A new chapter
-file must be added to that list or it silently will not appear.
-
-- `chapters` — required, ordered list of `.md` and `.docx` files. DOCX entries
-  are merged as native Word sections after formatting the Markdown chapters.
-  Only generated pages receive the configured GOST frame.
-- `output` — output file name, default `output.docx`.
-- `toc` — default `true`. A one-chapter document often sets `toc = false`.
-  `example/` leaves the default on.
-- `page_break_before_h1` — default `true`: every level-1 heading starts on a new
-  page. Set it to `false` when sections themselves sit at level 1, or each of
-  them would start on a page of its own.
-- `number_sections` — default `false`. With it on, the build numbers the headings
-  and the source carries no numbers at all; `{-}` marks a section that stays
-  unnumbered, and a hand-typed number aborts the build.
-- `[frame]` — presence of this table enables the GOST frame. `example/` uses it.
+file must be added to that list or it silently will not appear. Full option list and
+what each flag changes (TOC, frame, `profile` / `work_type`, `[front]`,
+`mdlint.toml` cascade): the `gost-config` skill
+(`.claude/skills/gost-config/SKILL.md`). Load it before creating or editing a
+document manifest.
 
 To add a document: create the directory, write the Markdown, add a `book.toml`
 with `chapters` and `output`, then build. `example/` is the reference for markup.
@@ -141,6 +132,8 @@ Sources, split by who enforces the rule:
 - **Markup syntax** — diagrams, table markers, cross-references, bibliography,
   raster images, GOST frame, Word styles: `packages/md-gost-build/README.md`. This is the
   contract the build enforces; violating it aborts the build with a non-zero exit.
+- **Document config** — `book.toml` and `mdlint.toml` options and what they
+  change: the `gost-config` skill (`.claude/skills/gost-config/SKILL.md`).
 - **Prose rules** — section structure, DSTU profile constraints (lists, units,
   appendices, notes, bibliography), cross-references, formulas and listings:
   the `gost-doc` skill (`.claude/skills/gost-doc/SKILL.md`). The build does not
