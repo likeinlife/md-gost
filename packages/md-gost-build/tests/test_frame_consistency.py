@@ -8,7 +8,6 @@ from lxml.etree import _Element as Element
 from lxml.etree import fromstring
 
 from gost_builder.frame import geometry, placement
-from gost_builder.reference.constants import DSTU_HEADING_SPACE_PT
 
 WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
@@ -105,7 +104,6 @@ def test_new_page_heading_has_no_space_before(work: WorkFactory) -> None:
     completed, directory = work(BODY, manifest=MANIFEST)
     assert completed.returncode == 0, f"{completed.stdout}\n{completed.stderr}"
     tree = fromstring(zipfile.ZipFile(directory / OUTPUT).read("word/document.xml"))
-    two_line_gap = str(int(DSTU_HEADING_SPACE_PT * geometry.TWIPS_PER_PT))
     headings = {
         "".join(node.text or "" for node in paragraph.iter(f"{WORD}t")): paragraph
         for paragraph in tree.iter(f"{WORD}p")
@@ -119,7 +117,6 @@ def test_new_page_heading_has_no_space_before(work: WorkFactory) -> None:
         spacing = properties.find(f"{WORD}spacing")
         assert spacing is not None
         assert spacing.get(f"{WORD}before") == "0"
-        assert spacing.get(f"{WORD}before") != two_line_gap
 
 
 def _is_heading_one(paragraph: Element) -> bool:

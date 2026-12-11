@@ -57,7 +57,7 @@ def _structural_look(paragraph: Paragraph) -> None:
 def _start_section_page(paragraph: Paragraph) -> None:
     """Open the heading on a new page without a top-of-page space_before gap.
 
-    Word keeps ``space_before`` after a page break, so the DSTU two-line отбивка
+    Word keeps ``space_before`` after a page break, so the DSTU heading отбивка
     would otherwise sit between the frame and the heading. Keep the after-gap.
     """
     formatting = paragraph.paragraph_format

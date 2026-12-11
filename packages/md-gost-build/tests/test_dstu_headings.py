@@ -8,7 +8,12 @@ import pytest
 from conftest import WorkFactory, needs_pandoc
 
 from gost_builder.profile import Profile, WorkType
-from gost_builder.reference.constants import DSTU_HEADING_LINE_SPACING, DSTU_HEADING_SPACE_PT
+from gost_builder.reference.constants import (
+    BODY_FONT_SIZE,
+    BODY_LINE_SPACING,
+    DSTU_HEADING_LINE_SPACING,
+    DSTU_HEADING_SPACE_PT,
+)
 
 pytestmark = [needs_pandoc, pytest.mark.build]
 
@@ -58,10 +63,15 @@ def _heading_props_ok(block: str, line_attr: str) -> None:
 
 def _check_heading_styles(styles: str) -> None:
     line_attr = f'w:line="{int(DSTU_HEADING_LINE_SPACING * LINE_UNIT)}"'
+    gap = str(int(DSTU_HEADING_SPACE_PT * SPACE_UNIT))
+    before = f'w:before="{gap}"'
+    after = f'w:after="{gap}"'
     for style_id in ("Heading1", "Heading2"):
-        _heading_props_ok(_style_xml(styles, style_id), line_attr)
+        block = _style_xml(styles, style_id)
+        _heading_props_ok(block, line_attr)
+        assert before in block
+        assert after in block
     needle = f'w:firstLine="{FIRST_LINE_TWIPS}"'
-    assert str(int(DSTU_HEADING_SPACE_PT * SPACE_UNIT)) in _style_xml(styles, "Heading1")
     assert needle in _style_xml(styles, "Normal")
     assert needle in _style_xml(styles, "Heading2")
 
@@ -74,3 +84,4 @@ def test_heading_styles_and_indent(work: WorkFactory) -> None:
     docx = _build(work, body, _manifest(number_sections=False, page_break_before_h1=False))
     styles = zipfile.ZipFile(docx).read(STYLES).decode(ENCODING)
     _check_heading_styles(styles)
+    assert DSTU_HEADING_SPACE_PT == BODY_FONT_SIZE * BODY_LINE_SPACING
