@@ -9,7 +9,7 @@ from typing import Any
 
 TOOL = Path(__file__).resolve().parents[1]
 ENTRY_POINT = TOOL / "md_to_gost.py"
-EXAMPLE = TOOL.parents[1] / "example"
+EXAMPLE = TOOL.parents[1] / "examples" / "markup"
 GOLDEN = Path(__file__).resolve().parent / "golden.json"
 ENCODING = "utf-8"
 NO_LINT = "--no-lint"

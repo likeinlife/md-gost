@@ -62,4 +62,4 @@ root = [
 ]
 
 [tool.ruff]
-exclude = ["example"]
+exclude = ["examples"]

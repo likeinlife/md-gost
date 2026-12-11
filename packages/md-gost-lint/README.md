@@ -19,11 +19,11 @@
 
 ```bash
 md-gost lint                         # весь репозиторий
-md-gost lint example/                # один документ
-md-gost lint example/CHAPTER_1.md    # одна глава
+md-gost lint examples/markup/                # один документ
+md-gost lint examples/markup/02_CHAPTER_1.md    # одна глава
 md-gost lint --fix                   # исправить механическое
 md-gost lint --list-rules            # перечень правил и их уровни
-md-gost format example/              # выровнять таблицы и пробелы
+md-gost format examples/markup/              # выровнять таблицы и пробелы
 md-gost format --check               # не записывать файлы
 md-gost format --diff                # показать diff
 ```
@@ -311,7 +311,7 @@ STRUCT004 = "off"
 предупреждения печатаются. Обойти проверку можно флагом:
 
 ```bash
-md-gost build --no-lint example/
+md-gost build --no-lint examples/markup/
 ```
 
 Если нет `packages/md-gost-lint/md_lint.py` и модуль `gost_lint` не установлен,

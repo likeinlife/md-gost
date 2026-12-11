@@ -39,7 +39,7 @@ def test_absent_profile_keeps_the_previous_mode(tmp_path: Path) -> None:
 
 
 def test_example_document_has_no_profile() -> None:
-    manifest = load_manifest(ROOT / "example")
+    manifest = load_manifest(ROOT / "examples" / "markup")
     assert manifest.profile is None
     assert manifest.work_type is None
 

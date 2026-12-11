@@ -70,5 +70,5 @@ class TestMdlintToml:
         assert _labels(MDLINT, '[rules]\nSTRUCT010 = "wa◊') == {"warning"}
 
     def test_path_section_rules(self) -> None:
-        labels = _labels(MDLINT, '[paths."example/*"]\nBIB00◊')
+        labels = _labels(MDLINT, '[paths."examples/markup/*"]\nBIB00◊')
         assert {"BIB001", "BIB002", "BIB003", "BIB004"} <= labels

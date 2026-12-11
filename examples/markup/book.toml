@@ -1,4 +1,4 @@
-#:schema ../packages/md-gost-build/book.schema.json
+#:schema ../../packages/md-gost-build/book.schema.json
 
 output = "example.docx"
 prefer_vector = true
