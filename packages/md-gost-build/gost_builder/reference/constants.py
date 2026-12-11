@@ -39,7 +39,14 @@ HEADING_SPACE_BEFORE_PT = 12
 
 DSTU_HEADING_LINE_SPACING = 1.0
 
-DSTU_HEADING_SPACE_PT = BODY_FONT_SIZE * BODY_LINE_SPACING * 2
+# rules.md: gap to previous/next text (and between section and subsection
+# titles) equals two body line pitches / «2 пустых строки».
+# Word takes max(space_before, space_after) between neighbours (HTML auto
+# spacing; doNotUseHTMLParagraphAutoSpacing is off). One blank Normal line
+# is BODY_FONT_SIZE * BODY_LINE_SPACING (21 pt); two Enter presses from the
+# heading leave that single blank line. Putting * 2 on each side made the
+# visible gap about two blank paras (42 pt) - twice the intended отбивка.
+DSTU_HEADING_SPACE_PT = BODY_FONT_SIZE * BODY_LINE_SPACING
 
 TOC_NUMBER_CM = 0.75
 
