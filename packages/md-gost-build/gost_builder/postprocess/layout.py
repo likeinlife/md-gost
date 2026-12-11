@@ -1,6 +1,7 @@
 """Keep headings and captions with the document objects they introduce."""
 
 from docx.document import Document as DocxDocument
+from docx.text.paragraph import Paragraph
 
 from gost_builder.postprocess.image_paths import drop_machine_paths
 from gost_builder.postprocess.images import center_images, fit_images, has_picture
@@ -8,6 +9,7 @@ from gost_builder.postprocess.sections import format_sections
 from gost_builder.postprocess.structural_headings import format_dstu_headings
 from gost_builder.postprocess.styles import style_name
 from gost_builder.profile import Profile, WorkType
+from gost_builder.reference.captions import FIGURE_LEGEND
 
 
 def keep_captions_with_their_object(doc: DocxDocument) -> None:
@@ -18,7 +20,7 @@ def keep_captions_with_their_object(doc: DocxDocument) -> None:
     previous one. Two paragraph properties fix that:
 
       * `w:keepNext` on the picture — it is held together with the paragraph
-        that follows, which is its caption;
+        that follows, which is its caption or a figure legend;
       * `w:keepLines` on the caption itself — a caption that wraps to two lines
         is not split between pages.
 
@@ -34,13 +36,24 @@ def keep_captions_with_their_object(doc: DocxDocument) -> None:
         style = style_name(para)
         if style == "GOSTImageCaption":
             para.paragraph_format.keep_together = True
-            if index and has_picture(paragraphs[index - 1]):
-                paragraphs[index - 1].paragraph_format.keep_with_next = True
+            _keep_figure_block(paragraphs, index)
+        elif style == FIGURE_LEGEND:
+            para.paragraph_format.keep_together = True
+            para.paragraph_format.keep_with_next = True
         elif style in ("GOSTTableCaption", "GOSTListingCaption"):
             # Подпись стоит над объектом, поэтому держать за следующий абзац
             # нужно её саму.
             para.paragraph_format.keep_together = True
             para.paragraph_format.keep_with_next = True
+
+
+def _keep_figure_block(paragraphs: list[Paragraph], caption_index: int) -> None:
+    index = caption_index - 1
+    while index >= 0 and style_name(paragraphs[index]) == FIGURE_LEGEND:
+        paragraphs[index].paragraph_format.keep_with_next = True
+        index -= 1
+    if index >= 0 and has_picture(paragraphs[index]):
+        paragraphs[index].paragraph_format.keep_with_next = True
 
 
 def apply_layout(

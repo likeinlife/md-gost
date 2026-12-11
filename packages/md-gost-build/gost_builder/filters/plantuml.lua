@@ -686,13 +686,15 @@ local TBL_MARKER = "^%s*<!%-%-%s*#(tbl:%S+)%s*(.-)%s*%-%->%s*$"
 local function table_caption(label, text)
   local number = next_object_number("tbl")
   register_label(label, number)
-  if not text or text == "" then
-    text = "Таблица"
-  end
   local word = pandoc.Span({ pandoc.Str("Таблица") },
     pandoc.Attr("", {}, { ["custom-style"] = STYLE_TBL_LABEL }))
+  -- A label without a title is still numbered: «Таблица N», no dash.
+  local tail = tostring(number)
+  if text and text ~= "" then
+    tail = string.format("%s %s %s", number, CAPTION_DASH, text)
+  end
   local caption = pandoc.Para({
-    word, pandoc.Space(), pandoc.Str(string.format("%s %s %s", number, CAPTION_DASH, text)),
+    word, pandoc.Space(), pandoc.Str(tail),
   })
   return styled_div({ caption }, STYLE_TBL_CAPTION)
 end
