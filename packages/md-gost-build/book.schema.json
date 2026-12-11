@@ -118,6 +118,15 @@
       "type": "boolean",
       "default": false
     },
+    "object_numbering": {
+      "description": "Нумерация рисунков, таблиц, формул и листингов: continuous — сквозная; section — в пределах раздела основной части (только dstu-2026). Приложения всегда с буквой.",
+      "type": "string",
+      "enum": [
+        "continuous",
+        "section"
+      ],
+      "default": "continuous"
+    },
     "prefer_vector": {
       "description": "Создавать диаграммы и графики в SVG.",
       "type": "boolean",
@@ -242,6 +251,28 @@
         },
         "required": [
           "work_type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "object_numbering": {
+            "const": "section"
+          }
+        },
+        "required": [
+          "object_numbering"
+        ]
+      },
+      "then": {
+        "properties": {
+          "profile": {
+            "const": "dstu-2026"
+          }
+        },
+        "required": [
+          "profile"
         ]
       }
     }

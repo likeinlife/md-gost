@@ -8,6 +8,11 @@ from typing import Any, NoReturn
 
 from gost_builder.errors import BuildError
 from gost_builder.front import NAMED_ITEM_DEPTH, VKR_TYPES, Front, read_front
+from gost_builder.object_numbering import (
+    ObjectNumbering,
+    read_object_numbering,
+    require_dstu_for_section,
+)
 from gost_builder.profile import Profile, Setting, WorkType, read_choice
 
 DESCRIPTION = "description"
@@ -35,6 +40,16 @@ class Manifest:
         metadata={DESCRIPTION: "Номера страниц справа внизу: true или шаблон P-PREFIX-{page}."},
     )
     number_sections: bool = field(default=False, metadata={DESCRIPTION: "Нумеровать разделы."})
+    object_numbering: ObjectNumbering = field(
+        default=ObjectNumbering.CONTINUOUS,
+        metadata={
+            DESCRIPTION: (
+                "Нумерация рисунков, таблиц, формул и листингов: continuous — сквозная; "
+                "section — в пределах раздела основной части (только dstu-2026). "
+                "Приложения всегда с буквой."
+            ),
+        },
+    )
     prefer_vector: bool = field(
         default=False,
         metadata={DESCRIPTION: "Создавать диаграммы и графики в SVG."},
@@ -66,6 +81,7 @@ class Manifest:
         if self.work_type is not None:
             chosen[Setting.WORK_TYPE] = str(self.work_type)
         read_choice(chosen)
+        require_dstu_for_section(self.object_numbering, self.profile)
         depth = self.toc_depth
         if (
             self.front is not None
@@ -130,6 +146,7 @@ def load_manifest(src: Path) -> Manifest:
         ),
         page_numbers=cfg.get("page_numbers", Manifest.page_numbers),
         number_sections=bool(cfg.get("number_sections", Manifest.number_sections)),
+        object_numbering=read_object_numbering(cfg),
         prefer_vector=cfg.get("prefer_vector", Manifest.prefer_vector),
         page_break_before_h1=bool(cfg.get("page_break_before_h1", Manifest.page_break_before_h1)),
         profile=profile,
