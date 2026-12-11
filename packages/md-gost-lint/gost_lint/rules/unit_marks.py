@@ -1,4 +1,4 @@
-"""DSTU quantity signs used without a numeric value."""
+"""DSTU quantity signs used without a numeric value, and diameter glyphs."""
 
 import re
 from collections.abc import Iterator
@@ -11,7 +11,9 @@ FileIssue = Iterator[tuple[int, int, str]]
 BARE_PERCENT = re.compile(r"(?<!\d)(?<!\d[ \t\u00a0])%")
 BARE_NUMERO = re.compile(r"№(?![ \t\u00a0]*\d)")
 BARE_COMPARE = re.compile(r"(?<!\d)(?<!\d[ \t\u00a0])(?:<=|>=|[<>≤≥≠])(?![ \t\u00a0]*\d)")
+DIAMETER = re.compile(r"[∅⌀Øø]")
 NOTE = "«{0}» — знак {1} без числа"
+DIAMETER_NOTE = "«{0}» — используйте слово «диаметр»"
 PATTERNS = (
     (BARE_PERCENT, "%"),
     (BARE_NUMERO, "№"),
@@ -28,6 +30,15 @@ def bare_quantity_signs(doc: Document) -> FileIssue:
         if header_row(block, offset) or explanation(block):
             continue
         yield from _hits(doc, block.start + offset, text)
+
+
+@rule("UNIT006", "warning", "знак диаметра вместо слова «диаметр»")
+def diameter_sign(doc: Document) -> FileIssue:
+    """Flag ∅/⌀/Ø/ø in prose; do not auto-replace (sense may differ)."""
+    if not is_dstu(doc):
+        return
+    for block, offset, text in prose_lines(doc):
+        yield from _diameter_hits(doc, block.start + offset, text)
 
 
 def _hits(doc: Document, line: int, text: str) -> FileIssue:
@@ -49,3 +60,12 @@ def _pattern_hits(
             continue
         note = NOTE.format(found.group(0), label)
         yield line, start + 1, note
+
+
+def _diameter_hits(doc: Document, line: int, text: str) -> FileIssue:
+    for found in DIAMETER.finditer(text):
+        start = found.start()
+        end = found.end()
+        if not doc.format_scope.editable(line - 1, start, end):
+            continue
+        yield line, start + 1, DIAMETER_NOTE.format(found.group(0))
