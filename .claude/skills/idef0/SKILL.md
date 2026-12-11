@@ -5,7 +5,14 @@ description: >-
   текстовый файл .idef0, вставка в главу, роли стрелок и пределы модели
   (2–6 блоков, один внешний вход и выход на блок). Использовать при создании
   или правке диаграммы IDEF0, файла .idef0, блока {.idef0} или Python-модуля
-  с idef0.Decomposition, Context, Waterfall в работе с book.toml.
+  с idef0.Decomposition, Context, Waterfall в работе с book.toml, а также
+  когда пользователь просит IDEF0 / A0 / декомпозицию для пояснительной
+  записки. Текст вокруг рисунка — по скиллу gost-doc.
+paths:
+  - "**/*.idef0"
+  - "**/*.md"
+  - "**/diagrams/**"
+  - "**/idef0/**/*.py"
 ---
 
 # Диаграммы IDEF0 под md-gost
