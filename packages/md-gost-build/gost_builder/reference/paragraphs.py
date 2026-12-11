@@ -59,8 +59,12 @@ def apply_heading_styles(
     """Apply heading styles."""
     for name, size, before, after in HEADING_STYLES:
         style = find_style(styles, name)
-        if style is not None:
-            _format_heading(style, size, before, after, profile=profile)
+        if style is None:
+            continue
+        if profile is Profile.DSTU:
+            format_dstu_heading(style, size, name=name)
+            continue
+        _format_heading(style, size, before, after)
 
 
 def _format_heading(
@@ -68,13 +72,8 @@ def _format_heading(
     size: int,
     before: int,
     after: int,
-    *,
-    profile: Profile | None,
 ) -> None:
     set_font(style, size, bold=True, color=(0, 0, 0))
-    if profile is Profile.DSTU:
-        format_dstu_heading(style, size)
-        return
     set_para(
         style,
         align=WD_ALIGN_PARAGRAPH.LEFT,

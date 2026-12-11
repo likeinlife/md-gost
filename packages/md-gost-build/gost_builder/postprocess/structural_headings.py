@@ -48,7 +48,7 @@ def _structural_look(paragraph: Paragraph) -> None:
     formatting.first_line_indent = Cm(0)
     formatting.keep_with_next = True
     _start_section_page(paragraph)
-    formatting.space_after = Pt(constants.DSTU_HEADING_SPACE_PT)
+    formatting.space_after = Pt(constants.DSTU_SECTION_AFTER_PT)
     for run in paragraph.runs:
         run.font.bold = True
         run.font.size = Pt(constants.HEADING_FONT_SIZE)

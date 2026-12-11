@@ -11,7 +11,10 @@ from gost_builder.profile import Profile, WorkType
 from gost_builder.reference.constants import (
     BODY_FONT_SIZE,
     DSTU_HEADING_LINE_SPACING,
-    DSTU_HEADING_SPACE_PT,
+    DSTU_SECTION_AFTER_PT,
+    DSTU_SECTION_BEFORE_PT,
+    DSTU_SINGLE_LINE_PT,
+    DSTU_SUBSECTION_SPACE_PT,
 )
 
 pytestmark = [needs_pandoc, pytest.mark.build]
@@ -62,17 +65,17 @@ def _heading_props_ok(block: str, line_attr: str) -> None:
 
 def _check_heading_styles(styles: str) -> None:
     line_attr = f'w:line="{int(DSTU_HEADING_LINE_SPACING * LINE_UNIT)}"'
-    gap = str(int(DSTU_HEADING_SPACE_PT * SPACE_UNIT))
-    before = f'w:before="{gap}"'
-    after = f'w:after="{gap}"'
-    for style_id in ("Heading1", "Heading2"):
-        block = _style_xml(styles, style_id)
-        _heading_props_ok(block, line_attr)
-        assert before in block
-        assert after in block
+    h1 = _style_xml(styles, "Heading1")
+    h2 = _style_xml(styles, "Heading2")
+    _heading_props_ok(h1, line_attr)
+    _heading_props_ok(h2, line_attr)
+    assert f'w:before="{int(DSTU_SECTION_BEFORE_PT * SPACE_UNIT)}"' in h1
+    assert f'w:after="{int(DSTU_SECTION_AFTER_PT * SPACE_UNIT)}"' in h1
+    assert f'w:before="{int(DSTU_SUBSECTION_SPACE_PT * SPACE_UNIT)}"' in h2
+    assert f'w:after="{int(DSTU_SUBSECTION_SPACE_PT * SPACE_UNIT)}"' in h2
     needle = f'w:firstLine="{FIRST_LINE_TWIPS}"'
     assert needle in _style_xml(styles, "Normal")
-    assert needle in _style_xml(styles, "Heading2")
+    assert needle in h2
 
 
 def test_heading_styles_and_indent(work: WorkFactory) -> None:
@@ -83,4 +86,6 @@ def test_heading_styles_and_indent(work: WorkFactory) -> None:
     docx = _build(work, body, _manifest(number_sections=False, page_break_before_h1=False))
     styles = zipfile.ZipFile(docx).read(STYLES).decode(ENCODING)
     _check_heading_styles(styles)
-    assert DSTU_HEADING_SPACE_PT == BODY_FONT_SIZE
+    assert DSTU_SINGLE_LINE_PT == BODY_FONT_SIZE
+    assert DSTU_SECTION_AFTER_PT == BODY_FONT_SIZE * 2
+    assert DSTU_SUBSECTION_SPACE_PT == BODY_FONT_SIZE

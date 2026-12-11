@@ -39,12 +39,14 @@ HEADING_SPACE_BEFORE_PT = 12
 
 DSTU_HEADING_LINE_SPACING = 1.0
 
-# rules.md: gap to previous/next text (and between section and subsection
-# titles) is «2 пустых строки» as two Enter presses - one blank line.
-# That blank line is single-spaced (1.0), not the body 1.5 pitch: one
-# BODY_FONT_SIZE in points. Word takes max(space_before, space_after)
-# between neighbours (HTML auto spacing).
-DSTU_HEADING_SPACE_PT = BODY_FONT_SIZE
+# Single-spaced blank line height (spacing 1.0, not body 1.5).
+DSTU_SINGLE_LINE_PT = BODY_FONT_SIZE
+# After a level-1 heading: two single-spaced blank lines.
+DSTU_SECTION_AFTER_PT = DSTU_SINGLE_LINE_PT * 2
+# Before/after a level-2+ heading: one single-spaced blank line.
+DSTU_SUBSECTION_SPACE_PT = DSTU_SINGLE_LINE_PT
+# Level-1 before (when not forced to 0 on a new page): one single line.
+DSTU_SECTION_BEFORE_PT = DSTU_SINGLE_LINE_PT
 
 TOC_NUMBER_CM = 0.75
 
