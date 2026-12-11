@@ -7,6 +7,7 @@ from typing import Any
 
 Check = Callable[..., Iterator[Any]]
 RULE_MODULES = (
+    "appendix_letters",
     "attachments",
     "bold",
     "build",
