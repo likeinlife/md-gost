@@ -141,11 +141,12 @@ Sources, split by who enforces the rule:
 - **Markup syntax** — diagrams, table markers, cross-references, bibliography,
   raster images, GOST frame, Word styles: `packages/md-gost-build/README.md`. This is the
   contract the build enforces; violating it aborts the build with a non-zero exit.
-- **Prose rules** — section structure, no bold in body text, how to phrase a
-  cross-reference, where a `[@bib:…]` goes: the `gost-doc` skill
-  (`.claude/skills/gost-doc/SKILL.md`). The build does not check any of it, so a
-  document that builds cleanly can still be wrong. Load the skill before writing or
-  editing any `.md` listed in a `book.toml`.
+- **Prose rules** — section structure, DSTU profile constraints (lists, units,
+  appendices, notes, bibliography), cross-references, formulas and listings:
+  the `gost-doc` skill (`.claude/skills/gost-doc/SKILL.md`). The build does not
+  check the sense of the text, so a document that builds cleanly can still be
+  wrong. Load the skill before writing or editing any `.md` listed in a
+  `book.toml`.
 - **IDEF0 diagrams** — arrow roles, decomposition limits, `.idef0` text and
   `idef0.Decomposition`: the `idef0` skill (`.claude/skills/idef0/SKILL.md`).
   Load it before creating or editing an IDEF0 diagram, a `.idef0` file, a
