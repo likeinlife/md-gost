@@ -13,7 +13,7 @@ UTF8 = "utf-8"
 LINT_COMMAND = "lint"
 FORMAT = "format"
 CHAPTER = "chapter.md"
-COMMANDS = (LINT_COMMAND, FORMAT, "build", "postlint", "lsp")
+COMMANDS = (LINT_COMMAND, FORMAT, "build", "postlint", "continue-tables", "lsp")
 ROOTS = (ENTRY, LINT, TOOLS / "md-gost-build", TOOLS / "md-gost-postlint")
 
 
