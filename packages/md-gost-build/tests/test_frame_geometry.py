@@ -22,7 +22,8 @@ def test_page_size() -> None:
 
 
 def test_text_margins() -> None:
-    assert geometry.PG_MAR["left"] == "1559"
+    # Left 30 mm (GOST text field) so content clears the 25 mm frame line.
+    assert geometry.PG_MAR["left"] == "1701"
     assert geometry.PG_MAR["right"] == "709"
     assert geometry.PG_MAR["top"] == "567"
     assert geometry.PG_MAR["bottom"] == "1559"

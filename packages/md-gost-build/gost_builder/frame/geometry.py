@@ -9,12 +9,14 @@ FRAME_LEFT_MM = 25
 FRAME_EDGE_MM = 5
 
 PG_SZ = MappingProxyType({"w": "11907", "h": "16840", "code": "9"})
+# Text margins inside the frame: left 30 mm (GOST § 5.1), right/top/bottom
+# clear the 5 mm frame edge plus room for the form-2a strip at the bottom.
 PG_MAR = MappingProxyType(
     {
         "top": "567",
         "right": "709",
         "bottom": "1559",
-        "left": "1559",
+        "left": "1701",
         "header": "510",
         "footer": "1701",
         "gutter": "0",
