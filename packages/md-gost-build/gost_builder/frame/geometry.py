@@ -2,6 +2,12 @@
 
 from types import MappingProxyType
 
+TWIPS_PER_CM = 567
+TWIPS_PER_PT = 20
+EMU_PER_TWIP = 635
+FRAME_LEFT_MM = 25
+FRAME_EDGE_MM = 5
+
 PG_SZ = MappingProxyType({"w": "11907", "h": "16840", "code": "9"})
 PG_MAR = MappingProxyType(
     {
@@ -14,6 +20,35 @@ PG_MAR = MappingProxyType(
         "gutter": "0",
     },
 )
+
+# Frame inset from the physical A4 edge (§ 5.1): 25 mm left, 5 mm elsewhere.
+FRAME_LEFT_TWIPS = round(FRAME_LEFT_MM * TWIPS_PER_CM / 10)
+FRAME_EDGE_TWIPS = round(FRAME_EDGE_MM * TWIPS_PER_CM / 10)
+FRAME_WIDTH_TWIPS = int(PG_SZ["w"]) - FRAME_LEFT_TWIPS - FRAME_EDGE_TWIPS
+FRAME_HEIGHT_TWIPS = int(PG_SZ["h"]) - FRAME_EDGE_TWIPS - FRAME_EDGE_TWIPS
+
+FRAME_LEFT_EMU = FRAME_LEFT_TWIPS * EMU_PER_TWIP
+FRAME_TOP_EMU = FRAME_EDGE_TWIPS * EMU_PER_TWIP
+FRAME_WIDTH_EMU = FRAME_WIDTH_TWIPS * EMU_PER_TWIP
+FRAME_HEIGHT_EMU = FRAME_HEIGHT_TWIPS * EMU_PER_TWIP
+
+
+def twips_as_pt(twips: int) -> str:
+    """Format twips as a CSS point length used in VML style attributes."""
+    points = twips / TWIPS_PER_PT
+    return f"{points:.2f}".rstrip("0").rstrip(".")
+
+
+FRAME_STYLE = (
+    "position:absolute;"
+    f"margin-left:{twips_as_pt(FRAME_LEFT_TWIPS)}pt;"
+    f"margin-top:{twips_as_pt(FRAME_EDGE_TWIPS)}pt;"
+    f"width:{twips_as_pt(FRAME_WIDTH_TWIPS)}pt;"
+    f"height:{twips_as_pt(FRAME_HEIGHT_TWIPS)}pt;"
+    "mso-position-horizontal-relative:page;"
+    "mso-position-vertical-relative:page"
+)
+
 SECTPR_ORDER = (
     "headerReference",
     "footerReference",
