@@ -75,8 +75,8 @@ def _assert_caption(caption: Element, docx: Path) -> None:
         assert indent.get(f"{WORD}firstLine") in (None, "", "0")
         assert indent.get(f"{WORD}left") in (None, "", "0")
     spacing = props.find(f"{WORD}spacing")
-    if spacing is not None:
-        assert spacing.get(f"{WORD}after") in (None, "0")
+    assert spacing is not None
+    assert spacing.get(f"{WORD}after") == "120"
     assert caption.find(f"{WORD}r/{WORD}br") is None
     styles = zipfile.ZipFile(docx).read("word/styles.xml").decode("utf-8")
     assert f'w:val="{NOTE_LABEL_SPACING_TWIPS}"' in styles

@@ -4,10 +4,16 @@ from typing import Any
 
 from docx.table import Table
 
+from gost_builder.frame.geometry import PG_MAR, PG_SZ
 from gost_builder.ooxml import WORD_TAG_PREFIX
 
-# A4 content width shared by default GOST margins and the DSTU frame pgMar.
-TEXT_WIDTH_TWIPS = 9639
+# Match framed section margins (left 30 mm / right 12.5 mm). Without a frame the
+# table is a hair narrower than the text area — preferable to overflowing the
+# frame after add_frame rewrites pgMar.
+_PAGE = int(PG_SZ["w"])
+_LEFT = int(PG_MAR["left"])
+_RIGHT = int(PG_MAR["right"])
+TEXT_WIDTH_TWIPS = _PAGE - _LEFT - _RIGHT
 
 
 def table_borders(table: Table) -> None:
@@ -76,12 +82,12 @@ def _equalize_grid(table: Table) -> None:
     if grid is None:
         return
     columns = list(grid.findall(f"{WORD_TAG_PREFIX}gridCol"))
+    _write_column_widths(columns)
+
+
+def _write_column_widths(columns: list[Any]) -> None:
     if not columns:
         return
-    _write_equal_widths(columns)
-
-
-def _write_equal_widths(columns: list[Any]) -> None:
     share, remainder = divmod(TEXT_WIDTH_TWIPS, len(columns))
     for index, column in enumerate(columns):
         extra = remainder if index == 0 else 0

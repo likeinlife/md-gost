@@ -65,14 +65,14 @@ def _keep_caption_paragraph(
 
 
 def _pin_table_caption(paragraph: Paragraph) -> None:
-    """Left, flush to the table; keepNext so the pair does not split."""
+    """Left, small gap above the table; keepNext so the pair does not split."""
     formatting = paragraph.paragraph_format
     formatting.keep_together = True
     formatting.keep_with_next = True
     formatting.alignment = WD_ALIGN_PARAGRAPH.LEFT
     formatting.first_line_indent = Cm(0)
     formatting.left_indent = Cm(0)
-    formatting.space_after = Pt(0)
+    formatting.space_after = Pt(6)
 
 
 def _keep_figure_block(paragraphs: list[Paragraph], caption_index: int) -> None:

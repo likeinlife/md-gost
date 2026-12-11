@@ -59,9 +59,8 @@ def _figure_legend(styles: object, normal: object) -> None:
 
 
 def _table_caption(styles: object, normal: object) -> None:
-    # DSTU § 5.6.5: left, no first-line indent, directly above the table.
-    # space_after=0 — a 6 pt gap looked like a stray blank line; letter-spacing
-    # stays only on the «Таблица» run (GOSTTableLabel), not via jc=both.
+    # DSTU § 5.6.5: left, no first-line indent, above the table with a small gap.
+    # Letter-spacing stays only on the «Таблица» run (GOSTTableLabel).
     style = make_para_style(
         styles,
         "GOSTTableCaption",
@@ -71,7 +70,7 @@ def _table_caption(styles: object, normal: object) -> None:
         spacing=constants.NOTE_LINE_SPACING,
         first_indent=Cm(0),
         space_before=6,
-        space_after=0,
+        space_after=6,
         italic=False,
     )
     style.paragraph_format.left_indent = Cm(0)
