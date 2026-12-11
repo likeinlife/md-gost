@@ -4,6 +4,8 @@ import re
 from typing import Final
 
 NUMBER_PREFIX = re.compile(r"^\s*[\d.]+\s*")
+# Pandoc attributes at the end of a heading (`{-}`, `{.page}`, `{#id .class}`).
+ATTRIBUTES_SUFFIX = re.compile(r"\s\{[^{}]*\}\s*$")
 
 INTRODUCTION = "Введение"
 CONCLUSION = "Заключение"
@@ -39,8 +41,9 @@ STRUCTURAL_TITLES: Final = frozenset(
 
 
 def bare_title(title: str) -> str:
-    """Strip a hand-typed section number from a heading title."""
-    return NUMBER_PREFIX.sub("", title).strip()
+    """Strip Pandoc attributes and a hand-typed section number from a heading."""
+    without_attrs = ATTRIBUTES_SUFFIX.sub("", title).strip()
+    return NUMBER_PREFIX.sub("", without_attrs).strip()
 
 
 def folded_title(title: str) -> str:

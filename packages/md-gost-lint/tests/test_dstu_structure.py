@@ -11,6 +11,7 @@ UTF8 = "utf-8"
 NO_CONFIG = "--no-config"
 CHAPTER = "chapter.md"
 INTRO_LINE = 3
+STRUCT010 = "STRUCT010"
 
 
 def _rules(target: Path) -> set[str]:
@@ -34,12 +35,28 @@ def _work(directory: Path, body: str, work_type: WorkType = WorkType.COURSE_PAPE
 
 def test_absent_profile_keeps_fixture_rules(fixtures: Path) -> None:
     assert _rules(fixtures / "work_lab") == {"STRUCT007"}
-    assert "STRUCT010" not in _rules(fixtures / "clean.md")
+    assert STRUCT010 not in _rules(fixtures / "clean.md")
 
 
-def test_missing_conclusion_under_dstu(sandbox: Path) -> None:
-    body = "# Введение\n\nЦель работы сформулирована.\n\n# Анализ\n\nРаздел закрыт выводом.\n"
-    assert "STRUCT010" in _rules(_work(sandbox, body))
+@pytest.mark.parametrize(
+    ("body", "missing"),
+    [
+        (
+            "# Введение\n\nЦель работы сформулирована.\n\n# Анализ\n\nРаздел закрыт выводом.\n",
+            True,
+        ),
+        (
+            (
+                "# Введение {-}\n\nЦель работы сформулирована.\n\n"
+                "# Анализ\n\nРаздел закрыт выводом.\n\n"
+                "# Заключение {-}\n\nРабота завершена.\n"
+            ),
+            False,
+        ),
+    ],
+)
+def test_conclusion_under_dstu(sandbox: Path, body: str, *, missing: bool) -> None:
+    assert (STRUCT010 in _rules(_work(sandbox, body))) is missing
 
 
 def test_subheading_inside_introduction(sandbox: Path) -> None:
@@ -84,4 +101,4 @@ def test_bachelor_safety_and_gates(
     found = _rules(_work(sandbox, body, work_type))
     assert ("STRUCT012" in found) is present
     if work_type is WorkType.COURSE_PAPER:
-        assert "STRUCT010" in found
+        assert STRUCT010 in found

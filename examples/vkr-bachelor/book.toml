@@ -1,0 +1,33 @@
+#:schema ../../packages/md-gost-build/book.schema.json
+
+output = "vkr-bachelor.docx"
+profile = "dstu-2026"
+work_type = "vkr-bachelor"
+toc = true
+toc_depth = 3
+
+chapters = [
+  "inserts/title.docx",
+  "inserts/assignment.docx",
+  "01_annotation.md",
+  "02_intro.md",
+  "03_chapter.md",
+  "04_safety.md",
+  "05_conclusion.md",
+  "06_references.md",
+  "07_appendix_a.md",
+]
+
+[front]
+title = "inserts/title.docx"
+assignment = "inserts/assignment.docx"
+annotation = "01_annotation.md"
+
+[frame]
+author = "Иванов И.И."
+checker = "Петров П.П."
+title = "Пояснительная записка"
+org = "ДГТУ, кафедра «ИТ»"
+designation = "09.03.03.760000.000 ПЗ"
+sheets = "60"
+page_start = 1
