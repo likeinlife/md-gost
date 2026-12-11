@@ -10,6 +10,8 @@
 --   * demote "Выводы по главе" headers to bold text (removed from TOC)
 --   * lay every display formula ($$...$$) out as a borderless table row:
 --       the formula centred on the page, its number "(N)" flush right
+--   * leave a display formula unnumbered when marked <!-- {.unnumbered} -->
+--       (no right-hand number, eq counter unchanged; incompatible with #eq:)
 --   * lay the explanation that follows it ("где X — ...") out the same way:
 --       "где" in a narrow first column, the definitions aligned in the second
 --   * number sections when the work asks for it (number_sections in book.toml)
@@ -698,6 +700,9 @@ local function table_caption(label, text)
 end
 
 local EQ_MARKER = "^%s*<!%-%-%s*#(eq:%S+)%s*(.-)%s*%-%->%s*$"
+-- Explicit unnumbered display computation: <!-- {.unnumbered} --> before $$...$$.
+-- Must not be combined with a citable #eq: label (counter and xref stay untouched).
+local UNNUMBERED_MARKER = "^%s*<!%-%-%s*{%.unnumbered}%s*%-%->%s*$"
 
 -- По ГОСТ формула стоит по центру строки, а её номер — у правого поля. Абзац
 -- Word выравнивается либо по центру, либо по правому краю, но не так и так
@@ -722,16 +727,23 @@ local function is_display_math(block)
      and block.content[1].mathtype == "DisplayMath"
 end
 
+local function formula_number_cell(number)
+  if number == nil then return pandoc.Cell({}) end
+  return pandoc.Cell({ styled_para(string.format("(%s)", number), STYLE_FORMULA_NUMBER) })
+end
+
 -- The shape every display formula ends up as: one borderless table, whose
 -- first row is the formula itself and whose remaining rows, if the author
--- wrote one, are its explanation.
-local function formula_table(math, label, rows)
-  local number = next_object_number("eq")
-  register_label(label, number)
+-- wrote one, are its explanation. Pass number=nil for an explicit unnumbered
+-- computation: no right-hand number and the eq counter is not advanced.
+local function formula_table(math, label, rows, number)
+  if number ~= nil then
+    register_label(label, number)
+  end
   table.insert(rows, 1, pandoc.Row({
     pandoc.Cell({}),
     pandoc.Cell({ styled_div({ pandoc.Para({ math }) }, STYLE_FORMULA) }),
-    pandoc.Cell({ styled_para(string.format("(%s)", number), STYLE_FORMULA_NUMBER) }),
+    formula_number_cell(number),
   }))
   return pandoc.Table(
     pandoc.Caption({}),
@@ -739,6 +751,14 @@ local function formula_table(math, label, rows)
     pandoc.TableHead({}),
     { { attr = pandoc.Attr(), body = rows, head = {}, row_head_columns = 0 } },
     pandoc.TableFoot({}))
+end
+
+local function numbered_formula(math, label, rows)
+  return formula_table(math, label, rows, next_object_number("eq"))
+end
+
+local function unnumbered_formula(math, rows)
+  return formula_table(math, nil, rows, nil)
 end
 
 -- Экспликация по ГОСТ: «где» стоит отдельно, а расшифровки символов
@@ -754,14 +774,22 @@ end
 --     $x_i$ — оценка i-го критерия.
 --
 -- Распознаётся только сразу за формулой, поэтому абзац прозы, начатый словом
--- «где», в таблицу не превращается.
+-- «где», в таблицу не превращается. Лишнее двоеточие после «где» в исходнике
+-- («где:») снимается при раскладке: в Word остаётся голое «где».
 local EXPLANATION_WORD = "где"
+
+local function explanation_head_text(text)
+  if text == EXPLANATION_WORD or text == "Где" then return text end
+  if text == EXPLANATION_WORD .. ":" then return EXPLANATION_WORD end
+  if text == "Где:" then return "Где" end
+  return nil
+end
 
 local function starts_explanation(block)
   if block == nil or block.t ~= "Para" then return false end
   local first = block.content[1]
   return first ~= nil and first.t == "Str"
-     and (first.text == EXPLANATION_WORD or first.text == "Где")
+     and explanation_head_text(first.text) ~= nil
 end
 
 -- Split an inline list on line breaks: one entry per line the author typed.
@@ -795,7 +823,8 @@ local function explanation_rows(para)
   for index, line in ipairs(split_lines(para.content)) do
     local head = nil
     if index == 1 then
-      head = { line[1] }          -- само слово «где»
+      local word = explanation_head_text(line[1].text)
+      head = { pandoc.Str(word) }   -- «где» without a trailing colon
       table.remove(line, 1)
       while line[1] ~= nil and line[1].t == "Space" do table.remove(line, 1) end
     end
@@ -812,6 +841,35 @@ local function explanation_after(blocks, index)
   local nxt = blocks[index]
   if not starts_explanation(nxt) then return {}, 0 end
   return explanation_rows(nxt), 1
+end
+
+local function eq_marker_rejects_unnumbered(label, extra)
+  if extra == "" then return end
+  if extra:find(".unnumbered", 1, true) then
+    error(string.format(
+      "Formula marker <!-- #%s --> combines a citable label with {.unnumbered}: "
+      .. "an unnumbered computation cannot carry a reference label",
+      label), 0)
+  end
+  error(string.format(
+    "Formula marker <!-- #%s --> carries text (%s): a formula has a number, not a caption",
+    label, extra), 0)
+end
+
+local function take_formula(blocks, i, label, numbered)
+  local nxt = blocks[i + 1]
+  if not is_display_math(nxt) then
+    local kind = numbered and "Formula marker" or "Unnumbered formula marker"
+    local tag = numbered and ("<!-- #" .. label .. " -->") or "<!-- {.unnumbered} -->"
+    error(string.format(
+      "%s %s is not immediately followed by a $$...$$ formula",
+      kind, tag), 0)
+  end
+  local rows, trailing = explanation_after(blocks, i + 2)
+  local math = nxt.content[1]
+  local table_block = numbered and numbered_formula(math, label, rows)
+    or unnumbered_formula(math, rows)
+  return table_block, 2 + trailing
 end
 
 -- Table captions are resolved over the block list rather than per element, so
@@ -854,24 +912,18 @@ function Blocks(blocks)
       end
       local eq_label, eq_text = b.text:match(EQ_MARKER)
       if eq_label then
-        local nxt = blocks[i + 1]
-        if not is_display_math(nxt) then
-          error(string.format(
-            "Formula marker <!-- #%s --> is not immediately followed by a $$...$$ formula",
-            eq_label), 0)
-        end
-        if eq_text ~= "" then
-          error(string.format(
-            "Formula marker <!-- #%s --> carries text (%s): a formula has a number, not a caption",
-            eq_label, eq_text), 0)
-        end
-        local rows, trailing = explanation_after(blocks, i + 2)
-        out:insert(formula_table(nxt.content[1], eq_label, rows))
-        consumed = 2 + trailing
+        eq_marker_rejects_unnumbered(eq_label, eq_text)
+        local table_block, taken = take_formula(blocks, i, eq_label, true)
+        out:insert(table_block)
+        consumed = taken
+      elseif b.text:match(UNNUMBERED_MARKER) then
+        local table_block, taken = take_formula(blocks, i, nil, false)
+        out:insert(table_block)
+        consumed = taken
       end
     elseif is_display_math(b) then
       local rows, trailing = explanation_after(blocks, i + 1)
-      out:insert(formula_table(b.content[1], nil, rows))
+      out:insert(numbered_formula(b.content[1], nil, rows))
       consumed = 1 + trailing
     elseif is_table_caption_header(b) then
       local txt = pandoc.utils.stringify(b)

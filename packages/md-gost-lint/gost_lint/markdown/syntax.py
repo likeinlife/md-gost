@@ -7,6 +7,7 @@ HEADING = re.compile(r"^(?P<hashes>#{1,6})\s+(?P<text>.*?)\s*$")
 APPENDIX_HEADING = re.compile(r"^Приложение\s+[А-ЯЁ]\.\s+\S", re.IGNORECASE)
 TBL_MARKER = re.compile(r"^<!--\s*#tbl:(?P<label>[\w-]+)\s*(?P<caption>.*?)\s*-->\s*$")
 EQ_MARKER = re.compile(r"^<!--\s*#eq:(?P<label>[\w-]+)\s*(?P<extra>.*?)\s*-->\s*$")
+UNNUMBERED_EQ = re.compile(r"^<!--\s*\{\.unnumbered\}\s*-->\s*$")
 BIB_MARKER = re.compile(r"^<!--\s*#bib:(?P<key>[\w-]+)\s*(?P<text>.*?)\s*-->\s*$")
 COMMENT = re.compile(r"^<!--.*-->\s*$")
 LIST_ITEM = re.compile(

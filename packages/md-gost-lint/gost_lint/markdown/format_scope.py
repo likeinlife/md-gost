@@ -29,6 +29,7 @@ VERBATIM = (
     "table",
     "table_marker",
     "eq_marker",
+    "eq_unnumbered",
     "bib_marker",
     "comment",
     "image",

@@ -23,9 +23,10 @@ SKIP = frozenset(
         "bib_marker",
         "formula",
         "eq_marker",
+        "eq_unnumbered",
     ),
 )
-EXPLANATION = re.compile(r"^\s*[Гг]де\s")
+EXPLANATION = re.compile(r"^\s*[Гг]де(?:\s|:)")
 
 
 def is_dstu(doc: Document) -> bool:

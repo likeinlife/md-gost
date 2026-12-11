@@ -5,18 +5,23 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Cm
 
+from gost_builder.profile import Profile
 from gost_builder.reference import constants
 from gost_builder.reference.formatting import make_para_style
 
 TABLE_LABEL_SPACING_TWIPS = "20"
 
 
-def apply_caption_styles(styles: object, normal: object) -> None:
+def apply_caption_styles(
+    styles: object,
+    normal: object,
+    profile: Profile | None = None,
+) -> None:
     """Apply caption styles."""
     _image_caption(styles, normal)
     _table_caption(styles, normal)
     _table_label_style(styles)
-    _listing_caption(styles, normal)
+    _listing_caption(styles, normal, profile)
 
 
 def _image_caption(styles: object, normal: object) -> None:
@@ -56,12 +61,18 @@ def _table_label_style(styles: constants.Style) -> None:
     properties.append(spacing)
 
 
-def _listing_caption(styles: object, normal: object) -> None:
+def _listing_caption(
+    styles: object,
+    normal: object,
+    profile: Profile | None,
+) -> None:
+    # DSTU § 9: listing captions match body size (14 pt), not figure/table 12 pt.
+    size = constants.BODY_FONT_SIZE if profile is Profile.DSTU else constants.CAPTION_FONT_SIZE
     make_para_style(
         styles,
         "GOSTListingCaption",
         normal,
-        size=constants.CAPTION_FONT_SIZE,
+        size=size,
         align=WD_ALIGN_PARAGRAPH.LEFT,
         spacing=1.0,
         first_indent=Cm(0),

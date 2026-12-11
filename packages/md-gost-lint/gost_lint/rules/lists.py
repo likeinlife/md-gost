@@ -10,7 +10,7 @@ from gost_lint.rules.registry import rule
 from gost_lint.structural import is_resources_title
 
 FileIssue = Iterator[tuple[int, int, str]]
-IGNORED = frozenset(("comment", "table_marker", "eq_marker", "bib_marker"))
+IGNORED = frozenset(("comment", "table_marker", "eq_marker", "eq_unnumbered", "bib_marker"))
 LIST_KIND = "list"
 HEADING_KIND = "heading"
 PARAGRAPH_KIND = "paragraph"
