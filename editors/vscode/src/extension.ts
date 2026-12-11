@@ -19,7 +19,11 @@ function serverOptions(): ServerOptions {
 
 function createClient(): LanguageClient {
   const options: LanguageClientOptions = {
-    documentSelector: [{ scheme: "file", language: "markdown" }],
+    documentSelector: [
+      { scheme: "file", language: "markdown" },
+      { scheme: "file", language: "toml", pattern: "**/book.toml" },
+      { scheme: "file", language: "toml", pattern: "**/mdlint.toml" },
+    ],
     outputChannelName: CLIENT_ID,
   };
   return new LanguageClient(CLIENT_ID, "Markdown ГОСТ", serverOptions(), options);

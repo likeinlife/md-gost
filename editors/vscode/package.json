@@ -15,7 +15,7 @@
   },
   "categories": ["Linters", "Formatters", "Programming Languages"],
   "keywords": ["markdown", "gost", "md-to-gost"],
-  "activationEvents": ["onLanguage:markdown"],
+  "activationEvents": ["onLanguage:markdown", "onLanguage:toml"],
   "main": "./out/extension.js",
   "capabilities": {
     "virtualWorkspaces": false,
