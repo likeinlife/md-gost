@@ -30,6 +30,9 @@ def keep_captions_with_their_object(doc: DocxDocument) -> None:
 
     The pair always fits: `fit_images` scales a picture down to the text area
     minus `CAPTION_ALLOWANCE`, so Word never has to break the two apart.
+    That is the DSTU figure baseline: one full caption, no invented
+    «Рисунок N, лист k» until pagination is known (see
+    `figure_continuation`).
     """
     paragraphs = doc.paragraphs
     for index, para in enumerate(paragraphs):
