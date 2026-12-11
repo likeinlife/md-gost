@@ -2,32 +2,15 @@
 
 import re
 from collections.abc import Iterator
-from typing import Final
 
 from gost_lint.markdown import Document
 from gost_lint.repairs import Repair
 from gost_lint.rules.registry import rule
+from gost_lint.structural import STRUCTURAL_TITLES, folded_title
 
 FileIssue = Iterator[tuple[int, int, str]]
 HEADING_NUMBER_DOT = re.compile(r"^(#{1,6}\s+)(\d+(?:\.\d+)*)\.(\s+)")
 HEADING_NUMBER = re.compile(r"^(?P<hashes>#{1,6}\s+)(?P<num>\d+(?:\.\d+)*\.?)\s+(?P<title>.+?)\s*$")
-STRUCTURAL_TITLES: Final = frozenset(
-    (
-        "содержание",
-        "реферат",
-        "введение",
-        "заключение",
-        "список литературы",
-        "список источников",
-        "список использованных источников",
-        "список использованной литературы",
-        "библиографический список",
-        "нормативные ссылки",
-        "термины и определения",
-        "обозначения и сокращения",
-        "перечень сокращений и обозначений",
-    ),
-)
 HEADING_KIND = "heading"
 
 
@@ -37,7 +20,7 @@ def structural_heading(line: str) -> re.Match[str] | None:
     if not found:
         return None
     title = found.group("title").rstrip(".").strip()
-    return found if title.casefold() in STRUCTURAL_TITLES else None
+    return found if folded_title(title) in STRUCTURAL_TITLES else None
 
 
 @rule("STRUCT008", "error", "точка после номера раздела в заголовке")

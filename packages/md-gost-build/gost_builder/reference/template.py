@@ -6,6 +6,7 @@ from pathlib import Path
 
 from docx import Document
 
+from gost_builder.profile import Profile
 from gost_builder.reference.constants import FONT, THEME_PART
 from gost_builder.reference.styles import apply_styles
 
@@ -42,10 +43,10 @@ def _write_theme(path: Path, members: list[tuple[str, bytes]]) -> None:
             archive.writestr(name, payload)
 
 
-def style_reference(path: Path) -> None:
+def style_reference(path: Path, profile: Profile | None = None) -> None:
     """Apply GOST styles and fonts to the reference template in place."""
     doc = Document(str(path))
-    apply_styles(doc)
+    apply_styles(doc, profile=profile)
     doc.save(str(path))
     patch_theme(path)
     sys.stdout.write(f"GOST reference.docx written: {path}\n")
