@@ -97,7 +97,7 @@ def _listing_caption(
 ) -> None:
     # DSTU § 9: listing captions match body size (14 pt), not figure/table 12 pt.
     size = constants.BODY_FONT_SIZE if profile is Profile.DSTU else constants.CAPTION_FONT_SIZE
-    make_para_style(
+    style = make_para_style(
         styles,
         "GOSTListingCaption",
         normal,
@@ -109,3 +109,4 @@ def _listing_caption(
         space_after=6,
         italic=False,
     )
+    suppress_hyphens(style)

@@ -7,6 +7,7 @@ from docx.shared import Cm
 from gost_builder.frame.geometry import PG_MAR, PG_SZ
 from gost_builder.reference import constants
 from gost_builder.reference.formatting import set_font, set_para
+from gost_builder.reference.heading_props import suppress_hyphens
 
 
 def format_toc_entry(style: constants.Style, level: int) -> None:
@@ -67,7 +68,4 @@ def _right(properties: constants.Element, tabs: constants.Element) -> None:
 
 
 def _hyphen(style: constants.Style) -> None:
-    properties = style.element.get_or_add_pPr()
-    name = qn("w:suppressAutoHyphens")
-    if properties.find(name) is None:
-        properties.append(properties.makeelement(name, {}))
+    suppress_hyphens(style)
