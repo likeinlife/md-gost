@@ -36,6 +36,7 @@ RULE_MODULES = (
     "unit_ranges",
     "unit_space",
     "unit_standards",
+    "unit_systems",
     "whitespace",
     "work_refs",
     "work_structure",
