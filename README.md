@@ -124,6 +124,7 @@ VS Code и Cursor — [README расширения](editors/vscode/README.md).
 
 - [Синтаксис разметки](packages/md-gost-build/README.md)
 - [Правила текста](.claude/skills/gost-doc/SKILL.md)
+- [Конфиг `book.toml` / `mdlint.toml`](.claude/skills/gost-config/SKILL.md)
 - [Правила диаграмм IDEF0](.claude/skills/idef0/SKILL.md)
 - [Линтер](packages/md-gost-lint/README.md)
 - [Постлинтер](packages/md-gost-postlint/README.md)
