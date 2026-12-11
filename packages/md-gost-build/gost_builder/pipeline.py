@@ -59,7 +59,12 @@ def _generate(
         lint_markdown(src, manifest.markdown)
     render(src, manifest, ready, order, output)
     sys.stdout.write("==> Post-processing (styles, captions, tables)\n")
-    postprocess(output, page_break_before_h1=manifest.page_break_before_h1)
+    postprocess(
+        output,
+        page_break_before_h1=manifest.page_break_before_h1,
+        profile=manifest.profile,
+        work_type=manifest.work_type,
+    )
     if manifest.frame:
         sys.stdout.write("==> Adding GOST frame (рамка + основная надпись)\n")
         add_frame(output, src / MANIFEST, continuous=bool(order.sources))

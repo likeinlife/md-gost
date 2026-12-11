@@ -8,6 +8,7 @@ from pathlib import Path
 from gost_builder.inserts.order import ChapterOrder
 from gost_builder.manifest import Manifest
 from gost_builder.plantuml_cmd import PlantUML
+from gost_builder.profile import Profile
 from gost_builder.reference.template import style_reference
 from gost_builder.validation import Preflight
 
@@ -32,7 +33,7 @@ def _image_directory(work: Path) -> Path:
     return images
 
 
-def _reference(pandoc: str, work: Path) -> Path:
+def _reference(pandoc: str, work: Path, profile: Profile | None = None) -> Path:
     reference = work / "reference.docx"
     with reference.open("wb") as target:
         subprocess.run(
@@ -40,7 +41,7 @@ def _reference(pandoc: str, work: Path) -> Path:
             stdout=target,
             check=True,
         )
-    style_reference(reference)
+    style_reference(reference, profile=profile)
     return reference
 
 
@@ -73,7 +74,7 @@ def render(
     work = output.parent if order.sources else src / ".md-to-gost"
     images = _image_directory(work)
     sys.stdout.write("==> Generating GOST reference template\n")
-    reference = _reference(ready.pandoc, work)
+    reference = _reference(ready.pandoc, work, profile=manifest.profile)
     arguments = [
         ready.pandoc,
         "--from=markdown",

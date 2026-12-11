@@ -1,0 +1,72 @@
+"""DSTU form of ordinary enumerations in Markdown sources."""
+
+from collections.abc import Iterator
+
+from gost_lint.markdown import Block, Document
+from gost_lint.markdown.adjacent_blocks import with_previous
+from gost_lint.profile import Profile
+from gost_lint.rules.list_form import MIN_POINTS, check_entries, list_entries
+from gost_lint.rules.registry import rule
+from gost_lint.structural import is_resources_title
+
+FileIssue = Iterator[tuple[int, int, str]]
+IGNORED = frozenset(("comment", "table_marker", "eq_marker", "bib_marker"))
+LIST_KIND = "list"
+HEADING_KIND = "heading"
+PARAGRAPH_KIND = "paragraph"
+
+
+@rule("STYLE007", "error", "у перечисления нет вводной фразы с двоеточием")
+def list_needs_intro(doc: Document) -> FileIssue:
+    """Require a colon-ended phrase before an ordinary list under DSTU."""
+    if doc.profile is not Profile.DSTU:
+        return
+    for previous, block in with_previous(doc.blocks):
+        if block.kind != LIST_KIND or _skip_list(doc, block):
+            continue
+        if _has_colon_intro(previous):
+            continue
+        yield (
+            block.start,
+            1,
+            "перед перечислением нужна вводная фраза, оканчивающаяся двоеточием",
+        )
+
+
+@rule("STYLE008", "error", "пункты перечисления оформлены не по правилам ДГТУ")
+def list_item_form(doc: Document) -> FileIssue:
+    """Check capitalization and end punctuation of DSTU list items."""
+    if doc.profile is not Profile.DSTU:
+        return
+    for block in doc.of_kind(LIST_KIND):
+        if _skip_list(doc, block):
+            continue
+        entries = list_entries(block)
+        if len(entries) < MIN_POINTS:
+            continue
+        yield from check_entries(block, entries)
+
+
+def _skip_list(doc: Document, block: Block) -> bool:
+    if doc.is_bibliography():
+        return True
+    heading = _enclosing_heading(doc, block)
+    return heading is not None and is_resources_title(heading.meta.get("title", ""))
+
+
+def _enclosing_heading(doc: Document, block: Block) -> Block | None:
+    previous: Block | None = None
+    for candidate in doc.blocks:
+        if candidate is block:
+            return previous
+        if candidate.kind == HEADING_KIND:
+            previous = candidate
+    return None
+
+
+def _has_colon_intro(previous: Block | None) -> bool:
+    if previous is None or previous.kind in IGNORED:
+        return False
+    if previous.kind != PARAGRAPH_KIND:
+        return False
+    return previous.lines[-1].rstrip().endswith(":")

@@ -5,7 +5,9 @@ from docx.document import Document as DocxDocument
 from gost_builder.postprocess.image_paths import drop_machine_paths
 from gost_builder.postprocess.images import center_images, fit_images, has_picture
 from gost_builder.postprocess.sections import format_sections
+from gost_builder.postprocess.structural_headings import format_dstu_headings
 from gost_builder.postprocess.styles import style_name
+from gost_builder.profile import Profile, WorkType
 
 
 def keep_captions_with_their_object(doc: DocxDocument) -> None:
@@ -41,10 +43,22 @@ def keep_captions_with_their_object(doc: DocxDocument) -> None:
             para.paragraph_format.keep_with_next = True
 
 
-def apply_layout(doc: DocxDocument, *, page_break: bool) -> None:
+def apply_layout(
+    doc: DocxDocument,
+    *,
+    page_break: bool,
+    profile: Profile | None = None,
+    work_type: WorkType | None = None,
+) -> None:
     """Apply layout."""
     keep_captions_with_their_object(doc)
     format_sections(doc, page_break=page_break)
+    format_dstu_headings(
+        doc,
+        profile=profile,
+        work_type=work_type,
+        page_break=page_break,
+    )
     center_images(doc)
     drop_machine_paths(doc)
     fit_images(doc)
