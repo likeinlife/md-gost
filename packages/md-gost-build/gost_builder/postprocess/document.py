@@ -18,6 +18,7 @@ from gost_builder.postprocess.spacing import (
 )
 from gost_builder.postprocess.tables.formatting import fix_table_borders
 from gost_builder.postprocess.tables.formulas import format_formula_tables
+from gost_builder.profile import Profile, WorkType
 
 
 def _apply_content_passes(doc: document.Document) -> None:
@@ -32,14 +33,25 @@ def _apply_content_passes(doc: document.Document) -> None:
     blank_line_after_image_captions(doc)
 
 
-def postprocess(path: Path, *, page_break_before_h1: bool = True) -> None:
+def postprocess(
+    path: Path,
+    *,
+    page_break_before_h1: bool = True,
+    profile: Profile | None = None,
+    work_type: WorkType | None = None,
+) -> None:
     """Apply the document formatting passes to the generated file in place."""
     doc = Document(str(path))
     try:
-        fix_numbering(doc)
+        fix_numbering(doc, profile=profile)
     except Exception as error:  # noqa: BLE001 — numbering part may be absent
         sys.stdout.write(f"WARN numbering: {error}\n")
     _apply_content_passes(doc)
-    apply_layout(doc, page_break=page_break_before_h1)
+    apply_layout(
+        doc,
+        page_break=page_break_before_h1,
+        profile=profile,
+        work_type=work_type,
+    )
     doc.save(str(path))
     sys.stdout.write(f"postprocess done: {path}\n")

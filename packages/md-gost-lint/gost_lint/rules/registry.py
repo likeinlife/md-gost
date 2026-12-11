@@ -20,6 +20,8 @@ RULE_MODULES = (
     "structure",
     "headings",
     "style",
+    "lists",
+    "dstu_work",
     "table_numbering",
     "table_caption",
     "table_shape",
