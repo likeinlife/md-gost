@@ -13,7 +13,16 @@ MANUAL_NUMBER = re.compile(
     r"\s*№?\s*(?P<num>\d+)",
 )
 MANUAL_EQ_NUMBER = re.compile(r"(?<![\w-])(?P<word>формул\w*)\s*№?\s*\(?(?P<num>\d+)\)?")
-SKIP_KINDS = ("code", "diagram", "listing", "comment", "bib_marker", "formula")
+SKIP_KINDS = (
+    "code",
+    "diagram",
+    "listing",
+    "comment",
+    "bib_marker",
+    "formula",
+    "eq_marker",
+    "eq_unnumbered",
+)
 
 
 def _prose_lines(doc: Document) -> Iterator[tuple[int, str]]:

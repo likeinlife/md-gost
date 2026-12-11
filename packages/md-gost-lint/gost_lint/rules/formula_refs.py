@@ -1,23 +1,31 @@
-"""Formula markers, inline formulas, and explanation paragraph checks."""
+"""Formula markers, inline formulas, and split-explanation checks."""
+
+from __future__ import annotations
 
 import re
 from collections.abc import Iterator
 from itertools import pairwise
+from typing import TYPE_CHECKING
 
-from gost_lint.markdown import Block, Document
 from gost_lint.markdown.adjacent_blocks import with_next
 from gost_lint.markdown.refs import strip_code
-from gost_lint.rules.registry import rule
+from gost_lint.rules.registry import ERROR_LEVEL, rule
+
+if TYPE_CHECKING:
+    from gost_lint.markdown import Block, Document
 
 FileIssue = Iterator[tuple[int, int, str]]
-EXPLANATION_START = re.compile(r"^\s*[Гг]де\s")
+EXPLANATION_START = re.compile(r"^\s*[Гг]де(?:\s|:)")
 DEFINITION_LINE = re.compile(r"^\s*\$[^$]+\$\s*[—–-]")
+UNNUMBERED_CLASS = ".unnumbered"
 PROSE_KINDS = ("paragraph", "list")
 COMMENT_KIND = "comment"
+FORMULA_KIND = "formula"
+PARAGRAPH_KIND = "paragraph"
 PREVIEW_LENGTH = 40
 
 
-@rule("EQ001", "error", "маркер формулы оторван от формулы")
+@rule("EQ001", ERROR_LEVEL, "маркер формулы оторван от формулы")
 def eq_marker_not_before_formula(doc: Document) -> FileIssue:
     """Handle eq marker not before formula."""
     blocks = [block for block in doc.blocks if block.kind != COMMENT_KIND]
@@ -25,7 +33,7 @@ def eq_marker_not_before_formula(doc: Document) -> FileIssue:
         if block.kind != "eq_marker":
             continue
         yield from _extra_text_issue(block)
-        if next_block is None or next_block.kind != "formula":
+        if next_block is None or next_block.kind != FORMULA_KIND:
             yield (
                 block.start,
                 1,
@@ -38,13 +46,24 @@ def eq_marker_not_before_formula(doc: Document) -> FileIssue:
 
 def _extra_text_issue(block: Block) -> FileIssue:
     extra = block.meta["extra"]
-    if extra:
-        excerpt = extra[:PREVIEW_LENGTH]
-        message = f"маркер {block.meta['label']} несёт текст «{excerpt}» — у формулы есть номер, "
-        yield (block.start, 1, f"{message}но не подпись")
+    if not extra:
+        return
+    if UNNUMBERED_CLASS in extra:
+        yield (
+            block.start,
+            1,
+            (
+                f"маркер {block.meta['label']} совмещён с {{.unnumbered}} — "
+                f"ненумеруемое вычисление нельзя пометить ссылочной меткой"
+            ),
+        )
+        return
+    excerpt = extra[:PREVIEW_LENGTH]
+    message = f"маркер {block.meta['label']} несёт текст «{excerpt}» — у формулы есть номер, "
+    yield (block.start, 1, f"{message}но не подпись")
 
 
-@rule("EQ002", "error", "формула набрана внутри абзаца")
+@rule("EQ002", ERROR_LEVEL, "формула набрана внутри абзаца")
 def formula_inside_paragraph(doc: Document) -> FileIssue:
     """Handle formula inside paragraph."""
     for block in doc.of_kind(*PROSE_KINDS):
@@ -66,7 +85,7 @@ def _inline_formula_issue(block: Block) -> FileIssue:
             return
 
 
-@rule("EQ004", "error", "строка экспликации оторвана от «где»")
+@rule("EQ004", ERROR_LEVEL, "строка экспликации оторвана от «где»")
 def explanation_split_into_paragraphs(doc: Document) -> FileIssue:
     """Handle explanation split into paragraphs."""
     blocks = [block for block in doc.blocks if block.kind != COMMENT_KIND]
@@ -84,8 +103,8 @@ def explanation_split_into_paragraphs(doc: Document) -> FileIssue:
 
 
 def _is_split_explanation(previous: Block, block: Block) -> bool:
-    starts_definition = block.kind == "paragraph" and DEFINITION_LINE.match(block.lines[0])
+    starts_definition = block.kind == PARAGRAPH_KIND and DEFINITION_LINE.match(block.lines[0])
     if not starts_definition:
         return False
-    opens_explanation = previous.kind == "paragraph" and EXPLANATION_START.match(previous.lines[0])
-    return previous.kind == "formula" or bool(opens_explanation)
+    opens = previous.kind == PARAGRAPH_KIND and EXPLANATION_START.match(previous.lines[0])
+    return previous.kind == FORMULA_KIND or bool(opens)

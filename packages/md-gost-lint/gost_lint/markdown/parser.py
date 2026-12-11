@@ -40,15 +40,18 @@ def _comment_end(lines: list[str], start: int) -> int:
 
 
 def _single_line_block(line: str, number: int) -> Block | None:
+    stripped = line.strip()
     for matcher, kind in (
         (syntax.TBL_MARKER, "table_marker"),
         (syntax.EQ_MARKER, "eq_marker"),
         (syntax.BIB_MARKER, "bib_marker"),
     ):
-        match = matcher.match(line.strip())
+        match = matcher.match(stripped)
         if match:
             return marker_block(line, number, kind, match)
-    if syntax.COMMENT.match(line.strip()):
+    if syntax.UNNUMBERED_EQ.match(stripped):
+        return Block("eq_unnumbered", number, number, [line])
+    if syntax.COMMENT.match(stripped):
         return Block("comment", number, number, [line])
     if syntax.IMAGE.match(line):
         return image_block(line, number)

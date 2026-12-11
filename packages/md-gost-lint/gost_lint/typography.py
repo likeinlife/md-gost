@@ -17,7 +17,16 @@ HYPHEN = "TYPO001"
 QUOTES = "TYPO002"
 HYPHEN_MESSAGE = "дефис между словами — нужно тире «—» (сборка сама заменит его на короткое)"
 QUOTE_MESSAGE = 'прямые кавычки " — в русском тексте ставятся «ёлочки»'
-SKIP_KINDS = ("code", "diagram", "listing", "comment", "bib_marker", "formula")
+SKIP_KINDS = (
+    "code",
+    "diagram",
+    "listing",
+    "comment",
+    "bib_marker",
+    "formula",
+    "eq_marker",
+    "eq_unnumbered",
+)
 HYPHEN_GAP = re.compile(r"(?<=[\w»)]) - (?=[\w«(])")
 DASH_GAP = " — "
 STRAIGHT = '"'
