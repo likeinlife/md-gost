@@ -42,11 +42,14 @@ local labels = {}              -- "fig:label"/"tbl:label"/"eq:label"/"lst:label"
 
 -- Bibliography support.
 --   * sources declared via comment markers: <!-- #bib:key Полный текст источника -->
+--   * or structured: <!-- #bib:key book author="…" title="…" place="…" publisher="…" year="…" -->
+--     types book / article / web; free-text markers are kept verbatim
 --   * cited in prose:                       [@bib:key] -> bare bracketed number "[1]"
 --   * the reference list is rendered before the appendices in order of first citation.
 local bib_defs = {}    -- "bib:key" -> source text (string)
 local bib_num = {}     -- "bib:key" -> assigned number (in citation order)
 local bib_order = {}   -- list of "bib:key" in citation order
+local BIB_TYPES = { book = true, article = true, web = true }
 
 -- Word styles defined in gost_builder.reference. Referenced by name only here; the
 -- formatting itself lives in that one place.
@@ -537,6 +540,78 @@ function Figure(el)
   return image_figure(img, el.identifier)
 end
 
+-- Parse ``type field="…" …`` into kind + fields, or nil for free-text bodies.
+local function parse_bib_fields(text)
+  local kind, rest = text:match("^(%S+)(.*)$")
+  if not kind or not BIB_TYPES[kind] then return nil end
+  local leftover = rest:gsub('%s+[%w_]+="[^"]*"', "")
+  if leftover:match("%S") then return nil end
+  local fields = {}
+  for key, value in rest:gmatch('%s+([%w_]+)="([^"]*)"') do
+    fields[key] = value
+  end
+  return kind, fields
+end
+
+local function bib_join(parts)
+  local out = {}
+  for _, part in ipairs(parts) do
+    if part and part ~= "" then out[#out + 1] = part end
+  end
+  return table.concat(out)
+end
+
+-- GOST R 7.0.100-style punctuation for the supported fields of each type.
+local function format_bib_entry(kind, fields)
+  if kind == "book" then
+    local pages = fields.pages and (" — " .. fields.pages .. " с.") or ""
+    local isbn = fields.isbn and (" — ISBN " .. fields.isbn .. ".") or ""
+    return bib_join({
+      fields.author and (fields.author .. " ") or "",
+      fields.title or "",
+      ".",
+      (fields.place and fields.publisher and fields.year)
+        and (" — " .. fields.place .. " : " .. fields.publisher .. ", " .. fields.year .. ".")
+        or "",
+      pages,
+      isbn,
+    })
+  end
+  if kind == "article" then
+    local issue = {}
+    if fields.volume then issue[#issue + 1] = "Т. " .. fields.volume end
+    if fields.issue then issue[#issue + 1] = "№ " .. fields.issue end
+    local issue_text = (#issue > 0) and (" — " .. table.concat(issue, ", ") .. ".") or ""
+    local pages = fields.pages and (" — С. " .. fields.pages .. ".") or ""
+    local doi = fields.doi and (" — DOI " .. fields.doi .. ".") or ""
+    return bib_join({
+      fields.author and (fields.author .. " ") or "",
+      fields.title or "",
+      fields.journal and (" // " .. fields.journal) or "",
+      ".",
+      fields.year and (" — " .. fields.year .. ".") or "",
+      issue_text,
+      pages,
+      doi,
+    })
+  end
+  -- web
+  return bib_join({
+    fields.author and (fields.author .. " ") or "",
+    fields.title or "",
+    fields.site and (" // " .. fields.site) or "",
+    ".",
+    fields.url and (" — URL: " .. fields.url) or "",
+    fields.accessed and (" (дата обращения: " .. fields.accessed .. ").") or "",
+  })
+end
+
+local function bib_definition_text(raw)
+  local kind, fields = parse_bib_fields(raw)
+  if kind then return format_bib_entry(kind, fields) end
+  return raw
+end
+
 -- Bibliography source definition: <!-- #bib:key Полный текст источника -->
 -- Table markers are left in place here; Blocks pairs them with their table.
 function RawBlock(el)
@@ -550,7 +625,7 @@ function RawBlock(el)
     if btext == "" then
       error(string.format("Empty bibliography definition: #%s", bkey), 0)
     end
-    bib_defs[bkey] = btext
+    bib_defs[bkey] = bib_definition_text(btext)
     return {}  -- drop the comment from output
   end
 
