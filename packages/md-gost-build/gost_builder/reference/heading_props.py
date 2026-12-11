@@ -1,11 +1,15 @@
 """OOXML paragraph properties for DSTU heading styles."""
 
+from docx.document import Document as DocxDocument
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Cm
 
 from gost_builder.reference import constants
 from gost_builder.reference.formatting import set_font, set_para
+
+AUTO_HYPHENATION = qn("w:autoHyphenation")
+SUPPRESS_HYPHENS = qn("w:suppressAutoHyphens")
 
 
 def keep_with_next(style: constants.Style) -> None:
@@ -16,9 +20,15 @@ def keep_with_next(style: constants.Style) -> None:
 def suppress_hyphens(style: constants.Style) -> None:
     """Disable automatic hyphenation inside the heading."""
     properties = style.element.get_or_add_pPr()
-    name = qn("w:suppressAutoHyphens")
-    if properties.find(name) is None:
-        properties.append(properties.makeelement(name, {}))
+    if properties.find(SUPPRESS_HYPHENS) is None:
+        properties.append(properties.makeelement(SUPPRESS_HYPHENS, {}))
+
+
+def enable_auto_hyphenation(doc: DocxDocument) -> None:
+    """Turn on document-level hyphenation for body text (DSTU § 5.1)."""
+    settings = doc.settings.element
+    if settings.find(AUTO_HYPHENATION) is None:
+        settings.append(settings.makeelement(AUTO_HYPHENATION, {}))
 
 
 def format_dstu_heading(style: constants.Style, size: int) -> None:
