@@ -12,6 +12,7 @@ RULE_MODULES = (
     "build",
     "caption",
     "citations",
+    "bibliography_entries",
     "formula_refs",
     "manual_numbers",
     "numbering",
