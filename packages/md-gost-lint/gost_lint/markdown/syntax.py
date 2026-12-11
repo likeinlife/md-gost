@@ -9,7 +9,9 @@ TBL_MARKER = re.compile(r"^<!--\s*#tbl:(?P<label>[\w-]+)\s*(?P<caption>.*?)\s*--
 EQ_MARKER = re.compile(r"^<!--\s*#eq:(?P<label>[\w-]+)\s*(?P<extra>.*?)\s*-->\s*$")
 BIB_MARKER = re.compile(r"^<!--\s*#bib:(?P<key>[\w-]+)\s*(?P<text>.*?)\s*-->\s*$")
 COMMENT = re.compile(r"^<!--.*-->\s*$")
-LIST_ITEM = re.compile(r"^\s{0,3}(?:[-*+]|\d+[.)])\s+\S")
+LIST_ITEM = re.compile(
+    r"^\s{0,3}(?:[-*+]|\d+[.)]|[a-zA-Zа-яА-ЯёЁ][.)])\s+\S",
+)
 TABLE_ROW = re.compile(r"^\s{0,3}\|")
 FORMULA_FENCE = re.compile(r"^\s{0,3}\$\$")
 MATH_DELIM = "$$"

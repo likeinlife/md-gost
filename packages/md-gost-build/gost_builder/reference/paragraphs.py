@@ -5,8 +5,10 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Cm
 
+from gost_builder.profile import Profile
 from gost_builder.reference import constants
 from gost_builder.reference.formatting import find_style, force_tnr, set_font, set_para
+from gost_builder.reference.heading_props import format_dstu_heading
 from gost_builder.reference.toc import format_toc_entry
 
 HEADING_STYLES = (
@@ -50,16 +52,29 @@ def _format_body_variant(style: constants.Style) -> None:
     )
 
 
-def apply_heading_styles(styles: constants.Style) -> None:
+def apply_heading_styles(
+    styles: constants.Style,
+    profile: Profile | None = None,
+) -> None:
     """Apply heading styles."""
     for name, size, before, after in HEADING_STYLES:
         style = find_style(styles, name)
         if style is not None:
-            _format_heading(style, size, before, after)
+            _format_heading(style, size, before, after, profile=profile)
 
 
-def _format_heading(style: constants.Style, size: int, before: int, after: int) -> None:
+def _format_heading(
+    style: constants.Style,
+    size: int,
+    before: int,
+    after: int,
+    *,
+    profile: Profile | None,
+) -> None:
     set_font(style, size, bold=True, color=(0, 0, 0))
+    if profile is Profile.DSTU:
+        format_dstu_heading(style, size)
+        return
     set_para(
         style,
         align=WD_ALIGN_PARAGRAPH.LEFT,

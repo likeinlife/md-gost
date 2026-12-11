@@ -2,13 +2,24 @@
 
 from docx.document import Document as DocxDocument
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
+from docx.shared import Pt
 from docx.text.paragraph import Paragraph
+from docx.text.run import Run
 
 from gost_builder.ooxml import WORD_TAG_PREFIX
-from gost_builder.postprocess.numbering import BODY_FONT_SIZE, set_marker_indent, set_run_font
+from gost_builder.postprocess.numbering import BODY_FONT_SIZE, FONT, set_marker_indent, set_rfonts
 from gost_builder.postprocess.styles import style_name
 
 FILTER_STYLE_PREFIX = "GOST"
+
+
+def set_run_font(run: Run, size: int = 14, *, italic: bool | None = None) -> None:
+    """Set run font."""
+    run.font.name = FONT
+    run.font.size = Pt(size)
+    if italic is not None:
+        run.font.italic = italic
+    set_rfonts(run._element.get_or_add_rPr())
 
 
 def fix_paragraphs(doc: DocxDocument) -> None:
