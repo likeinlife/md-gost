@@ -58,6 +58,8 @@ def _filter_environment(
         "MD2GOST_PYTHON": sys.executable,
         "MD2GOST_PLOT_RENDERER": str(PACKAGE / "plots.py"),
     }
+    if manifest.profile is not None:
+        environment["MD2GOST_PROFILE"] = manifest.profile.value
     if plantuml is not None:
         environment.update(plantuml.environment())
     return environment

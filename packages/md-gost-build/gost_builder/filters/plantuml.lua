@@ -29,7 +29,12 @@ local fig_counter = 0
 local tbl_counter = 0
 local eq_counter = 0
 local lst_counter = 0
+local render_seq = 0  -- unique index for diagram/plot filenames
 local last_header_text = nil  -- most recent section title (for figure captions)
+-- DSTU 2026: objects inside an appendix restart at 1 with a letter prefix (А.1).
+local DSTU_PROFILE = os.getenv("MD2GOST_PROFILE") == "dstu-2026"
+local current_appendix = nil  -- uppercase letter, or nil in the main text
+local appendix_object_counters = {}  -- letter -> { fig=, tbl=, eq=, lst= }
 
 -- Cross-reference support.
 --   * diagrams labeled inline on the fence:  ```{.plantuml #fig:label caption="..."}
@@ -194,6 +199,45 @@ local function is_appendix(el)
   return appendix_label(el) ~= nil
 end
 
+local function enter_appendix_context(el)
+  if not DSTU_PROFILE or el.t ~= "Header" or el.level ~= 1 then return end
+  local word, letter = appendix_label(el)
+  current_appendix = word and pandoc.text.upper(letter) or nil
+end
+
+local function next_render_index()
+  render_seq = render_seq + 1
+  return render_seq
+end
+
+-- Allocate the next display number for a figure/table/formula/listing.
+-- Under DSTU inside an appendix the number carries the letter prefix and uses a
+-- per-appendix counter; the main text (and the whole document without the
+-- profile) keeps a continuous count.
+local function next_object_number(kind)
+  if DSTU_PROFILE and current_appendix then
+    local bag = appendix_object_counters[current_appendix]
+    if not bag then
+      bag = { fig = 0, tbl = 0, eq = 0, lst = 0 }
+      appendix_object_counters[current_appendix] = bag
+    end
+    bag[kind] = bag[kind] + 1
+    return current_appendix .. "." .. tostring(bag[kind])
+  end
+  if kind == "fig" then
+    fig_counter = fig_counter + 1
+    return tostring(fig_counter)
+  elseif kind == "tbl" then
+    tbl_counter = tbl_counter + 1
+    return tostring(tbl_counter)
+  elseif kind == "eq" then
+    eq_counter = eq_counter + 1
+    return tostring(eq_counter)
+  end
+  lst_counter = lst_counter + 1
+  return tostring(lst_counter)
+end
+
 -- Bold paragraph helper (keeps text visible, out of TOC).
 local function bold_para(text)
   return pandoc.Para({ pandoc.Strong({ pandoc.Str(text) }) })
@@ -210,11 +254,11 @@ local function styled_para(text, style)
 end
 
 -- The shape every figure ends up as: the picture, then its numbered caption.
-local function figure_blocks(picture, caption)
+local function figure_blocks(picture, caption, number)
   return {
     pandoc.Para({ picture }),
     styled_para(
-      string.format("Рисунок %d %s %s", fig_counter, CAPTION_DASH, caption),
+      string.format("Рисунок %s %s %s", number, CAPTION_DASH, caption),
       STYLE_FIG_CAPTION),
   }
 end
@@ -316,16 +360,17 @@ local function image_figure(img, identifier)
   local plot = is_plot_src(img.src)
   if not puml and not plot and not is_image_src(img.src) then return nil end
 
-  fig_counter = fig_counter + 1
+  local number = next_object_number("fig")
   if identifier and identifier:match("^fig:") then
-    register_label(identifier, fig_counter)
+    register_label(identifier, number)
   end
 
   local src = img.src
+  local file_index = next_render_index()
   if puml then
-    src = queue_diagram(fig_counter, nil, img.src)
+    src = queue_diagram(file_index, nil, img.src)
   elseif plot then
-    src = queue_plot(fig_counter, img.src, nil)
+    src = queue_plot(file_index, img.src, nil)
   end
 
   local cap = img.attributes and img.attributes.caption
@@ -338,7 +383,7 @@ local function image_figure(img, identifier)
 
   -- A bare image (no pandoc-native figure caption) plus our numbered caption
   -- paragraph, matching the shape ```plantuml blocks produce.
-  return figure_blocks(pandoc.Image({}, src, "", img.attr), cap)
+  return figure_blocks(pandoc.Image({}, src, "", img.attr), cap, number)
 end
 
 -- Legacy table-caption heading: "### Таблица ... – Подпись". Restricted to
@@ -366,6 +411,10 @@ local function finish_header(el, result)
 end
 
 function Header(el)
+  -- Appendix context must be known before any object under this heading is
+  -- numbered; set it before the early returns below.
+  enter_appendix_context(el)
+
   -- Table-caption headings are numbered in Blocks, in document order alongside
   -- marker-labelled tables. Leave them untouched here.
   if is_table_caption_header(el) then return finish_header(el, nil) end
@@ -467,14 +516,14 @@ function CodeBlock(block)
   end
 
   if plot_extension then
-    fig_counter = fig_counter + 1
-    local image_path = queue_plot(fig_counter, nil, block.text, plot_extension)
+    local number = next_object_number("fig")
+    local image_path = queue_plot(next_render_index(), nil, block.text, plot_extension)
     if block.identifier and block.identifier:match("^fig:") then
-      register_label(block.identifier, fig_counter)
+      register_label(block.identifier, number)
     end
     local cap = attrs.caption
     if not cap or cap == "" then cap = last_header_text or "Диаграмма" end
-    return figure_blocks(pandoc.Image({}, image_path), cap)
+    return figure_blocks(pandoc.Image({}, image_path), cap, number)
   end
 
   if not is_plantuml then
@@ -497,8 +546,8 @@ function CodeBlock(block)
       error('lines="..." works together with file="...": there is nothing to cut', 0)
     end
 
-    lst_counter = lst_counter + 1
-    if labelled then register_label(block.identifier, lst_counter) end
+    local number = next_object_number("lst")
+    if labelled then register_label(block.identifier, number) end
 
     -- Подпись: caption="...", иначе имя файла, иначе заголовок раздела.
     local cap = captioned and attrs.caption
@@ -508,18 +557,18 @@ function CodeBlock(block)
 
     return {
       styled_para(
-        string.format("Листинг %d %s %s", lst_counter, CAPTION_DASH, cap),
+        string.format("Листинг %s %s %s", number, CAPTION_DASH, cap),
         STYLE_LST_CAPTION),
       block,
     }
   end
 
-  fig_counter = fig_counter + 1
-  local image_path = queue_diagram(fig_counter, block.text, nil)
+  local number = next_object_number("fig")
+  local image_path = queue_diagram(next_render_index(), block.text, nil)
 
   -- Register a label if one is attached to the fence: ```{.plantuml #fig:label}
   if block.identifier and block.identifier:match("^fig:") then
-    register_label(block.identifier, fig_counter)
+    register_label(block.identifier, number)
   end
 
   -- Caption text precedence: explicit caption="..." attr, then section title.
@@ -528,7 +577,7 @@ function CodeBlock(block)
     cap = last_header_text or "Диаграмма"
   end
 
-  return figure_blocks(pandoc.Image({}, image_path), cap)
+  return figure_blocks(pandoc.Image({}, image_path), cap, number)
 end
 
 -- Pandoc 3.x wraps `![alt](src.png){#fig:label}` in a Figure block (identifier
@@ -635,15 +684,15 @@ end
 local TBL_MARKER = "^%s*<!%-%-%s*#(tbl:%S+)%s*(.-)%s*%-%->%s*$"
 
 local function table_caption(label, text)
-  tbl_counter = tbl_counter + 1
-  register_label(label, tbl_counter)
+  local number = next_object_number("tbl")
+  register_label(label, number)
   if not text or text == "" then
     text = "Таблица"
   end
   local word = pandoc.Span({ pandoc.Str("Таблица") },
     pandoc.Attr("", {}, { ["custom-style"] = STYLE_TBL_LABEL }))
   local caption = pandoc.Para({
-    word, pandoc.Space(), pandoc.Str(string.format("%d %s %s", tbl_counter, CAPTION_DASH, text)),
+    word, pandoc.Space(), pandoc.Str(string.format("%s %s %s", number, CAPTION_DASH, text)),
   })
   return styled_div({ caption }, STYLE_TBL_CAPTION)
 end
@@ -677,12 +726,12 @@ end
 -- first row is the formula itself and whose remaining rows, if the author
 -- wrote one, are its explanation.
 local function formula_table(math, label, rows)
-  eq_counter = eq_counter + 1
-  register_label(label, eq_counter)
+  local number = next_object_number("eq")
+  register_label(label, number)
   table.insert(rows, 1, pandoc.Row({
     pandoc.Cell({}),
     pandoc.Cell({ styled_div({ pandoc.Para({ math }) }, STYLE_FORMULA) }),
-    pandoc.Cell({ styled_para(string.format("(%d)", eq_counter), STYLE_FORMULA_NUMBER) }),
+    pandoc.Cell({ styled_para(string.format("(%s)", number), STYLE_FORMULA_NUMBER) }),
   }))
   return pandoc.Table(
     pandoc.Caption({}),
@@ -769,12 +818,26 @@ end
 -- that both supported forms are numbered in document order, and so that a
 -- marker which is not directly followed by a table is reported instead of
 -- silently attaching itself to some later table.
+--
+-- Under DSTU, recompute appendix context while walking: Blocks runs after every
+-- Header filter, so current_appendix would otherwise stick at the last H1.
+local function blocks_restart_appendix(blocks)
+  if not DSTU_PROFILE then return false end
+  for _, block in ipairs(blocks) do
+    if block.t == "Header" and block.level == 1 then return true end
+  end
+  return false
+end
+
 function Blocks(blocks)
+  if blocks_restart_appendix(blocks) then current_appendix = nil end
+
   local out = pandoc.Blocks({})
   local i = 1
   while i <= #blocks do
     local b = blocks[i]
     local consumed = 0
+    enter_appendix_context(b)
 
     if b.t == "RawBlock" and b.format == "html" then
       local label, text = b.text:match(TBL_MARKER)
@@ -913,7 +976,7 @@ local function is_unnumbered(el)
   return false
 end
 
-local function walk_numbered_headings(doc, visit)
+local function walk_body_headings(doc, visit)
   local in_appendix = false
   return doc:walk({
     Header = function(h)
@@ -921,6 +984,20 @@ local function walk_numbered_headings(doc, visit)
       if not in_appendix and not is_unnumbered(h) then return visit(h) end
     end,
   })
+end
+
+local function prefix_heading_number(h, parts)
+  h.content:insert(1, pandoc.Space())
+  h.content:insert(1, pandoc.Str(table.concat(parts, ".")))
+  return h
+end
+
+local function bump_depth_counters(counters, depth)
+  counters[depth] = (counters[depth] or 0) + 1
+  for deeper = depth + 1, MAX_HEADING_LEVEL do counters[deeper] = nil end
+  local parts = {}
+  for i = 1, depth do parts[i] = tostring(counters[i] or 0) end
+  return parts
 end
 
 -- Prefix every numbered heading with its section number: "1", "1.1", "1.1.1".
@@ -935,25 +1012,44 @@ end
 -- Headings marked `{-}` (pandoc's `unnumbered` class) are skipped and do not
 -- advance any counter: «Введение», «Заключение» and the generated reference
 -- list carry no section number under GOST.
+--
+-- Under DSTU, subsections of an appendix are numbered with the appendix letter
+-- (Б.1, Б.1.1, Б.2); the appendix title itself stays unnumbered.
 local function number_sections(doc)
   local root = nil
-  walk_numbered_headings(doc, function(h)
+  walk_body_headings(doc, function(h)
     if root == nil or h.level < root then root = h.level end
   end)
-  if root == nil then return doc end
 
-  local counters = {}
-  return walk_numbered_headings(doc, function(h)
-    local depth = h.level - root + 1
-    counters[depth] = (counters[depth] or 0) + 1
-    for deeper = depth + 1, MAX_HEADING_LEVEL do counters[deeper] = nil end
+  local body_counters = {}
+  local appendix_letter = nil
+  local appendix_counters = {}
 
-    local parts = {}
-    for i = 1, depth do parts[i] = tostring(counters[i] or 0) end
-    h.content:insert(1, pandoc.Space())
-    h.content:insert(1, pandoc.Str(table.concat(parts, ".")))
-    return h
-  end)
+  return doc:walk({
+    Header = function(h)
+      if h.level == 1 then
+        local word, letter = appendix_label(h)
+        if word then
+          appendix_letter = pandoc.text.upper(letter)
+          appendix_counters = {}
+        else
+          appendix_letter = nil
+        end
+      end
+      if is_unnumbered(h) then return end
+
+      if appendix_letter then
+        if not DSTU_PROFILE or h.level == 1 then return end
+        local parts = bump_depth_counters(appendix_counters, h.level - 1)
+        table.insert(parts, 1, appendix_letter)
+        return prefix_heading_number(h, parts)
+      end
+
+      if root == nil then return end
+      local parts = bump_depth_counters(body_counters, h.level - root + 1)
+      return prefix_heading_number(h, parts)
+    end,
+  })
 end
 
 local function insert_bibliography(blocks)

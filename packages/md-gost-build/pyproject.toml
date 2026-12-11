@@ -58,6 +58,7 @@ allowed-confusables = ["А", "Б", "В", "Г", "Д", "Е", "Ж", "З", "И", "Й
 "gost_builder/plots.py" = ["ANN401", "BLE001"]
 # Тест проверяет служебные узлы секции, которые python-docx не публикует.
 "tests/test_appendix_sections.py" = ["SLF001"]
+"tests/test_dstu_appendices.py" = ["SLF001"]
 "tests/test_front_build.py" = ["SLF001"]
 "tests/front_samples.py" = ["SLF001"]
 
