@@ -5,18 +5,18 @@ from collections.abc import Collection
 from pathlib import Path
 
 from gost_lint.config import Chain
-from gost_lint.markdown import Document
-from gost_lint.markdown.format_scope import FormatScope
+from gost_lint.markdown.document import Document, FormatScope
 from gost_lint.repairs import Repair, applicable_repairs
 from gost_lint.rules.numbering import heading_repairs
 from gost_lint.rules.registry import load_all as load_rules
 from gost_lint.spacing import WHITESPACE_RULES, spaces
 from gost_lint.typography import HYPHEN, QUOTES, typography_repairs
-from gost_lint.work import Work
+from gost_lint.unit_space import UNIT_SPACE, unit_repairs
+from gost_lint.work import Profile, Work
 
 NUMBER_DOT = "STRUCT008"
 STRUCTURAL_NUMBER = "STRUCT009"
-FIXABLE = (NUMBER_DOT, STRUCTURAL_NUMBER, HYPHEN, QUOTES, *WHITESPACE_RULES)
+FIXABLE = (NUMBER_DOT, STRUCTURAL_NUMBER, HYPHEN, QUOTES, UNIT_SPACE, *WHITESPACE_RULES)
 NEWLINE = re.compile(r"(\r\n|\r|\n)")
 
 
@@ -36,6 +36,8 @@ def repairs(
         if entry.rule in rules and scope.editable(entry.line, entry.start, entry.end)
     )
     changes.extend(typography_repairs(document, rules))
+    if UNIT_SPACE in rules:
+        changes.extend(unit_repairs(document))
     return changes
 
 
@@ -48,9 +50,14 @@ def enabled_rules(config: Chain, path: Path, selected: Collection[str] = FIXABLE
     return {key for key in wanted if config.level_for(known[key], path) != "off"}
 
 
-def autofix(text: str, rules: Collection[str] = FIXABLE) -> str:
+def autofix(
+    text: str,
+    rules: Collection[str] = FIXABLE,
+    profile: Profile | None = None,
+) -> str:
     """Apply safe source edits, retaining original CR, LF or CRLF separators."""
     document = Document.from_text(Path("chapter.md"), Path(), text)
+    document.profile = profile
     parts = NEWLINE.split(text)
     for edit in reversed(applicable_repairs(repairs(document, rules))):
         index = 2 * edit.line
@@ -58,12 +65,12 @@ def autofix(text: str, rules: Collection[str] = FIXABLE) -> str:
     return "".join(parts)
 
 
-def _fix_file(path: Path, rules: Collection[str]) -> bool:
+def _fix_file(path: Path, rules: Collection[str], profile: Profile | None) -> bool:
     if not rules:
         return False
     with path.open(encoding="utf-8", newline="") as stream:
         original = stream.read()
-    fixed = autofix(original, rules)
+    fixed = autofix(original, rules, profile)
     if fixed == original:
         return False
     path.write_bytes(fixed.encode("utf-8"))
@@ -71,7 +78,8 @@ def _fix_file(path: Path, rules: Collection[str]) -> bool:
 
 
 def _selected_fix(doc: Document, config: Chain, selected: Collection[str]) -> bool:
-    return _fix_file(doc.path, enabled_rules(config, doc.path, selected))
+    rules = enabled_rules(config, doc.path, selected)
+    return _fix_file(doc.path, rules, doc.profile)
 
 
 def apply_fixes(works: list[Work], config: Chain, selected: Collection[str]) -> list[str]:
