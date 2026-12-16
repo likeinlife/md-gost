@@ -19,19 +19,20 @@ def apply_caption_styles(
     profile: Profile | None = None,
 ) -> None:
     """Apply caption styles."""
-    _image_caption(styles, normal)
-    _figure_legend(styles, normal)
-    _table_caption(styles, normal)
+    size = constants.BODY_FONT_SIZE if profile is Profile.DSTU else constants.CAPTION_FONT_SIZE
+    _image_caption(styles, normal, size)
+    _figure_legend(styles, normal, size)
+    _table_caption(styles, normal, size)
     _table_label_style(styles)
-    _listing_caption(styles, normal, profile)
+    _listing_caption(styles, normal, size)
 
 
-def _image_caption(styles: object, normal: object) -> None:
+def _image_caption(styles: object, normal: object, size: int) -> None:
     style = make_para_style(
         styles,
         "GOSTImageCaption",
         normal,
-        size=constants.CAPTION_FONT_SIZE,
+        size=size,
         align=WD_ALIGN_PARAGRAPH.CENTER,
         spacing=constants.NOTE_LINE_SPACING,
         first_indent=Cm(0),
@@ -42,12 +43,12 @@ def _image_caption(styles: object, normal: object) -> None:
     suppress_hyphens(style)
 
 
-def _figure_legend(styles: object, normal: object) -> None:
+def _figure_legend(styles: object, normal: object, size: int) -> None:
     style = make_para_style(
         styles,
         FIGURE_LEGEND,
         normal,
-        size=constants.CAPTION_FONT_SIZE,
+        size=size,
         align=WD_ALIGN_PARAGRAPH.CENTER,
         spacing=constants.NOTE_LINE_SPACING,
         first_indent=Cm(0),
@@ -58,14 +59,14 @@ def _figure_legend(styles: object, normal: object) -> None:
     suppress_hyphens(style)
 
 
-def _table_caption(styles: object, normal: object) -> None:
+def _table_caption(styles: object, normal: object, size: int) -> None:
     # DSTU § 5.6.5: left, no first-line indent, above the table with a small gap.
     # Letter-spacing stays only on the «Таблица» run (GOSTTableLabel).
     style = make_para_style(
         styles,
         "GOSTTableCaption",
         normal,
-        size=constants.CAPTION_FONT_SIZE,
+        size=size,
         align=WD_ALIGN_PARAGRAPH.LEFT,
         spacing=constants.NOTE_LINE_SPACING,
         first_indent=Cm(0),
@@ -93,13 +94,7 @@ def _table_label_style(styles: constants.Style) -> None:
         spacing.set(qn("w:val"), constants.NOTE_LABEL_SPACING_TWIPS)
 
 
-def _listing_caption(
-    styles: object,
-    normal: object,
-    profile: Profile | None,
-) -> None:
-    # DSTU § 9: listing captions match body size (14 pt), not figure/table 12 pt.
-    size = constants.BODY_FONT_SIZE if profile is Profile.DSTU else constants.CAPTION_FONT_SIZE
+def _listing_caption(styles: object, normal: object, size: int) -> None:
     style = make_para_style(
         styles,
         "GOSTListingCaption",

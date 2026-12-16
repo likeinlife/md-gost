@@ -1,11 +1,12 @@
 """DSTU table captions, row height, header border, and figure legends."""
 
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 import dstu_tables_helpers as helpers
 import pytest
 from conftest import WorkFactory, needs_pandoc
-from grid_span_helpers import W_NS
+from grid_span_helpers import VALUE_ATTR, W_NS
 from png_helpers import make_png
 
 from gost_builder.postprocess.tables.dstu import ROW_MIN_HEIGHT_TWIPS
@@ -21,6 +22,16 @@ def _build(work: WorkFactory, body: str, *, profile: bool = True) -> Path:
     )
     assert completed.returncode == 0, f"{completed.stdout}\n{completed.stderr}"
     return directory / helpers.OUTPUT
+
+
+@pytest.mark.parametrize(("profile", "half_points"), [(True, "28"), (False, "24")])
+def test_caption_font_sizes(work: WorkFactory, *, profile: bool, half_points: str) -> None:
+    docx = _build(work, "# Раздел\n\nТекст.\n", profile=profile)
+    styles = ET.fromstring(helpers.xml_part(docx, helpers.STYLES))
+    for name in ("GOSTImageCaption", "GOSTFigureLegend", "GOSTTableCaption", "GOSTListingCaption"):
+        size = styles.find(f"w:style[@w:styleId='{name}']/w:rPr/w:sz", W_NS)
+        assert size is not None, name
+        assert size.get(VALUE_ATTR) == half_points, name
 
 
 def test_caption_spacing_and_hyphens(work: WorkFactory) -> None:
