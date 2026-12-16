@@ -27,8 +27,7 @@ def fix_paragraphs(doc: DocxDocument) -> None:
     """GOST formatting for list items and bibliography entries.
 
     Captions arrive already styled from the filter and are skipped. Bibliography
-    entries share list numbering, so their hanging indent is applied after body
-    lists.
+    entries get their own period markers after body lists are formatted.
     """
     for paragraph in doc.paragraphs:
         if _is_list_paragraph(paragraph):

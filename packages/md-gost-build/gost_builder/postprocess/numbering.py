@@ -31,22 +31,20 @@ def set_rfonts(rpr: Any) -> Any:
 
 
 def set_marker_indent(ppr: Any) -> None:
-    """Put the marker at 1.25 cm; text starts a half-tab further right.
-
-    Hanging indent keeps wrapped lines under the text, not under the marker.
-    """
+    """Indent only the first line and place the text after the marker."""
     text_left = INDENT_TWIPS + MARKER_GAP_TWIPS
     ind = _get_or_create(ppr, "ind")
-    ind.set(f"{WORD_TAG_PREFIX}left", str(text_left))
-    ind.set(f"{WORD_TAG_PREFIX}hanging", str(MARKER_GAP_TWIPS))
-    ind.attrib.pop(f"{WORD_TAG_PREFIX}firstLine", None)
+    ind.set(f"{WORD_TAG_PREFIX}left", "0")
+    ind.set(f"{WORD_TAG_PREFIX}firstLine", str(INDENT_TWIPS))
+    ind.attrib.pop(f"{WORD_TAG_PREFIX}hanging", None)
     tabs = _get_or_create(ppr, "tabs")
-    for child in list(tabs):
-        tabs.remove(child)
-    tab = tabs.makeelement(f"{WORD_TAG_PREFIX}tab", {})
-    tab.set(f"{WORD_TAG_PREFIX}val", "num")
-    tab.set(f"{WORD_TAG_PREFIX}pos", str(text_left))
-    tabs.append(tab)
+    tabs.clear()
+    tabs.append(
+        tabs.makeelement(
+            f"{WORD_TAG_PREFIX}tab",
+            {f"{WORD_TAG_PREFIX}val": "num", f"{WORD_TAG_PREFIX}pos": str(text_left)},
+        ),
+    )
 
 
 def _update_marker(level: Any, kind: str | None, *, profile: Profile | None) -> None:

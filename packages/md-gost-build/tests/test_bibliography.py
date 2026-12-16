@@ -9,6 +9,7 @@ from docx import Document
 from lxml.etree import _Element as Element
 from lxml.etree import fromstring
 from test_helpers import ENCODING, W_T, build
+from test_helpers import MANIFEST as DEFAULT_MANIFEST
 
 from gost_builder.postprocess.numbering import INDENT_TWIPS, MARKER_GAP_TWIPS
 
@@ -106,24 +107,41 @@ class TestBibliography:
         assert "Сведения подтверждены (Росстат, 2023)." in texts
         assert "Числовая отсылка [1]." in texts
 
-    def test_hanging_indent_period_marker_left_align(self, work: WorkFactory) -> None:
+    @pytest.mark.parametrize("manifest", [DSTU_MANIFEST, DEFAULT_MANIFEST], ids=["dstu", "default"])
+    def test_first_line_indent_period_marker_justified(
+        self,
+        work: WorkFactory,
+        manifest: str,
+    ) -> None:
         completed, directory = work(
             f"# Глава\n\nСсылка [@bib:gost].\n\n{LONG_BIB}\n",
-            manifest=DSTU_MANIFEST,
+            manifest=manifest,
         )
         assert completed.returncode == 0, f"{completed.stdout}\n{completed.stderr}"
         docx = directory / OUTPUT
         entry = _bibliography_paragraph(docx)
-        indent = entry.find(f"{WORD}pPr/{WORD}ind")
-        assert indent is not None
-        assert indent.get(f"{WORD}firstLine") in (None, "")
-        assert indent.get(f"{WORD}hanging") == str(MARKER_GAP_TWIPS)
-        assert indent.get(f"{WORD}left") == str(INDENT_TWIPS + MARKER_GAP_TWIPS)
-        jc = entry.find(f"{WORD}pPr/{WORD}jc")
-        assert jc is not None
-        assert jc.get(f"{WORD}val") == "left"
+        with zipfile.ZipFile(docx) as archive:
+            styles = fromstring(archive.read("word/styles.xml"))
+        style = styles.find(f"{WORD}style[@{WORD}styleId='GOSTBibliography']")
+        assert style is not None
+        _assert_bibliography_layout(style)
+        _assert_bibliography_layout(entry)
+        tab = entry.find(f"{WORD}pPr/{WORD}tabs/{WORD}tab")
+        assert tab is not None
+        assert tab.get(f"{WORD}pos") == str(INDENT_TWIPS + MARKER_GAP_TWIPS)
         assert _bibliography_marker(docx, entry) == "%1."
         assert not _has_soft_break(entry)
+
+
+def _assert_bibliography_layout(element: Element) -> None:
+    indent = element.find(f"{WORD}pPr/{WORD}ind")
+    assert indent is not None
+    assert indent.get(f"{WORD}firstLine") == str(INDENT_TWIPS)
+    assert indent.get(f"{WORD}left", "0") == "0"
+    assert indent.get(f"{WORD}hanging") is None
+    alignment = element.find(f"{WORD}pPr/{WORD}jc")
+    assert alignment is not None
+    assert alignment.get(f"{WORD}val") == "both"
 
 
 def _bibliography_paragraph(docx: Path) -> Element:

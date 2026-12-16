@@ -3,6 +3,7 @@
 from typing import Any
 
 from docx.document import Document as DocxDocument
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.text.paragraph import Paragraph
 
 from gost_builder.ooxml import WORD_TAG_PREFIX
@@ -14,12 +15,7 @@ PERIOD_MARKER = "%1."
 
 
 def fix_bibliography(doc: DocxDocument) -> None:
-    """Hanging indent under the entry text; period marker; no justify stretch.
-
-    DSTU § 5.10 asks for an arabic number with a period at the paragraph indent
-    and does not forbid a hanging wrap. Justify plus a section break on the last
-    entry stretches the final line, so alignment is left.
-    """
+    """Match the DSTU § 5.10 example with a first-line indent and a period marker."""
     num_ids: set[str] = set()
     for paragraph in doc.paragraphs:
         if style_name(paragraph) != BIB_STYLE:
@@ -30,13 +26,8 @@ def fix_bibliography(doc: DocxDocument) -> None:
 
 
 def _format_entry(paragraph: Paragraph) -> None:
-    properties = paragraph._p.get_or_add_pPr()
-    set_marker_indent(properties)
-    alignment = properties.find(f"{WORD_TAG_PREFIX}jc")
-    if alignment is None:
-        alignment = properties.makeelement(f"{WORD_TAG_PREFIX}jc", {})
-        properties.append(alignment)
-    alignment.set(f"{WORD_TAG_PREFIX}val", "left")
+    set_marker_indent(paragraph._p.get_or_add_pPr())
+    paragraph.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
 
 def _paragraph_num_ids(paragraph: Paragraph) -> set[str]:
