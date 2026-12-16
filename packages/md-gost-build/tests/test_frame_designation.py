@@ -4,9 +4,11 @@ from pathlib import Path
 
 import pytest
 from frame_helpers import assert_cipher_run, vkr_frame, write_manifest
+from lxml.etree import fromstring
 
 from gost_builder.errors import BuildError
 from gost_builder.frame.headers import build_headers
+from gost_builder.frame.sections import word_tag
 from gost_builder.frame.settings import (
     DESIGNATION,
     VKR_CIPHER_EXAMPLE,
@@ -14,6 +16,8 @@ from gost_builder.frame.settings import (
     load_params,
 )
 from gost_builder.profile import WorkType
+
+FRAME_VARIANTS = 2  # DrawingML and VML
 
 
 def test_no_profile_skips_cipher(tmp_path: Path) -> None:
@@ -76,3 +80,30 @@ def test_cipher_in_both_forms() -> None:
     first, default = build_headers(frame)
     assert_cipher_run(first)
     assert_cipher_run(default)
+    _check_names(first, frame["author"], frame["checker"])
+    _check_page_field(default)
+
+
+def _check_names(payload: bytes, *names: str) -> None:
+    header = fromstring(payload)
+    for name in names:
+        runs = [run for run in header.iter(word_tag("r")) if run.findtext(word_tag("t")) == name]
+        assert len(runs) == FRAME_VARIANTS
+        for run in runs:
+            props = run.find(word_tag("rPr"))
+            assert props is not None
+            fonts = props.find(word_tag("rFonts"))
+            assert fonts is not None
+            assert fonts.get(word_tag("hAnsi")) == "Arial"
+            assert props.find(word_tag("i")) is not None
+
+
+def _check_page_field(payload: bytes) -> None:
+    header = fromstring(payload)
+    fields = [node for node in header.iter(word_tag("instrText")) if "PAGE" in (node.text or "")]
+    assert len(fields) == FRAME_VARIANTS
+    for field in fields:
+        paragraph = next(field.iterancestors(word_tag("p")))
+        alignment = paragraph.find(f"{word_tag('pPr')}/{word_tag('jc')}")
+        assert alignment is not None
+        assert alignment.get(word_tag("val")) == "right"

@@ -9,6 +9,7 @@ from lxml.etree import fromstring
 from test_helpers import ENCODING
 
 from gost_builder.frame import geometry, placement
+from gost_builder.frame.constants import PART_FIRST
 from gost_builder.frame.settings import VKR_CIPHER_EXAMPLE
 from gost_builder.ooxml import WORD_NAMESPACE
 
@@ -101,7 +102,10 @@ class _Form:
     def _position(self, box: Element, tag: str) -> Element:
         position = box.find(f"{{{placement.DRAWING}}}{tag}")
         assert position is not None
-        assert position.get("relativeFrom") == "page"
+        origin = "page"
+        if self._part == PART_FIRST:
+            origin = "leftMargin" if tag == "positionH" else "topMargin"
+        assert position.get("relativeFrom") == origin
         return position
 
     def _extent(self, box: Element) -> None:

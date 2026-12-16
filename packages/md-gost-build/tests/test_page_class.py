@@ -35,7 +35,7 @@ PAGE_CLASS = """# Первый раздел
 
 
 def test_page_class_breaks_marked_headings(work: WorkFactory) -> None:
-    """`.page` переносит только помеченный заголовок, пониженный остаётся на месте."""
+    """`.page` переносит и автоматически пронумерованный заголовок диаграммы."""
     manifest = f"{MANIFEST}page_break_before_h1 = false\nnumber_sections = true\n"
     completed_process, directory = work(PAGE_CLASS, manifest=manifest)
     assert completed_process.returncode == 0, (
@@ -44,7 +44,12 @@ def test_page_class_breaks_marked_headings(work: WorkFactory) -> None:
     document, page_breaks = _page_breaks(directory)
     assert "GOSTPageBreak" not in document, "маркер разрыва остался в документе"
     assert 'w:type="page"' not in document
-    assert page_breaks == ["2 Второй раздел", "2.1 Подраздел", "Заключение"]
+    assert page_breaks == [
+        "2 Второй раздел",
+        "2.1 Подраздел",
+        "2.2 Диаграмма потока",
+        "Заключение",
+    ]
 
 
 def test_page_class_does_not_add_a_second_break(work: WorkFactory) -> None:

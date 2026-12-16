@@ -50,8 +50,8 @@ DSTU_HEADING_LINE_SPACING = 1.0
 DSTU_SINGLE_LINE_PT = BODY_FONT_SIZE
 # After a level-1 heading: two single-spaced blank lines.
 DSTU_SECTION_AFTER_PT = DSTU_SINGLE_LINE_PT * 2
-# Before/after a level-2+ heading: one single-spaced blank line.
-DSTU_SUBSECTION_SPACE_PT = DSTU_SINGLE_LINE_PT
+# Approximate one blank body paragraph on either side of a subsection.
+DSTU_SUBSECTION_SPACE_PT = 24
 # Level-1 before (when not forced to 0 on a new page): one single line.
 DSTU_SECTION_BEFORE_PT = DSTU_SINGLE_LINE_PT
 

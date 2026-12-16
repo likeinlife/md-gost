@@ -20,12 +20,14 @@ PNG_SIZE = 40
 SECTION_MIN = 3
 LISTING_BODY = (
     "# Анализ\n\n"
-    "Код приведён в листинге [@lst:only].\n\n"
+    "Код приведён в листинге [@lst:handler] и в листинге [@lst:check].\n\n"
     "# Приложение А. Код\n\n"
-    '```{.python #lst:only caption="Обработчик"}\n'
+    '```{.python #lst:handler caption="Обработчик"}\n'
     "def handle():\n"
     "    return 0\n"
     "```\n\n"
+    "# Приложение Б. Тесты\n\n"
+    '```{.python #lst:check caption="Тест"}\nassert handle() == 0\n```\n\n'
     "# Заключение {-}\n\nИтог.\n"
 )
 PLAIN_BODY = (
@@ -125,7 +127,12 @@ def test_objects_restart_per_appendix(work: WorkFactory, tmp_path: Path) -> None
 
 def test_listing_fallback_and_a3_pages(work: WorkFactory) -> None:
     text = _built_text(work, LISTING_BODY)
-    _expect(text, "Листинг А.1 – Обработчик", "в листинге А.1")
+    _expect(
+        text,
+        "Листинг А.1 – Обработчик",
+        "Листинг Б.1 – Тест",
+        "в листинге А.1 и в листинге Б.1",
+    )
     assert "Листинг 1 –" not in text
 
     fallback = _built_text(work, PLAIN_BODY, profile=False)

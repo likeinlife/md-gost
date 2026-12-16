@@ -67,10 +67,17 @@ APPENDIX_LISTING = (
 def test_dstu_listing_caption_is_body_size(work: WorkFactory) -> None:
     parts = _parts(work, APPENDIX_LISTING, profile=True)
     text = "".join(W_T.findall(parts["word/document.xml"]))
-    assert "Листинг А.1 – Обработчик" in text
-    assert "в листинге А.1" in text
+    assert "Листинг 1 – Обработчик" in text
+    assert "в листинге 1." in text
     size = _listing_caption_size(parts["word/styles.xml"])
     assert size == BODY_FONT_SIZE * HALF_POINTS
+
+
+def test_plain_code_does_not_count_as_a_second_listing(work: WorkFactory) -> None:
+    body = APPENDIX_LISTING + "\n```python\nprint(42)\n```\n"
+    parts = _parts(work, body, profile=True)
+    text = "".join(W_T.findall(parts["word/document.xml"]))
+    assert "Листинг 1 – Обработчик" in text
 
 
 def test_default_listing_caption_is_body_size(work: WorkFactory) -> None:

@@ -14,7 +14,6 @@ from gost_builder.reference.constants import (
     DSTU_SECTION_AFTER_PT,
     DSTU_SECTION_BEFORE_PT,
     DSTU_SINGLE_LINE_PT,
-    DSTU_SUBSECTION_SPACE_PT,
 )
 
 pytestmark = [needs_pandoc, pytest.mark.build]
@@ -25,6 +24,7 @@ ENCODING = "utf-8"
 LINE_UNIT = 240
 SPACE_UNIT = 20
 FIRST_LINE_TWIPS = "709"
+SUBSECTION_SPACE_TWIPS = "480"  # 24 pt
 BOOL_TEXT = MappingProxyType({True: "true", False: "false"})
 
 
@@ -71,8 +71,9 @@ def _check_heading_styles(styles: str) -> None:
     _heading_props_ok(h2, line_attr)
     assert f'w:before="{int(DSTU_SECTION_BEFORE_PT * SPACE_UNIT)}"' in h1
     assert f'w:after="{int(DSTU_SECTION_AFTER_PT * SPACE_UNIT)}"' in h1
-    assert f'w:before="{int(DSTU_SUBSECTION_SPACE_PT * SPACE_UNIT)}"' in h2
-    assert f'w:after="{int(DSTU_SUBSECTION_SPACE_PT * SPACE_UNIT)}"' in h2
+    for heading in (h2, _style_xml(styles, "Heading3")):
+        assert f'w:before="{SUBSECTION_SPACE_TWIPS}"' in heading
+        assert f'w:after="{SUBSECTION_SPACE_TWIPS}"' in heading
     needle = f'w:firstLine="{FIRST_LINE_TWIPS}"'
     assert needle in _style_xml(styles, "Normal")
     assert needle in h2
@@ -88,4 +89,3 @@ def test_heading_styles_and_indent(work: WorkFactory) -> None:
     _check_heading_styles(styles)
     assert DSTU_SINGLE_LINE_PT == BODY_FONT_SIZE
     assert DSTU_SECTION_AFTER_PT == BODY_FONT_SIZE * 2
-    assert DSTU_SUBSECTION_SPACE_PT == BODY_FONT_SIZE

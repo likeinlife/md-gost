@@ -40,4 +40,9 @@ def _render(src: Path, manifest: Manifest, name: str, destination: Path) -> None
     )
     order = ChapterOrder.prepare(src, [name], destination.parent)
     render(src, plain, preflight(src, manifest), order, destination)
-    postprocess(destination, page_break_before_h1=False)
+    postprocess(
+        destination,
+        page_break_before_h1=False,
+        profile=plain.profile,
+        work_type=plain.work_type,
+    )

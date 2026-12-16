@@ -33,6 +33,21 @@ LONG_BIB = (
 
 
 class TestBibliography:
+    @pytest.mark.parametrize("suffix", ["", " {-}"])
+    def test_reuse_existing_heading(self, work: WorkFactory, suffix: str) -> None:
+        title = "Перечень использованных информационных ресурсов"
+        body = (
+            f"# Анализ\n\nСсылка [@bib:book].\n\n# {title}{suffix}\n\n"
+            "Описание перечня.\n\n<!-- #bib:book Источник. -->\n\n"
+            "# Приложение А. Данные\n\nТекст.\n"
+        )
+        completed, directory = work(body, manifest=DSTU_MANIFEST + "number_sections = true\n")
+        assert completed.returncode == 0, completed.stderr
+        texts = [p.text for p in Document(str(directory / OUTPUT)).paragraphs]
+        assert [text for text in texts if title in text] == [title]
+        assert texts.index(title) < texts.index("Описание перечня.") < texts.index("Источник.")
+        assert texts.index("Источник.") < texts.index("Приложение А\nДанные")
+
     def test_book_punctuation(self, built: BuiltFactory) -> None:
         marker = (
             '<!-- #bib:book book author="Иванов, И. И." title="Основы моделирования" '

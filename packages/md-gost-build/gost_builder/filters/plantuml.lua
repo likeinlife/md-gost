@@ -1,7 +1,7 @@
 -- Pandoc Lua filter for md-to-gost:
 --   * render ```plantuml blocks and embedded .puml/.iuml files -> PNG or SVG, inline
 --       with auto-numbered figure caption "Рисунок N – <caption>"
---   * demote diagram subheaders (contain "Диаграмма"/"модель данных") to bold text
+--   * demote unnumbered diagram subheaders to bold text
 --       (removed from TOC) and reuse their title as the figure caption
 --   * number tables labelled by a <!-- #tbl:... --> marker (or a legacy
 --       "### Таблица ..." heading) as "Таблица N – <caption>"
@@ -31,6 +31,7 @@ local fig_counter = 0
 local tbl_counter = 0
 local eq_counter = 0
 local lst_counter = 0
+local listing_count = 0
 local render_seq = 0  -- unique index for diagram/plot filenames
 local last_header_text = nil  -- most recent section title (for figure captions)
 -- DSTU 2026: objects inside an appendix restart at 1 with a letter prefix (А.1).
@@ -62,6 +63,7 @@ local labels = {}              -- "fig:label"/"tbl:label"/"eq:label"/"lst:label"
 local bib_defs = {}    -- "bib:key" -> source text (string)
 local bib_num = {}     -- "bib:key" -> assigned number (in citation order)
 local bib_order = {}   -- list of "bib:key" in citation order
+local BIB_TITLE = "Перечень использованных информационных ресурсов"
 local BIB_TYPES = { book = true, article = true, web = true }
 
 -- Word styles defined in gost_builder.reference. Referenced by name only here; the
@@ -174,16 +176,9 @@ end
 local EMDASH = "\226\128\148"  -- U+2014
 local ENDASH = "\226\128\147"  -- U+2013
 
--- Strip a leading "N.", "N.N.", "N.N.N." numeric prefix from header text.
+-- Strip the complete section number only from the fallback caption.
 local function strip_num_prefix(s)
-  s = s:gsub("^%s*", "")
-  -- Repeatedly remove "<digits>." groups, then trailing space.
-  while true do
-    local ns = s:gsub("^%d+%.%s*", "")
-    if ns == s then break end
-    s = ns
-  end
-  return s
+  return (s:gsub("^%s*%d[%d.]*%s+", ""))
 end
 
 local function header_text(el)
@@ -251,6 +246,7 @@ end
 -- H1 yields R.K; before the first such section (and without the option) the
 -- count stays continuous arabic.
 local function next_object_number(kind)
+  if DSTU_PROFILE and kind == "lst" and listing_count == 1 then return "1" end
   if DSTU_PROFILE and current_appendix then
     local bag = appendix_object_counters[current_appendix]
     if not bag then
@@ -452,6 +448,10 @@ local function finish_header(el, result)
 end
 
 function Header(el)
+  local txt = header_text(el)
+  if el.level == 1 and txt == BIB_TITLE and not heading_unnumbered(el) then
+    el.classes:insert("unnumbered")
+  end
   -- Appendix / section context must be known before any object under this
   -- heading is numbered; set it before the early returns below.
   enter_appendix_context(el)
@@ -460,8 +460,6 @@ function Header(el)
   -- Table-caption headings are numbered in Blocks, in document order alongside
   -- marker-labelled tables. Leave them untouched here.
   if is_table_caption_header(el) then return finish_header(el, nil) end
-
-  local txt = header_text(el)
 
   -- Drop "Глава N." prefix from chapter headings -> "N. Title".
   if el.level == 1 then
@@ -475,15 +473,17 @@ function Header(el)
   -- Track every section title as caption candidate for the next figure.
   last_header_text = strip_num_prefix(txt)
 
-  -- Appendix titles stay as Heading 1 even if they name a diagram.
-  if is_appendix(el) then return finish_header(el, nil) end
+  -- A numbered section remains a heading even if it names a diagram.
+  if is_appendix(el) or txt ~= last_header_text or (NUMBER_SECTIONS and not heading_unnumbered(el)) then
+    return finish_header(el, el)
+  end
 
   -- Diagram subheaders -> demote to bold (out of TOC); title already captured.
   if txt:match("Диаграмма") or txt:match("[Мм]одель данных") then
     return finish_header(el, bold_para(last_header_text))
   end
 
-  return finish_header(el, nil)
+  return finish_header(el, el)
 end
 
 -- Capture bold paragraph text as caption candidate for the next figure.
@@ -547,17 +547,26 @@ local function basename(path)
   return path:match("([^/]+)$") or path
 end
 
-function CodeBlock(block)
-  local attrs = block.attributes or {}
-  local is_plantuml = false
-  local plot_extension = nil
+local function code_kind(block)
   for _, cls in ipairs(block.classes) do
-    if cls == "plantuml" then is_plantuml = true break end
-    if cls == "plot" then plot_extension = ".py" break end
-    if cls == "idef0" then plot_extension = ".idef0" break end
+    if cls == "plantuml" or cls == "plot" or cls == "idef0" then return cls end
   end
+  local attrs = block.attributes
+  if block.identifier:match("^lst:") or (attrs.caption or "") ~= "" or (attrs.file or "") ~= "" then
+    return "listing"
+  end
+end
 
-  if plot_extension then
+local function count_listing(block)
+  if code_kind(block) == "listing" then listing_count = listing_count + 1 end
+end
+
+function CodeBlock(block)
+  local kind = code_kind(block)
+  if not kind then return nil end
+  local attrs = block.attributes
+  if kind == "plot" or kind == "idef0" then
+    local plot_extension = kind == "plot" and ".py" or ".idef0"
     local number = next_object_number("fig")
     local image_path = queue_plot(next_render_index(), nil, block.text, plot_extension)
     if block.identifier and block.identifier:match("^fig:") then
@@ -568,15 +577,10 @@ function CodeBlock(block)
     return figure_blocks(pandoc.Image({}, image_path), cap, number)
   end
 
-  if not is_plantuml then
+  if kind == "listing" then
     local labelled = block.identifier and block.identifier:match("^lst:")
     local captioned = attrs.caption and attrs.caption ~= ""
     local from_file = attrs.file and attrs.file ~= ""
-    -- Неподписанный блок кода остаётся куском текста, а не вложением: под
-    -- ГОСТ нумеруется то, на что ссылаются, а служебный фрагмент разметки в
-    -- перечень листингов попадать не должен.
-    if not (labelled or captioned or from_file) then return nil end
-
     if from_file then
       if block.text ~= "" then
         error(string.format(
@@ -1152,21 +1156,31 @@ end
 
 local function insert_bibliography(blocks)
   local position = #blocks + 1
+  local has_title = false
   for index, block in ipairs(blocks) do
-    if block.t == "Header" and is_appendix(block) then
-      position = index
-      break
+    if block.t == "Header" and block.level == 1 then
+      if has_title or is_appendix(block) then
+        position = index
+        if index > 1 and blocks[index - 1].t == "RawBlock"
+            and blocks[index - 1].text == PAGE_BREAK_MARKER then
+          position = index - 1
+        end
+        break
+      end
+      has_title = header_text(block) == BIB_TITLE
     end
   end
 
-  local title = pandoc.Header(1, { pandoc.Str("Перечень использованных информационных ресурсов") },
-    pandoc.Attr("", { "unnumbered" }))
+  if not has_title then
+    blocks:insert(position, pandoc.Header(1, { pandoc.Str(BIB_TITLE) },
+      pandoc.Attr("", { "unnumbered" })))
+    position = position + 1
+  end
   local items = {}
   for _, id in ipairs(bib_order) do
     items[#items + 1] = { styled_para(bib_defs[id], STYLE_BIBLIOGRAPHY) }
   end
-  blocks:insert(position, title)
-  blocks:insert(position + 1, pandoc.OrderedList(items))
+  blocks:insert(position, pandoc.OrderedList(items))
 end
 
 local function format_appendix_title(block, word, letter, title_at)
@@ -1279,3 +1293,11 @@ function Pandoc(doc)
 
   return resolved
 end
+
+-- DSTU § 9.6 depends on the total across all sections and appendices.
+local main = {
+  Header = Header, Para = Para, CodeBlock = CodeBlock, Figure = Figure,
+  RawBlock = RawBlock, Blocks = Blocks, Pandoc = Pandoc,
+}
+if DSTU_PROFILE then return { { CodeBlock = count_listing }, main } end
+return { main }

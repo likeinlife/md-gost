@@ -69,9 +69,25 @@ def test_toc_after_annotation(tmp_path: Path, annotation: str) -> None:
     texts = [node.text for node in nodes]
     texts = [text for text in texts if text in EXPECTED]
     assert texts == list(EXPECTED)
+    if annotation == NOTE_MD:
+        _centered_annotation(package)
     _marks(package)
     _headers(package)
     _styles(package)
+
+
+def _centered_annotation(package: dict[str, bytes]) -> None:
+    document = fromstring(package[DOCUMENT])
+    title = next(node for node in document.iter(word_tag("t")) if node.text == "Аннотация")
+    paragraph = next(title.iterancestors(word_tag("p")))
+    properties = paragraph.find(word_tag("pPr"))
+    assert properties is not None
+    alignment = properties.find(word_tag("jc"))
+    assert alignment is not None
+    assert alignment.get(word_tag("val")) == "center"
+    indent = properties.find(word_tag("ind"))
+    assert indent is not None
+    assert indent.get(word_tag("firstLine")) == "0"
 
 
 def _marks(package: dict[str, bytes]) -> None:

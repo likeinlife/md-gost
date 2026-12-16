@@ -97,6 +97,7 @@ def test_section_mode_numbers_and_refs(work: WorkFactory, tmp_path: Path) -> Non
         "    return 0\n"
         "```\n\n"
         "# Проектирование\n\n"
+        '```{.python caption="Вызов"}\nhandle()\n```\n\n'
         "<!-- #tbl:b Таблица второго раздела -->\n\n"
         "| E | F |\n|---|---|\n| 5 | 6 |\n\n"
         "Таблица [@tbl:b].\n\n"
@@ -113,6 +114,7 @@ def test_section_mode_numbers_and_refs(work: WorkFactory, tmp_path: Path) -> Non
         "Рисунок 1.1 – Схема",
         "(1.1)",
         "Листинг 1.1 – Обработчик",
+        "Листинг 2.1 – Вызов",
         "Таблица 2.1 – Таблица второго раздела",
         "Таблица А.1 – Приложение",
         "Таблица 1.1 и 1.2",

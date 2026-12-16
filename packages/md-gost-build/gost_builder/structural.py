@@ -7,12 +7,14 @@ from gost_builder.profile import WorkType
 
 NUMBER_PREFIX = re.compile(r"^\s*[\d.]+\s*")
 
+ANNOTATION = "Аннотация"
 INTRODUCTION = "Введение"
 CONCLUSION = "Заключение"
 RESOURCES_TITLE = "Перечень использованных информационных ресурсов"
 
 DSTU_STRUCTURAL_TITLES: Final = frozenset(
     (
+        ANNOTATION.casefold(),
         INTRODUCTION.casefold(),
         CONCLUSION.casefold(),
         RESOURCES_TITLE.casefold(),

@@ -49,8 +49,8 @@ def _drawing_box(anchor: Element) -> None:
     if horizontal is None or vertical is None or extent is None:
         message = "Missing frame drawing anchor geometry"
         raise BuildError(message)
-    horizontal.set("relativeFrom", "page")
-    vertical.set("relativeFrom", "page")
+    # Both anchors start at the sheet edge. Form 2 uses leftMargin/topMargin
+    # because LibreOffice drops page offsets on first-page grouped text boxes.
     _set_offset(horizontal, FRAME_LEFT_EMU)
     _set_offset(vertical, FRAME_TOP_EMU)
     extent.set("cx", str(FRAME_WIDTH_EMU))
