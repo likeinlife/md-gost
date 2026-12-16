@@ -1,11 +1,13 @@
 """DSTU form of ordinary enumerations in Markdown sources."""
 
+import re
 from collections.abc import Iterator
 
 from gost_lint.markdown import Block, Document
 from gost_lint.markdown.adjacent_blocks import with_previous
+from gost_lint.markdown.refs import strip_code
 from gost_lint.profile import Profile
-from gost_lint.rules.list_form import MIN_POINTS, check_entries, list_entries
+from gost_lint.rules.list_form import check_entries, list_entries
 from gost_lint.rules.registry import rule
 from gost_lint.structural import is_resources_title
 
@@ -14,6 +16,7 @@ IGNORED = frozenset(("comment", "table_marker", "eq_marker", "eq_unnumbered", "b
 LIST_KIND = "list"
 HEADING_KIND = "heading"
 PARAGRAPH_KIND = "paragraph"
+MID_SENTENCE_NAME = re.compile(r"(?<=[а-яёa-z0-9])\s+([А-ЯЁ][а-яё]+)\b")
 
 
 @rule("STYLE007", "error", "у перечисления нет вводной фразы с двоеточием")
@@ -38,13 +41,15 @@ def list_item_form(doc: Document) -> FileIssue:
     """Check capitalization and end punctuation of DSTU list items."""
     if doc.profile is not Profile.DSTU:
         return
+    names = {
+        name
+        for paragraph in doc.of_kind(PARAGRAPH_KIND)
+        for name in MID_SENTENCE_NAME.findall(strip_code(paragraph.text))
+    }
     for block in doc.of_kind(LIST_KIND):
         if _skip_list(doc, block):
             continue
-        entries = list_entries(block)
-        if len(entries) < MIN_POINTS:
-            continue
-        yield from check_entries(block, entries)
+        yield from check_entries(list_entries(block), names)
 
 
 def _skip_list(doc: Document, block: Block) -> bool:

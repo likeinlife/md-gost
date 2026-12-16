@@ -8,7 +8,7 @@ from conftest import WorkFactory, needs_pandoc
 from test_helpers import ENCODING, W_T
 
 from gost_builder.profile import Profile, WorkType
-from gost_builder.reference.constants import BODY_FONT_SIZE, CAPTION_FONT_SIZE
+from gost_builder.reference.constants import BODY_FONT_SIZE
 
 pytestmark = [needs_pandoc, pytest.mark.build]
 
@@ -73,7 +73,7 @@ def test_dstu_listing_caption_is_body_size(work: WorkFactory) -> None:
     assert size == BODY_FONT_SIZE * HALF_POINTS
 
 
-def test_default_listing_caption_stays_twelve(work: WorkFactory) -> None:
+def test_default_listing_caption_is_body_size(work: WorkFactory) -> None:
     body = (
         "# Реализация\n\n"
         "Код приведён в листинге [@lst:only].\n\n"
@@ -85,4 +85,4 @@ def test_default_listing_caption_stays_twelve(work: WorkFactory) -> None:
     )
     parts = _parts(work, body, profile=False)
     size = _listing_caption_size(parts["word/styles.xml"])
-    assert size == CAPTION_FONT_SIZE * HALF_POINTS
+    assert size == BODY_FONT_SIZE * HALF_POINTS

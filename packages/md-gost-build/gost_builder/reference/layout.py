@@ -35,11 +35,10 @@ def _get_code_style(styles: constants.Style) -> constants.Style:
 
 
 def apply_compact_styles(styles: constants.Style) -> None:
-    """Apply compact styles."""
-    for name in ("Table Caption", "Image Caption", "Caption", "Compact"):
-        style = find_style(styles, name)
-        if style is not None:
-            set_font(style, constants.CAPTION_FONT_SIZE)
+    """Keep Pandoc's compact paragraphs smaller than captions."""
+    style = find_style(styles, "Compact")
+    if style is not None:
+        set_font(style, constants.COMPACT_FONT_SIZE)
 
 
 def set_page_geometry(doc: DocxDocument) -> None:

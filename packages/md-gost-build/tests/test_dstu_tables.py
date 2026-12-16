@@ -24,14 +24,25 @@ def _build(work: WorkFactory, body: str, *, profile: bool = True) -> Path:
     return directory / helpers.OUTPUT
 
 
-@pytest.mark.parametrize(("profile", "half_points"), [(True, "28"), (False, "24")])
-def test_caption_font_sizes(work: WorkFactory, *, profile: bool, half_points: str) -> None:
+@pytest.mark.parametrize("profile", [True, False])
+def test_caption_font_sizes(work: WorkFactory, *, profile: bool) -> None:
     docx = _build(work, "# Раздел\n\nТекст.\n", profile=profile)
     styles = ET.fromstring(helpers.xml_part(docx, helpers.STYLES))
-    for name in ("GOSTImageCaption", "GOSTFigureLegend", "GOSTTableCaption", "GOSTListingCaption"):
+    for name in (
+        "Caption",
+        "ImageCaption",
+        "TableCaption",
+        "GOSTImageCaption",
+        "GOSTFigureLegend",
+        "GOSTTableCaption",
+        "GOSTListingCaption",
+    ):
         size = styles.find(f"w:style[@w:styleId='{name}']/w:rPr/w:sz", W_NS)
         assert size is not None, name
-        assert size.get(VALUE_ATTR) == half_points, name
+        assert size.get(VALUE_ATTR) == "28", name
+    compact = styles.find("w:style[@w:styleId='Compact']/w:rPr/w:sz", W_NS)
+    assert compact is not None
+    assert compact.get(VALUE_ATTR) == "24"
 
 
 def test_caption_spacing_and_hyphens(work: WorkFactory) -> None:

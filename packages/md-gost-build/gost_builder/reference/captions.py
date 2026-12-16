@@ -5,34 +5,32 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Cm
 
-from gost_builder.profile import Profile
 from gost_builder.reference import constants
-from gost_builder.reference.formatting import find_style, make_para_style
+from gost_builder.reference.formatting import find_style, make_para_style, set_font
 from gost_builder.reference.heading_props import suppress_hyphens
 
 FIGURE_LEGEND = "GOSTFigureLegend"
 
 
-def apply_caption_styles(
-    styles: object,
-    normal: object,
-    profile: Profile | None = None,
-) -> None:
-    """Apply caption styles."""
-    size = constants.BODY_FONT_SIZE if profile is Profile.DSTU else constants.CAPTION_FONT_SIZE
-    _image_caption(styles, normal, size)
-    _figure_legend(styles, normal, size)
-    _table_caption(styles, normal, size)
+def apply_caption_styles(styles: object, normal: object) -> None:
+    """Use the body font size for both Pandoc and GOST captions."""
+    for name in ("Table Caption", "Image Caption", "Caption"):
+        style = find_style(styles, name)
+        if style is not None:
+            set_font(style, constants.CAPTION_FONT_SIZE)
+    _image_caption(styles, normal)
+    _figure_legend(styles, normal)
+    _table_caption(styles, normal)
     _table_label_style(styles)
-    _listing_caption(styles, normal, size)
+    _listing_caption(styles, normal)
 
 
-def _image_caption(styles: object, normal: object, size: int) -> None:
+def _image_caption(styles: object, normal: object) -> None:
     style = make_para_style(
         styles,
         "GOSTImageCaption",
         normal,
-        size=size,
+        size=constants.CAPTION_FONT_SIZE,
         align=WD_ALIGN_PARAGRAPH.CENTER,
         spacing=constants.NOTE_LINE_SPACING,
         first_indent=Cm(0),
@@ -43,12 +41,12 @@ def _image_caption(styles: object, normal: object, size: int) -> None:
     suppress_hyphens(style)
 
 
-def _figure_legend(styles: object, normal: object, size: int) -> None:
+def _figure_legend(styles: object, normal: object) -> None:
     style = make_para_style(
         styles,
         FIGURE_LEGEND,
         normal,
-        size=size,
+        size=constants.CAPTION_FONT_SIZE,
         align=WD_ALIGN_PARAGRAPH.CENTER,
         spacing=constants.NOTE_LINE_SPACING,
         first_indent=Cm(0),
@@ -59,14 +57,14 @@ def _figure_legend(styles: object, normal: object, size: int) -> None:
     suppress_hyphens(style)
 
 
-def _table_caption(styles: object, normal: object, size: int) -> None:
+def _table_caption(styles: object, normal: object) -> None:
     # DSTU § 5.6.5: left, no first-line indent, above the table with a small gap.
     # Letter-spacing stays only on the «Таблица» run (GOSTTableLabel).
     style = make_para_style(
         styles,
         "GOSTTableCaption",
         normal,
-        size=size,
+        size=constants.CAPTION_FONT_SIZE,
         align=WD_ALIGN_PARAGRAPH.LEFT,
         spacing=constants.NOTE_LINE_SPACING,
         first_indent=Cm(0),
@@ -94,12 +92,12 @@ def _table_label_style(styles: constants.Style) -> None:
         spacing.set(qn("w:val"), constants.NOTE_LABEL_SPACING_TWIPS)
 
 
-def _listing_caption(styles: object, normal: object, size: int) -> None:
+def _listing_caption(styles: object, normal: object) -> None:
     style = make_para_style(
         styles,
         "GOSTListingCaption",
         normal,
-        size=size,
+        size=constants.CAPTION_FONT_SIZE,
         align=WD_ALIGN_PARAGRAPH.LEFT,
         spacing=constants.NOTE_LINE_SPACING,
         first_indent=Cm(0),
