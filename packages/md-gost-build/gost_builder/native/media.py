@@ -8,6 +8,8 @@ from docx.image.exceptions import (
     UnexpectedEndOfFileError,
     UnrecognizedImageError,
 )
+from docx.oxml.ns import qn
+from docx.text.paragraph import Paragraph
 from docx.text.run import Run
 
 from gost_builder.errors import BuildError
@@ -30,14 +32,19 @@ def _raster(run: Run, path: Path, attrs: dict[str, str]) -> None:
         raise BuildError(message) from exc
 
 
+def _picture_style(doc: Document) -> str:
+    # Only the last top-level paragraph matters. Avoid wrapping all preceding paragraphs.
+    paragraphs = doc.element.body.iterchildren(qn("w:p"), reversed=True)
+    previous = next(paragraphs, None)
+    if previous is not None and style_name(Paragraph(previous, doc)).startswith("Heading"):
+        return "First Paragraph"
+    return "Body Text"
+
+
 def insert_picture(doc: Document, prepared: Prepared, title: str = "") -> None:
     """Resolve fallback captions in the context of the preceding text."""
     figure = prepared.figure
-    paragraphs = doc.paragraphs
-    style = "Body Text"
-    if paragraphs and style_name(paragraphs[-1]).startswith("Heading"):
-        style = "First Paragraph"
-    run = doc.add_paragraph(style=style).add_run()
+    run = doc.add_paragraph(style=_picture_style(doc)).add_run()
     if prepared.path.suffix.lower() == ".svg":
         insert_svg(doc, run, prepared.path, figure.attrs)
     else:

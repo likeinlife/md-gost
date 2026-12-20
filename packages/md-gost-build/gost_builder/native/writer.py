@@ -28,6 +28,12 @@ class Writer:
     references_done: bool = False
     anchors: set[str] = field(default_factory=set)
 
+    def write(self, parts: list[Part]) -> None:
+        """Visit the plan in source order and finish any outstanding bibliography."""
+        for part in parts:
+            self.emit(part)
+        self.bibliography()
+
     def emit(self, part: Part) -> None:
         """Apply one block and annotate failures with the input location."""
         try:

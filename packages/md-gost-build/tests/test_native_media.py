@@ -55,6 +55,20 @@ def test_mixed_media_preserve_aspect_and_legends(tmp_path: Path) -> None:
     assert doc.inline_shapes[1].height == Cm(2)
 
 
+def test_picture_style_reads_only_the_last_paragraph(tmp_path: Path) -> None:
+    doc = new_document(None)
+    image = tmp_path / "figure.svg"
+    image.write_bytes(SVG)
+    renderer = Renderer(tmp_path, tmp_path / "img", prefer_vector=True)
+    figure = Figure(image.name, "image", "", "Обзор", "1")
+    first = renderer.render(1, figure)
+    insert_picture(doc, first)
+    doc.add_heading("Раздел", level=1)
+    insert_picture(doc, first)
+    drawings = [para for para in doc.paragraphs if para.runs and not para.text]
+    assert [para.style.name for para in drawings if para.style] == ["Body Text", "First Paragraph"]
+
+
 def test_svg_reference_resolves_to_original_part(tmp_path: Path) -> None:
     with ZipFile(_write_mixed(tmp_path)) as package:
         root = ET.fromstring(package.read("word/document.xml"))

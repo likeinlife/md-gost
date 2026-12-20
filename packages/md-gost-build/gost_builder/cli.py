@@ -1,5 +1,6 @@
 """Command-line interface for the document builder."""
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -9,11 +10,12 @@ from gost_builder.pipeline import build
 
 def main(argv: list[str] | None = None) -> None:
     """Run the command."""
-    arguments = sys.argv[1:] if argv is None else argv
-    paths = [argument for argument in arguments if argument != "--no-lint"]
-    if len(paths) != 1 or paths[0] in ("-h", "--help"):
-        sys.exit("usage: md-gost build [--no-lint] <directory-with-markdown>")
+    parser = argparse.ArgumentParser(prog="md-gost build")
+    parser.add_argument("--no-lint", action="store_true")
+    parser.add_argument("--jobs", "-j", default=1, type=int)
+    parser.add_argument("directory", type=Path)
+    args = parser.parse_args(argv)
     try:
-        build(Path(paths[0]), lint_enabled="--no-lint" not in arguments)
+        build(args.directory, lint_enabled=not args.no_lint, jobs=args.jobs)
     except BuildError as exc:
         sys.exit(f"md-gost: {exc}")

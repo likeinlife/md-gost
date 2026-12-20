@@ -48,6 +48,22 @@ class TestCommands:
         assert "docx" in completed.stderr
 
 
+class TestBuild:
+    def test_jobs_and_no_lint(self, sandbox: Path) -> None:
+        (sandbox / "book.toml").write_text('chapters = ["chapter.md"]', encoding=UTF8)
+        (sandbox / CHAPTER).write_text("Без заголовка.\n", encoding=UTF8)
+        completed = gost("build", sandbox, "--no-lint", "-j", "2")
+        assert completed.returncode == 0, completed.stderr
+        assert (sandbox / "output.docx").is_file()
+
+    def test_invalid_jobs(self, sandbox: Path) -> None:
+        completed = gost("build", sandbox, "--jobs", "0")
+        assert completed.returncode != 0
+        assert "--jobs" in completed.stderr
+        assert "Traceback" not in completed.stderr
+        assert not (sandbox / ".md-to-gost").exists()
+
+
 class TestLint:
     def test_report_matches_library_cli(self, fixtures: Path) -> None:
         target = str(fixtures / "style.md")

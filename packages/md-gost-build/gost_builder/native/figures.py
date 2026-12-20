@@ -3,10 +3,13 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from gost_core.diagram import is_diagram
+
 from gost_builder.native.listings import code_body
 from gost_builder.native.objects import Part
 
 PLANTUML = "plantuml"
+IMAGE = "image"
 
 
 @dataclass(frozen=True)
@@ -14,23 +17,25 @@ class Figure:
     """An image or diagram with its resolved label and caption."""
 
     source: str
-    kind: str
+    renderer: str
     code: str
     caption: str
     number: str
     attrs: dict[str, str] = field(default_factory=dict)
 
-    @property
-    def renderer(self) -> str:
-        """Determine the renderer for an external diagram or an inline block."""
-        suffix = Path(self.source).suffix.lower()
-        if suffix in {".puml", ".iuml"}:
-            return PLANTUML
-        if suffix == ".py":
-            return "plot"
-        if suffix == ".idef0":
-            return "idef0"
-        return self.kind
+
+def renderer_for(part: Part) -> str:
+    """Select external tools and identify images that can be inserted as-is."""
+    meta = part.block.meta
+    source = Path(meta.get("src", ""))
+    if is_diagram(source):
+        return PLANTUML
+    suffix = source.suffix.lower()
+    if suffix == ".py":
+        return "plot"
+    if suffix == ".idef0":
+        return "idef0"
+    return meta.get("renderer", IMAGE)
 
 
 @dataclass(frozen=True)
@@ -47,7 +52,7 @@ def picture(part: Part) -> Figure:
     diagram = block.kind == "diagram"
     return Figure(
         block.meta.get("src", ""),
-        block.meta.get("renderer", "image"),
+        renderer_for(part),
         code_body(block) if diagram else "",
         part.caption,
         part.number,

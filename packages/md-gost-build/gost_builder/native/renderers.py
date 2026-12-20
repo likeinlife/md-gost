@@ -3,12 +3,11 @@
 import re
 import subprocess
 import sys
-from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
 from gost_builder.errors import BuildError
-from gost_builder.native.figures import PLANTUML, Figure, Prepared, picture
+from gost_builder.native.figures import IMAGE, PLANTUML, Figure, Prepared, picture
 from gost_builder.native.objects import Part
 from gost_builder.plantuml_cmd import resolve_plantuml
 
@@ -42,11 +41,6 @@ class Renderer:
     images: Path
     prefer_vector: bool
 
-    def pictures(self, parts: list[Part]) -> Iterator[Prepared]:
-        """Yield pictures lazily, in the same order as the Word writer."""
-        slots = enumerate((part for part in parts if part.is_figure), start=1)
-        return map(self.prepare, slots)
-
     def prepare(self, request: tuple[int, Part]) -> Prepared:
         """Resolve one source snapshot without touching any DOCX state."""
         position, part = request
@@ -54,7 +48,7 @@ class Renderer:
 
     def render(self, position: int, figure: Figure) -> Prepared:
         """Return the original image or generate a private file at this position."""
-        if figure.renderer == "image":
+        if figure.renderer == IMAGE:
             return Prepared(figure, _require_file(self.src / figure.source, "image"))
         target = self._target(position, figure)
         target.unlink(missing_ok=True)

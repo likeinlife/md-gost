@@ -115,10 +115,14 @@ def build(
         bool,
         typer.Option("--no-lint", help="не проверять главы перед сборкой"),
     ] = False,
+    jobs: Annotated[
+        int,
+        typer.Option("--jobs", "-j", help="число параллельных задач для независимых рисунков"),
+    ] = 1,
 ) -> None:
     """Собрать ГОСТ-.docx из Markdown."""
     try:
-        assemble(directory, lint_enabled=not no_lint)
+        assemble(directory, lint_enabled=not no_lint, jobs=jobs)
     except BuildError as exc:
         sys.stderr.write(f"md-gost: {exc}\n")
         raise typer.Exit(1) from exc
