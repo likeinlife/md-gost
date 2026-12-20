@@ -68,7 +68,14 @@ uvx pyrefly check
 (cd packages/md-gost-build && uv run --group dev --extra plots pytest)
 (cd packages/md-gost-lint && uv run --group dev pytest)
 (cd packages/md-gost-postlint && uv run --group dev pytest)
+(cd packages/idef0 && uv run --group dev pytest)
 ```
+
+В CI тесты каждого пакета идут в отдельном окружении. Интеграционные тесты
+IDEF0 и Matplotlib в `packages/md-gost-build/tests/test_idef0_render.py`
+проверяют запись PNG и SVG. Перед публикацией релиза CI устанавливает wheel
+в чистое окружение и запускает `lint`, `build` и `postlint` на копии
+`examples/lab/` за пределами репозитория.
 
 Золотой тест сверяет сборку `examples/markup/` со снимком в
 `packages/md-gost-build/tests/golden.json`. Тест `test_example_parity.py`
