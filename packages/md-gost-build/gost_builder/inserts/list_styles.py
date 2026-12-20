@@ -6,10 +6,10 @@ from itertools import count
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import WORD_VAL, part_path, register_word_part, xml_part
-from gost_builder.inserts.opc import relationships_name
 from gost_builder.inserts.parts import PartImporter
+from gost_builder.ooxml import word_tag
+from gost_builder.ooxml.opc import relationships_name
 
 KIND = "numbering"
 NUMBERING = "word/numbering.xml"

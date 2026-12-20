@@ -5,11 +5,10 @@ from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.constants import CT
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import register_word_part, xml_part
 from gost_builder.inserts.notes import import_notes
-from gost_builder.inserts.opc import CONTENT_TYPES, xml_bytes
+from gost_builder.ooxml import CT, word_tag
+from gost_builder.ooxml.opc import CONTENT_TYPES, xml_bytes
 
 _ID = word_tag("id")
 _ENDNOTE = "endnote"

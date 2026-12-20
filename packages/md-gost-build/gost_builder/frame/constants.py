@@ -3,10 +3,6 @@
 from gost_builder.frame.geometry import FIRST_FOOTER_TWIPS
 from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, WORD_NAMESPACE
 
-CT = "http://schemas.openxmlformats.org/package/2006/content-types"
-
-PR = "http://schemas.openxmlformats.org/package/2006/relationships"
-
 HEADER_CT = "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"
 
 FOOTER_CT = "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"

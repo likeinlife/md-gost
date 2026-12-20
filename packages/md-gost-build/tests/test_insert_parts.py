@@ -4,10 +4,10 @@ import pytest
 from lxml import etree
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.constants import CT, HEADER_CT, PR
-from gost_builder.inserts.opc import CONTENT_TYPES, relationships, relationships_name
+from gost_builder.frame.constants import HEADER_CT
 from gost_builder.inserts.parts import PartImporter
-from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, WORD_NAMESPACE
+from gost_builder.ooxml import CT, PR, RELATIONSHIPS_NAMESPACE, WORD_NAMESPACE
+from gost_builder.ooxml.opc import CONTENT_TYPES, relationships, relationships_name
 
 _DOCUMENT = "word/document.xml"
 _HEADER = "word/header1.xml"

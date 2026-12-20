@@ -7,8 +7,8 @@ from frame_helpers import write_manifest
 from lxml.etree import fromstring
 
 from gost_builder.frame.headers import build_headers
-from gost_builder.frame.sections import word_tag
 from gost_builder.frame.settings import load_params
+from gost_builder.ooxml import word_tag
 
 FRAME_VARIANTS = 2
 

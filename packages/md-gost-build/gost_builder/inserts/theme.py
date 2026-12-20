@@ -6,8 +6,8 @@ from types import MappingProxyType
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import WORD_VAL, xml_part
+from gost_builder.ooxml import word_tag
 
 DRAWING = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 SCHEME = MappingProxyType(

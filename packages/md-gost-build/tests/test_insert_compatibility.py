@@ -5,8 +5,8 @@ from lxml import etree
 
 from gost_builder.errors import BuildError
 from gost_builder.inserts.compatibility import preserve_prefixes
-from gost_builder.inserts.opc import relationships_name
 from gost_builder.inserts.verify import locate_part, verify_relationships
+from gost_builder.ooxml.opc import relationships_name
 
 _MCE = "http://schemas.openxmlformats.org/markup-compatibility/2006"
 _REL = "http://schemas.openxmlformats.org/package/2006/relationships"

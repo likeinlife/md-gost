@@ -7,11 +7,10 @@ from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import part_path, register_word_part
-from gost_builder.inserts.opc import internal_part, member, relationships, xml_bytes
 from gost_builder.inserts.parts import PartImporter
-from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE
+from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, word_tag
+from gost_builder.ooxml.opc import internal_part, member, relationships, xml_bytes
 
 FONT_TABLE = "fontTable"
 FONT_PART = "word/fontTable.xml"

@@ -8,8 +8,9 @@ from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.parts import RELATIONSHIP_TAG
-from gost_builder.inserts.opc import (
+from gost_builder.inserts.verify import locate_part, part_uri
+from gost_builder.ooxml import RELATIONSHIP_TAG, RELATIONSHIPS_NAMESPACE, WORD_TAG_PREFIX
+from gost_builder.ooxml.opc import (
     CONTENT_TYPES,
     ContentTypes,
     available_name,
@@ -18,8 +19,6 @@ from gost_builder.inserts.opc import (
     relationships_name,
     xml_bytes,
 )
-from gost_builder.inserts.verify import locate_part, part_uri
-from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, WORD_TAG_PREFIX
 
 _EDGE_ID = "Id"
 _DOCUMENT = "word/document.xml"

@@ -6,7 +6,6 @@ from copy import deepcopy
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.section_headers import SectionHeaders
 from gost_builder.inserts.section_layout import (
     Section,
@@ -14,6 +13,7 @@ from gost_builder.inserts.section_layout import (
     set_start_type,
     write_sections,
 )
+from gost_builder.ooxml import word_tag
 
 _MARKER_PREFIX = "MDGostInsert"
 _STYLE_PATH = f"./{word_tag('pPr')}/{word_tag('pStyle')}"

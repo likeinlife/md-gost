@@ -37,6 +37,24 @@ def postprocess(
 ) -> None:
     """Apply the document formatting passes to the generated file in place."""
     doc = Document(str(path))
+    format_document(
+        doc,
+        page_break_before_h1=page_break_before_h1,
+        profile=profile,
+        work_type=work_type,
+    )
+    doc.save(str(path))
+    sys.stdout.write(f"postprocess done: {path}\n")
+
+
+def format_document(
+    doc: document.Document,
+    *,
+    page_break_before_h1: bool,
+    profile: Profile | None,
+    work_type: WorkType | None,
+) -> None:
+    """Format the live document before its first serialization."""
     try:
         fix_numbering(doc, profile=profile)
     except Exception as error:  # noqa: BLE001 — numbering part may be absent
@@ -49,5 +67,3 @@ def postprocess(
             profile=profile,
             work_type=work_type,
         )
-    doc.save(str(path))
-    sys.stdout.write(f"postprocess done: {path}\n")

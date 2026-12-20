@@ -4,15 +4,15 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from docx.document import Document as WordDocument
 from gost_core.markdown import Document
 
 from gost_builder.inserts.order import ChapterOrder
 from gost_builder.manifest import Manifest
-from gost_builder.native import analysis, render_queue, word, word_styles
+from gost_builder.native import analysis, render_queue, renderers, word, word_styles
 from gost_builder.native.body import Body
 from gost_builder.native.chapters import Sections
 from gost_builder.native.inline import TextWriter
-from gost_builder.native.renderers import Renderer
 from gost_builder.native.writer import Writer
 
 
@@ -37,14 +37,18 @@ class RenderSession:
     documents: dict[Path, Document]
     jobs: int
 
-    def render(self, manifest: Manifest, order: ChapterOrder, output: Path) -> None:
+    def render(self, manifest: Manifest, order: ChapterOrder, output: Path) -> WordDocument:
         """Write Word elements sequentially, consuming images in document order."""
         sys.stdout.write("==> Rendering DOCX from Markdown AST\n")
         plan = analysis.analyze(manifest, order, self.documents)
         doc = word_styles.new_document(manifest.profile)
         if manifest.toc:
             word.toc(doc, manifest.toc_depth)
-        renderer = Renderer(self.src, output.with_suffix(".images"), manifest.prefer_vector)
+        renderer = renderers.Renderer(
+            self.src,
+            output.with_suffix(".images"),
+            manifest.prefer_vector,
+        )
         with render_queue.pictures(renderer, plan.parts, self.jobs) as pictures:
             writer = Writer(
                 manifest,
@@ -54,4 +58,4 @@ class RenderSession:
                 Sections(plan.root),
             )
             writer.write(plan.parts)
-        doc.save(str(output))
+        return doc

@@ -3,8 +3,8 @@
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import WORD_VAL, child_first, xml_part
+from gost_builder.ooxml import word_tag
 
 STYLE_ID = word_tag("styleId")
 STYLE_TYPE = word_tag("type")

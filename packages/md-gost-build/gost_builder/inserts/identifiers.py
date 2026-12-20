@@ -8,7 +8,7 @@ from itertools import count
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
+from gost_builder.ooxml import word_tag
 
 DRAWING = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}docPr"
 BOOKMARK = word_tag("bookmarkStart")

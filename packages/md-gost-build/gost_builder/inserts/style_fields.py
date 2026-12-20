@@ -5,9 +5,9 @@ from dataclasses import dataclass, field
 
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import WORD_VAL
 from gost_builder.inserts.style_defaults import STYLE_ID, STYLE_TAG
+from gost_builder.ooxml import word_tag
 
 FIELD = re.compile(
     r'^(?P<prefix>\s*(?P<field>STYLEREF|SEQ)\s+)(?:"(?P<quoted>[^"]+)"|(?P<bare>[^\s\\]+))',

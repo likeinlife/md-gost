@@ -6,8 +6,8 @@ from lxml.etree import fromstring
 from gost_builder.frame import geometry
 from gost_builder.frame.constants import PART_DEFAULT, PART_FIRST
 from gost_builder.frame.headers import build_headers
-from gost_builder.frame.sections import word_tag
 from gost_builder.frame.settings import DEFAULTS
+from gost_builder.ooxml import word_tag
 
 
 class Twips:

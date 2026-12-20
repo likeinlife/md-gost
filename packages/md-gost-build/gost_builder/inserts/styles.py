@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.fonts import import_fonts
 from gost_builder.inserts.format_parts import WORD_VAL, child_first, xml_part
 from gost_builder.inserts.list_styles import Numbering
@@ -20,6 +19,7 @@ from gost_builder.inserts.style_defaults import (
 from gost_builder.inserts.style_fields import StyleFields
 from gost_builder.inserts.table_styles import table_cascade, table_paragraphs
 from gost_builder.inserts.theme import Theme
+from gost_builder.ooxml import word_tag
 
 STYLES = "word/styles.xml"
 STYLE_REFS = tuple(

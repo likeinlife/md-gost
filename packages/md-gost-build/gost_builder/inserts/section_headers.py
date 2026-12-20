@@ -6,8 +6,7 @@ from dataclasses import dataclass
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
-from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE
+from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, word_tag
 
 REL_ID = f"{{{RELATIONSHIPS_NAMESPACE}}}id"
 HEADER_KINDS = ("default", "even", "first")

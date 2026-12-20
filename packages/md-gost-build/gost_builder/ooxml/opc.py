@@ -8,8 +8,7 @@ from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.constants import CT, PR
-from gost_builder.frame.parts import OVERRIDE_TAG
+from gost_builder.ooxml import CT, OVERRIDE_TAG, PR
 
 CONTENT_TYPES = "[Content_Types].xml"
 DEFAULT_TAG = f"{{{CT}}}Default"

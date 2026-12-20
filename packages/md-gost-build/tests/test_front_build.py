@@ -7,10 +7,10 @@ from front_samples import make_sheet
 from lxml.etree import fromstring
 from test_helpers import ENCODING, build
 
-from gost_builder.frame.archive import read_package
 from gost_builder.frame.constants import PART_FIRST
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import DOCUMENT
+from gost_builder.ooxml import word_tag
+from gost_builder.ooxml.package import read_package
 
 OUTPUT = "out.docx"
 TITLE = "title.docx"

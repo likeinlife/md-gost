@@ -6,12 +6,9 @@ from insert_style_helpers import attr, package
 from lxml import etree
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.constants import CT, PR
-from gost_builder.frame.parts import RELATIONSHIP_TAG
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.fonts import FONT_ID, FONT_PART, import_fonts
-from gost_builder.inserts.opc import CONTENT_TYPES, internal_part, relationships, relationships_name
-from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE
+from gost_builder.ooxml import CT, PR, RELATIONSHIP_TAG, RELATIONSHIPS_NAMESPACE, word_tag
+from gost_builder.ooxml.opc import CONTENT_TYPES, internal_part, relationships, relationships_name
 
 Package = dict[str, bytes]
 FONT_FILE = "word/fonts/f1.odttf"

@@ -3,7 +3,6 @@
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.identifiers import (
     BOOKMARK,
     DRAWING,
@@ -12,7 +11,7 @@ from gost_builder.inserts.identifiers import (
     ChapterIds,
     DocumentIds,
 )
-from gost_builder.ooxml import WORD_NAMESPACE
+from gost_builder.ooxml import WORD_NAMESPACE, word_tag
 
 SOURCE = f"""<w:body xmlns:w="{WORD_NAMESPACE}"><w:p>
       <w:bookmarkStart w:id="0" w:name="Title"/><w:bookmarkEnd w:id="0"/>

@@ -1,13 +1,14 @@
 """Collect chapter paths and mark the positions of native Word chapters."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
-from gost_builder.ooxml import WORD_NAMESPACE
+from gost_builder.ooxml import WORD_NAMESPACE, word_tag
+from gost_builder.ooxml.package import GeneratedChapter, Source
 
 
 def _chapter_path(src: Path, name: str) -> Path:
@@ -29,7 +30,7 @@ def _marker(index: int) -> Element:
 class ChapterOrder:
     """Place exterior inserts around the generated contents and bibliography."""
 
-    sources: list[Path] = field(default_factory=list)
+    sources: list[Source] = field(default_factory=list)
     inputs: list[Path | int] = field(default_factory=list)
     leading: list[int] = field(default_factory=list)
     trailing: list[int] = field(default_factory=list)
@@ -38,13 +39,13 @@ class ChapterOrder:
     def prepare(
         cls,
         src: Path,
-        chapters: list[str],
+        chapters: Sequence[str | GeneratedChapter],
     ) -> "ChapterOrder":
         """Keep interior inserts as indices, never raw Markdown or user-supplied XML."""
         order = cls()
         for name in chapters:
-            path = _chapter_path(src, name)
-            if path.suffix.lower() == ".docx":
+            path = _chapter_path(src, name) if isinstance(name, str) else name
+            if isinstance(path, GeneratedChapter) or path.suffix.lower() == ".docx":
                 indices = order.trailing if order.inputs else order.leading
                 indices.append(len(order.sources))
                 order.sources.append(path)

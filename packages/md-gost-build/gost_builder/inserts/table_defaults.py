@@ -5,9 +5,9 @@ from copy import deepcopy
 
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import WORD_VAL
 from gost_builder.inserts.style_defaults import STYLE_ID, STYLE_TYPE
+from gost_builder.ooxml import word_tag
 
 PROPERTY_ORDER = tuple(map(word_tag, ("pPr", "rPr", "tblPr", "trPr", "tcPr", "tblStylePr")))
 

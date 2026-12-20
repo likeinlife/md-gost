@@ -6,9 +6,9 @@ from docx.styles.style import ParagraphStyle
 from insert_style_helpers import Package, attr, get_style, imported_list, package
 from lxml import etree
 
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import WORD_VAL, xml_part
 from gost_builder.inserts.styles import import_formatting
+from gost_builder.ooxml import word_tag
 
 HOST_AND_COPIES = 3
 PRIVATE_NORMAL = "Import1_Normal"

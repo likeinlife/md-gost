@@ -2,18 +2,17 @@
 
 import zipfile
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.archive import read_package
-from gost_builder.frame.sections import word_tag
-from gost_builder.inserts import format_parts, notes, opc
+from gost_builder.inserts import format_parts, notes
 from gost_builder.inserts.identifiers import ChapterIds, DocumentIds
 from gost_builder.inserts.parts import PartImporter
 from gost_builder.inserts.styles import STYLES, ImportedFormatting, import_formatting
+from gost_builder.ooxml import opc, word_tag
+from gost_builder.ooxml.package import Source, read_package
 
 SOURCE_ERRORS = (
     OSError,
@@ -58,14 +57,14 @@ class ChapterImporter:
         """Keep the growing host stylesheet parsed until the final chapter."""
         self.styles = etree.fromstring(self.host[STYLES])
 
-    def load(self, sources: list[Path]) -> ImportedBodies:
+    def load(self, sources: list[Source]) -> ImportedBodies:
         """Load the native stories in manifest order with their original header settings."""
         chapters = [self.chapter(*entry) for entry in enumerate(sources)]
         self.host[STYLES] = etree.tostring(self.styles)
         bodies = [body for body, _ in chapters]
         return bodies, tuple(even for _, even in chapters)
 
-    def chapter(self, index: int, path: Path) -> tuple[Element, bool]:
+    def chapter(self, index: int, path: Source) -> tuple[Element, bool]:
         """Identify a faulty input by its manifest path and preserve the last good build."""
         try:
             return self._read(path, index)
@@ -73,7 +72,7 @@ class ChapterImporter:
             message = f"Cannot insert {path.name}: {exc}"
             raise BuildError(message) from exc
 
-    def _read(self, path: Path, index: int) -> tuple[Element, bool]:
+    def _read(self, path: Source, index: int) -> tuple[Element, bool]:
         source = read_package(path)
         body = document_body(etree.fromstring(opc.member(source, format_parts.DOCUMENT)))
         self._import(source, index, body)

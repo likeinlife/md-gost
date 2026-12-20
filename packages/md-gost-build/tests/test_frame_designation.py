@@ -9,13 +9,13 @@ from lxml.etree import fromstring
 
 from gost_builder.errors import BuildError
 from gost_builder.frame.headers import build_headers
-from gost_builder.frame.sections import word_tag
 from gost_builder.frame.settings import (
     DESIGNATION,
     VKR_CIPHER_EXAMPLE,
     VKR_CIPHER_PATTERN,
     load_params,
 )
+from gost_builder.ooxml import word_tag
 
 FRAME_VARIANTS = 2  # DrawingML and VML
 

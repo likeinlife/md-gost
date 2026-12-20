@@ -1,16 +1,14 @@
 """Verify internal OPC relationship targets before publishing the merged file."""
 
 import posixpath
-from pathlib import Path
 from urllib.parse import quote, unquote
 
 from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.parts import RELATIONSHIP_TAG
-from gost_builder.front_pages import hide_front_page_numbers as hide_pages
-from gost_builder.inserts.opc import internal_part
+from gost_builder.ooxml import RELATIONSHIP_TAG
+from gost_builder.ooxml.opc import internal_part
 
 
 def part_uri(name: str) -> str:
@@ -51,8 +49,3 @@ def verify_relationships(package: dict[str, bytes]) -> None:
         if posixpath.basename(directory) == "_rels" and filename.endswith(".rels"):
             owner = posixpath.join(posixpath.dirname(directory), filename.removesuffix(".rels"))
             _check_edges(package, owner, etree.fromstring(payload))
-
-
-def hide_front_page_numbers(path: Path) -> None:
-    """Drop PAGE fields on the sheets that precede the framed text."""
-    hide_pages(path)

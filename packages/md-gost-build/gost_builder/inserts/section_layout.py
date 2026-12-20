@@ -6,9 +6,9 @@ from dataclasses import dataclass
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.section_xml import reorder_sectpr
-from gost_builder.frame.sections import get_or_make, word_tag
 from gost_builder.inserts.section_headers import SectionHeaders, read_references, source_defaults
+from gost_builder.ooxml import word_tag
+from gost_builder.ooxml.sections import get_or_make, reorder_sectpr
 
 PARAGRAPH_PROPERTIES = word_tag("pPr")
 CARRIER_SPACING = (

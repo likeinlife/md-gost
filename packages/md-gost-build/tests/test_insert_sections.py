@@ -5,9 +5,8 @@ from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.sections import SectionHeaders, assemble
-from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, WORD_NAMESPACE
+from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, WORD_NAMESPACE, word_tag
 
 HEADERS = SectionHeaders("emptyHeader", "emptyFooter", inserts_even_odd=(True,))
 MARKER = '<w:pStyle w:val="MDGostInsert0"/>'

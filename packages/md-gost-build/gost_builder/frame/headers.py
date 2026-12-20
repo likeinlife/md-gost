@@ -11,9 +11,8 @@ from gost_builder.errors import BuildError
 from gost_builder.frame.constants import STAMP_NUMBER_ID
 from gost_builder.frame.host import clear_host_spacing
 from gost_builder.frame.placement import place_frame
-from gost_builder.frame.sections import word_tag
 from gost_builder.frame.settings import SHEETS, FrameSettings
-from gost_builder.ooxml import WORD_NAMESPACE
+from gost_builder.ooxml import WORD_NAMESPACE, word_tag
 
 FRAME = Path(__file__).resolve().parent / "templates"
 

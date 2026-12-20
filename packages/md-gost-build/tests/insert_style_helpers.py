@@ -7,11 +7,10 @@ from docx.document import Document as WordDocument
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import WORD_VAL, xml_part
 from gost_builder.inserts.style_defaults import STYLE_ID
 from gost_builder.inserts.styles import import_formatting
-from gost_builder.ooxml import WORD_NAMESPACE
+from gost_builder.ooxml import WORD_NAMESPACE, word_tag
 
 Package = dict[str, bytes]
 

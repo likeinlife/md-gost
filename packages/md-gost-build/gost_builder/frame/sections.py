@@ -5,20 +5,8 @@ from lxml.etree import _Element as Element
 
 from gost_builder.frame.constants import PART_DEFAULT, PART_FIRST, PART_FIRST_FOOTER
 from gost_builder.frame.geometry import PG_MAR, PG_SZ
-from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, WORD_NAMESPACE
-
-
-def word_tag(tag: str) -> str:
-    """Handle word tag."""
-    return f"{{{WORD_NAMESPACE}}}{tag}"
-
-
-def get_or_make(parent: Element, tag: str) -> Element:
-    """Return or make."""
-    element = parent.find(word_tag(tag))
-    if element is None:
-        element = etree.SubElement(parent, word_tag(tag))
-    return element
+from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, word_tag
+from gost_builder.ooxml.sections import get_or_make
 
 
 def configure_section(section: Element, ids: dict[str, str], *, first: bool) -> None:

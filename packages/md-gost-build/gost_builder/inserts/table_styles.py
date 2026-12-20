@@ -4,10 +4,10 @@ from copy import deepcopy
 
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import WORD_VAL, child_first
 from gost_builder.inserts.style_defaults import PARAGRAPH, STYLE_ID, STYLE_TAG, STYLE_TYPE
 from gost_builder.inserts.table_defaults import apply_table_defaults
+from gost_builder.ooxml import word_tag
 
 
 def table_paragraphs(root: Element, mapping: dict[str, str]) -> None:

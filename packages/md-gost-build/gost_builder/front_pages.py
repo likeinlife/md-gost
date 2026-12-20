@@ -1,17 +1,14 @@
 """Hide page numbers on the VKR sheets that precede the framed text."""
 
-from pathlib import Path
-
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.archive import read_package, write_package
 from gost_builder.frame.constants import PART_DEFAULT, PART_FIRST
-from gost_builder.frame.sections import word_tag
 from gost_builder.front_fields import strip_page_fields, strip_part
 from gost_builder.inserts.format_parts import DOCUMENT, DOCUMENT_RELS
-from gost_builder.inserts.opc import xml_bytes
-from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE
+from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, word_tag
+from gost_builder.ooxml.opc import xml_bytes
+from gost_builder.ooxml.package import Members
 
 REL_ID = f"{{{RELATIONSHIPS_NAMESPACE}}}id"
 FIRST_HEADER = PART_FIRST.rpartition("/")[2]
@@ -20,16 +17,17 @@ FRAME_HEADERS = frozenset((FIRST_HEADER, DEFAULT_HEADER))
 PARAGRAPH_PROPERTIES = word_tag("pPr")
 
 
-def hide_front_page_numbers(path: Path) -> None:
+def hide_front_page_numbers(members: Members) -> None:
     """Drop PAGE fields from sheets before the first framed section."""
-    members = read_package(path)
     document = etree.fromstring(members[DOCUMENT])
     body = document.find(word_tag("body"))
     targets = _targets(members[DOCUMENT_RELS])
-    if body is None or not _hide(body, targets, members):
+    if body is None:
         return
+    for front in _front_blocks(body, targets):
+        strip_page_fields(front)
+        _stories(_boundary(front), targets, members)
     members[DOCUMENT] = xml_bytes(document)
-    write_package(path, members)
 
 
 def _targets(rels_xml: bytes) -> dict[str, str]:
@@ -42,18 +40,17 @@ def _targets(rels_xml: bytes) -> dict[str, str]:
     return found
 
 
-def _hide(
-    body: Element,
-    targets: dict[str, str],
-    parts: dict[str, bytes],
-) -> bool:
-    for block in list(body):
+def _front_blocks(body: Element, targets: dict[str, str]) -> list[Element]:
+    # Properties close a section. Keep every block in the first framed section intact.
+    start = 0
+    for index, block in enumerate(body):
         boundary = _boundary(block)
-        if boundary is not None and _framed(boundary, targets):
-            return True
-        strip_page_fields(block)
-        _stories(boundary, targets, parts)
-    return False
+        if boundary is None:
+            continue
+        if _framed(boundary, targets):
+            return body[:start]
+        start = index + 1
+    return []
 
 
 def _boundary(block: Element) -> Element | None:

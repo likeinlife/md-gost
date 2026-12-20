@@ -5,15 +5,13 @@ import posixpath
 from lxml import etree
 from lxml.etree import _Element as Element
 
-from gost_builder.frame.parts import OVERRIDE_TAG, RELATIONSHIP_TAG
-from gost_builder.frame.sections import word_tag
-from gost_builder.inserts.opc import (
+from gost_builder.ooxml import OVERRIDE_TAG, RELATIONSHIP_TAG, RELATIONSHIPS_NAMESPACE, word_tag
+from gost_builder.ooxml.opc import (
     CONTENT_TYPES,
     internal_part,
     member,
     relationships,
 )
-from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE
 
 DOCUMENT = "word/document.xml"
 DOCUMENT_RELS = "word/_rels/document.xml.rels"

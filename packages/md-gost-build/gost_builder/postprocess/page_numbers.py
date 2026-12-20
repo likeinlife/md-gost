@@ -1,8 +1,6 @@
 """Give generated pages a continuous page number and keep appendix headers empty."""
 
-from pathlib import Path
-
-from docx import Document, document
+from docx import document
 from docx.enum.section import WD_HEADER_FOOTER
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
@@ -18,9 +16,8 @@ from gost_builder.ooxml import APPENDIX_HEADER_ID, WORD_NAMESPACE
 DEFAULT = WD_HEADER_FOOTER.PRIMARY
 
 
-def add_page_numbers(path: Path, *, setting: bool | str, framed: bool) -> None:
+def add_page_numbers(doc: document.Document, *, setting: bool | str, framed: bool) -> None:
     """Use a right-aligned PAGE field on generated pages without a frame."""
-    doc = Document(str(path))
     numbered = [section for section in doc.sections if not framed or _is_appendix(section)]
     if not numbered:
         return
@@ -28,7 +25,6 @@ def add_page_numbers(path: Path, *, setting: bool | str, framed: bool) -> None:
     _format_numbered_footer(numbered[0].footer.paragraphs[0], template)
     if framed:
         _clear_inherited_numbers_on_framed_pages(doc)
-    doc.save(str(path))
 
 
 def _format_numbered_footer(paragraph: Paragraph, template: str) -> None:

@@ -8,11 +8,11 @@ from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
-from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.compatibility import preserve_prefixes
 from gost_builder.inserts.format_parts import part_path, register_word_part
-from gost_builder.inserts.opc import available_name, member, xml_bytes
 from gost_builder.inserts.parts import PartImporter
+from gost_builder.ooxml import word_tag
+from gost_builder.ooxml.opc import available_name, member, xml_bytes
 
 _ID = word_tag("id")
 _TYPE = word_tag("type")
