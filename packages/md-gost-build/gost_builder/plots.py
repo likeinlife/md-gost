@@ -11,20 +11,11 @@ PNG_DPI = 300
 IDEF0_PACKAGE = "idef0"
 
 
-def _load_plot_modules() -> tuple[Any, Any]:
+def _module(name: str) -> Any:
     try:
-        return _import_pyplot_and_seaborn()
+        return importlib.import_module(name)
     except ImportError:
-        sys.exit("md-gost: .plot and .idef0 require the optional dependencies from .[plots]")
-
-
-def _import_pyplot_and_seaborn() -> tuple[Any, Any]:
-    matplotlib = importlib.import_module("matplotlib")
-    matplotlib.use("Agg")
-    return (
-        importlib.import_module("matplotlib.pyplot"),
-        importlib.import_module("seaborn"),
-    )
+        sys.exit(f"md-gost: cannot import {name}, install optional dependencies from .[plots]")
 
 
 def _figure_from_namespace(namespace: dict[str, Any], pyplot: Any) -> Any:
@@ -52,14 +43,15 @@ def _run_source(source: Path, namespace: dict[str, Any]) -> dict[str, Any]:
 
 
 def _figure_from_source(source: Path) -> Any:
-    pyplot, seaborn = _load_plot_modules()
-    idef0 = importlib.import_module(IDEF0_PACKAGE)
+    _module("matplotlib").use("Agg")
+    idef0 = _module(IDEF0_PACKAGE)
     if source.suffix.lower() == ".idef0":
         try:
             return idef0.draw(idef0.parse_text(source.read_text(encoding="utf-8")))
         except idef0.ModelError as exc:
             sys.exit(f"{source}: {exc}")
-    namespace = {"plt": pyplot, "sns": seaborn, IDEF0_PACKAGE: idef0}
+    pyplot = _module("matplotlib.pyplot")
+    namespace = {"plt": pyplot, "sns": _module("seaborn"), IDEF0_PACKAGE: idef0}
     return _figure_from_namespace(_run_source(source, namespace), pyplot)
 
 

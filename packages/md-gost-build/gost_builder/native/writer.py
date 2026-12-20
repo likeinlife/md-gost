@@ -1,17 +1,16 @@
 """Dispatch resolved objects to independent Word emitters."""
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from gost_core.structural import RESOURCES_TITLE, bare_title
 
 from gost_builder.errors import BuildError
 from gost_builder.manifest import Manifest
-from gost_builder.native import maths, tables, word, word_lists
+from gost_builder.native import figures, listings, maths, media, tables, word, word_lists
 from gost_builder.native.body import Body
 from gost_builder.native.chapters import Heading, Sections, marker
-from gost_builder.native.figures import picture
-from gost_builder.native.listings import listing
-from gost_builder.native.media import Media
 from gost_builder.native.objects import Part
 
 
@@ -21,7 +20,8 @@ class Writer:
 
     manifest: Manifest
     body: Body
-    media: Media
+    src: Path
+    pictures: Iterator[figures.Prepared]
     sections: Sections
     title: str = ""
     references_heading: bool = False
@@ -68,7 +68,7 @@ class Writer:
         if block.kind == "list":
             self.body.sequence(block)
         elif block.kind in {"code", "listing"}:
-            listing(self.body.doc, self.media.src, part, self.title)
+            listings.listing(self.body.doc, self.src, part, self.title)
         elif block.kind == "insert":
             marker(self.body.doc, f"MDGostInsert{block.meta['index']}")
         else:
@@ -76,8 +76,8 @@ class Writer:
 
     def _object(self, part: Part) -> None:
         kind = part.block.kind
-        if kind in {"image", "diagram"}:
-            self.media.add(self.body.doc, picture(part, self.title))
+        if part.is_figure:
+            media.insert_picture(self.body.doc, next(self.pictures), self.title)
         elif kind == "table":
             tables.table(self.body.doc, part, self.body.text)
         elif kind == "formula":

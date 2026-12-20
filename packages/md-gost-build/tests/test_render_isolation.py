@@ -24,7 +24,7 @@ def test_concurrent_plots(tmp_path: Path) -> None:
     (tmp_path / "CHAPTER_1.md").write_text(SOURCE, encoding=ENCODING)
     renderer = _Renderer()
     with (
-        patch("gost_builder.native.media.subprocess.run", renderer),
+        patch("gost_builder.native.renderers.subprocess.run", renderer),
         ThreadPoolExecutor(max_workers=WORKERS) as pool,
     ):
         outputs = list(pool.map(_build, [tmp_path] * WORKERS))

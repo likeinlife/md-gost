@@ -14,7 +14,9 @@ from gost_core.profile import Profile
 from png_helpers import make_png
 
 from gost_builder.errors import BuildError
-from gost_builder.native.media import Figure, Media
+from gost_builder.native.figures import Figure
+from gost_builder.native.media import insert_picture
+from gost_builder.native.renderers import Renderer
 from gost_builder.native.word_styles import new_document
 from gost_builder.postprocess.document import postprocess
 
@@ -30,10 +32,12 @@ def _write_mixed(root: Path) -> Path:
     image.write_bytes(SVG)
     make_png(root / "shot.png", 30, 30)
     doc = new_document(Profile.DSTU)
-    media = Media(root, root / "img", prefer_vector=False)
+    renderer = Renderer(root, root / "img", prefer_vector=False)
     doc.add_heading("Обзор", level=1)
-    media.add(doc, Figure("shot.png", "image", "", "Окно", "1"))
-    media.add(doc, Figure(image.name, "image", "", "Контекст", "А.1", {"width": "4cm"}))
+    first = Figure("shot.png", "image", "", "Окно", "1")
+    second = Figure(image.name, "image", "", "Контекст", "А.1", {"width": "4cm"})
+    insert_picture(doc, renderer.render(1, first))
+    insert_picture(doc, renderer.render(2, second))
     doc.add_paragraph(LEGEND, "GOSTFigureLegend")
     output = root / "out.docx"
     doc.save(str(output))
@@ -66,9 +70,10 @@ def test_svg_reference_resolves_to_original_part(tmp_path: Path) -> None:
 @pytest.mark.parametrize("source", [b"<svg/>", b"<svg", b'<svg viewBox="0 0 10 0"/>'])
 def test_broken_svg_reports_filename(tmp_path: Path, source: bytes) -> None:
     (tmp_path / "broken.svg").write_bytes(source)
-    media = Media(tmp_path, tmp_path / "img", prefer_vector=True)
+    renderer = Renderer(tmp_path, tmp_path / "img", prefer_vector=True)
+    broken = Figure("broken.svg", "image", "", "Схема", "1")
     with pytest.raises(BuildError, match=r"Invalid SVG broken\.svg"):
-        media.add(new_document(None), Figure("broken.svg", "image", "", "Схема", "1"))
+        insert_picture(new_document(None), renderer.render(1, broken))
 
 
 @pytest.mark.build
@@ -93,8 +98,8 @@ def test_silent_renderer_never_reuses_an_old_plot(tmp_path: Path) -> None:
     images = tmp_path / "img"
     images.mkdir()
     make_png(images / "plot_01.png", 30, 30)
-    media = Media(tmp_path, images, prefer_vector=False)
-    with patch("gost_builder.native.media.subprocess.run") as execute:
+    renderer = Renderer(tmp_path, images, prefer_vector=False)
+    with patch("gost_builder.native.renderers.subprocess.run") as execute:
         execute.return_value.returncode = 0
         with pytest.raises(BuildError, match=r"plot file not found: .*plot_01\.png"):
-            media.add(new_document(None), Figure("", "plot", "pass", "График", "1"))
+            renderer.render(1, Figure("", "plot", "pass", "График", "1"))

@@ -35,6 +35,11 @@ class Part:
     caption: str = ""
     explanation: tuple[Inline, ...] = ()
 
+    @property
+    def is_figure(self) -> bool:
+        """Select picture slots consistently for rendering and insertion."""
+        return self.block.kind in {"image", "diagram"}
+
     @cached_property
     def heading(self) -> Heading | None:
         """Read a heading if present."""

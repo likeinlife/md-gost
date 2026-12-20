@@ -1,6 +1,8 @@
 """Проверки создания файлов изображений через рендерер документов."""
 
+import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -47,6 +49,16 @@ def test_render_to_file(
     image_bytes = target.read_bytes()
     signature = b"<svg" if suffix == "svg" else b"\x89PNG\r\n\x1a\n"
     assert signature in image_bytes
+
+
+def test_declarative_idef0_without_seaborn(tmp_path: Path) -> None:
+    """Декларативная диаграмма требует только Matplotlib и IDEF0."""
+    packages = Path(__file__).resolve().parents[2]
+    source = packages / "idef0" / "e2e" / "review.idef0"
+    target = tmp_path / "diagram.svg"
+    with patch.dict(sys.modules, {"seaborn": None}):
+        plots.render(source, target)
+    assert b"<svg" in target.read_bytes()
 
 
 def test_rejects_ambiguous_result(tmp_path: Path) -> None:

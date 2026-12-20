@@ -11,7 +11,7 @@ from gost_builder.native import analysis, word, word_styles
 from gost_builder.native.body import Body
 from gost_builder.native.chapters import Sections
 from gost_builder.native.inline import TextWriter
-from gost_builder.native.media import Media
+from gost_builder.native.renderers import Renderer
 from gost_builder.native.writer import Writer
 
 
@@ -41,10 +41,12 @@ def render(
     doc = word_styles.new_document(manifest.profile)
     if manifest.toc:
         word.toc(doc, manifest.toc_depth)
+    renderer = Renderer(src, output.with_suffix(".images"), manifest.prefer_vector)
     writer = Writer(
         manifest,
         Body(doc, TextWriter(plan.index)),
-        Media(src, output.with_suffix(".images"), manifest.prefer_vector),
+        src,
+        renderer.pictures(plan.parts),
         Sections(plan.root),
     )
     for part in plan.parts:
