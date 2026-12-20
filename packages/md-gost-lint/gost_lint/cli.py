@@ -111,15 +111,11 @@ class CommandContext:
 
     def __init__(self, requested_paths: list[Path], *, use_config: bool) -> None:
         """Initialize the instance."""
-        self.targets = Targets()
         current = Path.cwd()
         self.root = repository_root(current) or current
         self.paths = requested_paths or [self.root]
         self.config = Chain(self.root, enabled=use_config)
-        problems = self.targets.check_targets(self.paths)
-        if problems:
-            raise Targets.manifest_error("\n".join(problems))
-        self.works = self.targets.collect_works(self.paths, self.root)
+        self.works = Targets().collect_works(self.paths, self.root)
 
 
 class Command:

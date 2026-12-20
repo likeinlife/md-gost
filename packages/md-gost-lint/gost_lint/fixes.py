@@ -78,5 +78,8 @@ def apply_fixes(works: list[Work], config: Chain, selected: Collection[str]) -> 
             fixed = _fixed_text(doc, rules)
             if fixed != doc.text:
                 changes.append(Change.for_document(doc, fixed))
-    write_files(changes)
+    if changes:
+        for work in works:
+            config.validate_work(work)
+        write_files(changes)
     return [change.rel for change in changes]

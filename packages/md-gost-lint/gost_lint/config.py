@@ -20,6 +20,9 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any, Self
 
+from gost_core.diagram import walk
+from gost_core.work import Work
+
 from gost_lint.config_validation import ConfigError, path_rules, rule_levels, skip_patterns
 from gost_lint.rules.registry import Rule
 
@@ -87,6 +90,17 @@ class Chain:
         self.root = root
         self.enabled = enabled
         self._cache: dict[Path, list[Config]] = {}
+
+    def validate_work(self, work: Work) -> None:
+        """Check configs for book and diagram diagnostics even without selected Markdown."""
+        if not self.enabled:
+            return
+        self._for(work.root)
+        seen: set[Path] = set()
+        for diagram in work.diagram_sources():
+            self._for(diagram.parent)
+            for include in walk(diagram, seen):
+                self._for(include.source.parent)
 
     def level_for(self, rule: Rule, target: Path) -> str:
         """Handle level for."""

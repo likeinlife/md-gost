@@ -34,7 +34,7 @@ def test_skip_tool_directories(tmp_path: Path, *, fix: bool) -> None:
     mode = target.stat().st_mode
     if fix:
         completed = cli(str(tmp_path), FIX, *JSON)
-        assert json.loads(completed.stdout) == []
+        assert completed.stdout.strip() == "[]"
     else:
         assert Session([tmp_path], checking=False, showing_diff=False).run() == 0
     assert target.read_bytes() == TEXT.replace("  ", " ").encode()
@@ -43,13 +43,20 @@ def test_skip_tool_directories(tmp_path: Path, *, fix: bool) -> None:
         assert (tmp_path / name / CHAPTER).read_bytes() == TEXT.encode()
 
 
-def test_broken_config_preserves_first_file(tmp_path: Path) -> None:
+@pytest.mark.parametrize("target", ["chapter", "missing", "diagram"])
+def test_broken_config_preserves_first_file(tmp_path: Path, target: str) -> None:
     other = tmp_path / "second"
     other.mkdir()
     first = tmp_path / CHAPTER
     first.write_bytes(TEXT.encode())
-    (other / CHAPTER).write_bytes(TEXT.encode())
     (other / "mdlint.toml").write_text("bad =", encoding=UTF8)
+    if target == "diagram":
+        other = other / "source.puml"
+        other.write_text("@startuml\n@enduml", encoding=UTF8)
+    elif target == "missing":
+        (other / BOOK).write_text('chapters = ["missing.md"]', encoding=UTF8)
+    else:
+        (other / CHAPTER).write_bytes(TEXT.encode())
     completed = cli(str(first), str(other), FIX)
     assert completed.returncode == USAGE_ERROR
     assert "mdlint.toml" in completed.stderr
@@ -76,7 +83,7 @@ def test_missing_chapter_and_docx_only(tmp_path: Path) -> None:
     assert [issue["rule"] for issue in json.loads(missing.stdout)] == ["BUILD002"]
     title = tmp_path / "title.docx"
     title.write_bytes(b"PK\xff")
-    assert json.loads(cli(str(tmp_path), *JSON).stdout) == []
+    assert cli(str(tmp_path), *JSON).stdout.strip() == "[]"
     rejected = cli(str(title))
     assert rejected.returncode == USAGE_ERROR
     assert "Traceback" not in rejected.stderr

@@ -13,9 +13,8 @@ class Targets:
     """Path validation and work discovery operations."""
 
     lintable = (".md", ".puml", ".iuml")
-    manifest_error = ManifestError
 
-    def check_targets(self, paths: list[Path]) -> list[str]:
+    def check_targets(self, paths: list[Path]) -> None:
         """Check targets."""
         problems: list[str] = []
         allowed = ", ".join(self.lintable)
@@ -24,10 +23,12 @@ class Targets:
                 problems.append(f"путь не найден: {target}")
             elif target.is_file() and target.suffix.lower() not in self.lintable:
                 problems.append(f"проверять можно только {allowed}: {target}")
-        return problems
+        if problems:
+            raise ManifestError("\n".join(problems))
 
     def collect_works(self, paths: list[Path], root: Path) -> list[Work]:
         """Load each book once and combine selections from overlapping targets."""
+        self.check_targets(paths)
         books: dict[Path, Work] = {}
         for target in _targets(paths):
             if target.name == MANIFEST:
