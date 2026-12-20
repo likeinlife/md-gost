@@ -13,7 +13,7 @@ from gost_builder.inserts.order import ChapterOrder
 from gost_builder.manifest import Manifest, load_manifest
 from gost_builder.postprocess.document import postprocess
 from gost_builder.postprocess.page_numbers import add_page_numbers
-from gost_builder.render import render
+from gost_builder.render import publish_images, render
 
 
 def build(src: Path, *, lint_enabled: bool = True) -> Path:
@@ -26,6 +26,7 @@ def build(src: Path, *, lint_enabled: bool = True) -> Path:
         _build_staged(src, manifest, staged, lint_enabled=lint_enabled)
         validation.verify_output(staged)
         lint.lint_docx(staged)
+        publish_images(staged, src / ".md-to-gost" / "img")
         staged.replace(output)
     sys.stdout.write(f"==> Done: {output}\n")
     return output

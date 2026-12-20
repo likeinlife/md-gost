@@ -15,11 +15,17 @@ from gost_builder.native.media import Media
 from gost_builder.native.writer import Writer
 
 
-def _images(src: Path, order: ChapterOrder, output: Path) -> Path:
-    work = output.parent if order.sources else src / ".md-to-gost"
-    images = work / "img"
-    images.mkdir(parents=True, exist_ok=True)
-    return images
+def publish_images(output: Path, cache: Path) -> None:
+    """Expose finished previews only after the staged document passes validation."""
+    folder = output.with_suffix(".images")
+    if not folder.is_dir() or cache.is_symlink():
+        return
+    cache.mkdir(exist_ok=True)
+    for image in folder.iterdir():
+        if image.is_symlink() or not image.is_file():
+            continue
+        if image.suffix in {".png", ".svg"}:
+            image.replace(cache / image.name)
 
 
 def render(
@@ -38,7 +44,7 @@ def render(
     writer = Writer(
         manifest,
         Body(doc, TextWriter(plan.index)),
-        Media(src, _images(src, order, output), manifest.prefer_vector),
+        Media(src, output.with_suffix(".images"), manifest.prefer_vector),
         Sections(plan.root),
     )
     for part in plan.parts:
