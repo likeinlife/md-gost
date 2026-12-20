@@ -2,7 +2,7 @@
 # Ruff 0.16.8 и wemake-python-styleguide 1.9.0 — как в .pre-commit-config.yaml.
 # Pyrefly 1.4.1 — как в packages/idef0/uv.lock.
 # Push только в main: иначе один коммит в pull request запускает workflow дважды.
-# Тег публикует GitHub Release с wheel, VSIX и архивом Zed.
+# Тег публикует GitHub Release с wheel, скиллом md-gost, VSIX и архивом Zed.
 
 name: Сборка и проверки
 
@@ -103,7 +103,7 @@ jobs:
         run: uv run --frozen --group dev --all-extras pytest
 
   wheel:
-    name: Python wheel
+    name: Python wheel и скилл md-gost
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -125,10 +125,33 @@ jobs:
           installed/bin/md-gost build lab
           installed/bin/md-gost postlint lab/lab.docx
 
+      - name: Упаковать скилл и собрать отчёт из его шаблона вне репозитория
+        working-directory: skills
+        run: |
+          zip -qr ../dist/md-gost-skill.zip md-gost -i '*.md' '*.yaml' '*.toml.in'
+          project="$RUNNER_TEMP/skill-check"
+          mkdir -p "$project/.agents/skills" "$project/docs/report"
+          unzip -q ../dist/md-gost-skill.zip -d "$project/.agents/skills"
+          diff -r md-gost "$project/.agents/skills/md-gost"
+          cd "$project" || exit 1
+          export PATH="$RUNNER_TEMP/installed/bin:$PATH"
+          cp .agents/skills/md-gost/assets/book.toml.in docs/report/book.toml
+          cp .agents/skills/md-gost/assets/report.md docs/report/
+          md-gost lint --strict docs/report
+          md-gost format --check docs/report
+          md-gost build docs/report
+          test -s docs/report/report.docx
+
       - uses: actions/upload-artifact@v4
         with:
           name: python-wheel
           path: dist/*.whl
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: md-gost-skill
+          path: dist/md-gost-skill.zip
           if-no-files-found: error
 
   vscode:
@@ -211,6 +234,7 @@ jobs:
           shopt -s nullglob
           files=(
             release/python-wheel/*.whl
+            release/md-gost-skill/md-gost-skill.zip
             release/vscode-extension/*.vsix
             release/zed-extension/*.tar.gz
           )

@@ -1,0 +1,5 @@
+output = "report.docx"
+chapters = ["report.md"]
+toc = false
+page_break_before_h1 = false
+page_numbers = true

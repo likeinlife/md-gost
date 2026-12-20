@@ -1,0 +1,4 @@
+interface:
+  display_name: "md-gost"
+  short_description: "Сборка и проверка учебных работ по ГОСТ из Markdown"
+  default_prompt: "Используй $md-gost, чтобы проверить главы из book.toml, исправить ошибки разметки и собрать DOCX."

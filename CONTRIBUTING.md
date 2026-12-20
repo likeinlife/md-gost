@@ -15,6 +15,7 @@
 | `packages/idef0/` | Диаграммы IDEF0 |
 | `examples/` | Образцы документов (`markup/`, lab, курсовые, ВКР) |
 | `editors/zed/`, `editors/vscode/` | Расширения редактора поверх `md-gost lsp` |
+| [`skills/md-gost/`](skills/md-gost/SKILL.md) | Переносимый скилл для проектов с установленной командой |
 | `.claude/skills/gost-doc/` | Правила текста, которые сборка не проверяет |
 | `.claude/skills/gost-config/` | Опции `book.toml` и `mdlint.toml` |
 | `.claude/skills/idef0/` | Правила диаграмм IDEF0 в главах |
@@ -76,6 +77,14 @@ IDEF0 и Matplotlib в `packages/md-gost-build/tests/test_idef0_render.py`
 проверяют запись PNG и SVG. Перед публикацией релиза CI устанавливает wheel
 в чистое окружение и запускает `lint`, `build` и `postlint` на копии
 `examples/lab/` за пределами репозитория.
+
+При изменении команд, разметки или опций манифеста сверьте примеры в
+[`skills/md-gost/references/`](skills/md-gost/references/). Пользователю
+доступны только установленная команда и содержимое `skills/md-gost/`.
+Ссылки внутри скилла должны работать после копирования этой папки.
+В CI архив `md-gost-skill.zip` распаковывается в отдельный проект.
+Из шаблонов `assets/book.toml.in` и `assets/report.md` собирается отчёт.
+Расширение `.in` исключает шаблон из поиска манифестов в проекте пользователя.
 
 Золотой тест сверяет сборку `examples/markup/` со снимком в
 `packages/md-gost-build/tests/golden.json`. Тест `test_example_parity.py`
