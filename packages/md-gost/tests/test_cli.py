@@ -48,6 +48,27 @@ class TestCommands:
         assert "docx" in completed.stderr
 
 
+def test_light_commands_skip_builder() -> None:
+    code = """import sys
+from md_gost.cli import main
+for args in (['--help'], ['lint', sys.argv[1]], ['format', '--check', sys.argv[1]]):
+    try:
+        main(args)
+    except SystemExit as exc:
+        assert exc.code == 0
+    assert 'gost_builder.pipeline' not in sys.modules
+    assert 'docx' not in sys.modules
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", code, str(REPO / "examples" / "lab")],
+        cwd=ENTRY,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+
+
 class TestBuild:
     def test_jobs_and_no_lint(self, sandbox: Path) -> None:
         (sandbox / "book.toml").write_text('chapters = ["chapter.md"]', encoding=UTF8)

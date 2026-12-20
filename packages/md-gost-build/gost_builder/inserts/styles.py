@@ -84,13 +84,16 @@ def import_formatting(
     host: dict[str, bytes],
     source: dict[str, bytes],
     insertion: int,
+    *,
+    target: Element | None = None,
 ) -> ImportedFormatting:
-    """Merge a source stylesheet and numbering, returning a mapper for imported stories."""
+    """Append private definitions to the stylesheet shared across this import batch."""
     import_fonts(host, source)
     numbering = Numbering.read(source, host)
-    target = etree.fromstring(host[STYLES])
-    formatting = _copy_styles(target, source, numbering, _prefix(target, insertion))
-    host[STYLES] = etree.tostring(target)
+    tree = etree.fromstring(host[STYLES]) if target is None else target
+    formatting = _copy_styles(tree, source, numbering, _prefix(tree, insertion))
+    if target is None:
+        host[STYLES] = etree.tostring(tree)
     if numbering.definitions is not None:
         formatting.apply_references(numbering.definitions)
     numbering.save(host, source)

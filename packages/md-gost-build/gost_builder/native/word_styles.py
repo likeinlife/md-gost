@@ -1,5 +1,6 @@
 """Complete the python-docx starter document before styling the GOST paragraphs."""
 
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from docx import Document
@@ -27,6 +28,17 @@ def _paragraph_style(doc: DocxDocument, name: str, base: str) -> "ParagraphStyle
 
 
 def new_document(profile: Profile | None) -> DocxDocument:
+    """Load a fresh, independently editable copy of a packaged template."""
+    return Document(str(template_path(profile)))
+
+
+def template_path(profile: Profile | None) -> Path:
+    """Use a different starter for each set of layout rules."""
+    name = profile.value if profile else "default"
+    return Path(__file__).with_name("templates") / f"{name}.docx"
+
+
+def create_template(profile: Profile | None) -> DocxDocument:
     """Supply the paragraph and character styles consumed by the GOST passes."""
     doc = Document()
     styles = doc.styles

@@ -32,7 +32,7 @@ include = ["gost_builder", "gost_builder.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-gost_builder = ["frame/templates/*.xml"]
+gost_builder = ["frame/templates/*.xml", "native/templates/*.docx"]
 
 [tool.uv.sources]
 md-gost-core = { path = "../md-gost-core", editable = true }

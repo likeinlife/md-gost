@@ -6,11 +6,7 @@ from typing import Annotated, Literal
 
 import typer
 
-from gost_builder.errors import BuildError
-from gost_builder.pipeline import build as assemble
-from gost_builder.postprocess.tables.continue_cmd import continue_tables_docx
 from gost_core.profile import ManifestError
-from gost_docx_lint import check as check_docx
 from gost_lint.cli import FIXABLE, PATHS_HELP, USAGE_ERROR, LintRequest, run_lint
 from gost_lint.format_run import Session
 from gost_lint.lsp.cli import main as start_lsp
@@ -121,6 +117,9 @@ def build(
     ] = 1,
 ) -> None:
     """Собрать ГОСТ-.docx из Markdown."""
+    from gost_builder.errors import BuildError  # noqa: PLC0415
+    from gost_builder.pipeline import build as assemble  # noqa: PLC0415
+
     try:
         assemble(directory, lint_enabled=not no_lint, jobs=jobs)
     except BuildError as exc:
@@ -131,6 +130,8 @@ def build(
 @app.command()
 def postlint(document: Annotated[Path, typer.Argument(help="готовый .docx")]) -> None:
     """Проверить OOXML собранного документа."""
+    from gost_docx_lint import check as check_docx  # noqa: PLC0415
+
     raise typer.Exit(check_docx(document))
 
 
@@ -148,6 +149,9 @@ def continue_tables(
     поставить только на хвост. Передайте ``--break`` для каждой таблицы,
     которая реально ушла на следующий лист.
     """
+    from gost_builder.errors import BuildError  # noqa: PLC0415
+    from gost_builder.postprocess.tables.continue_cmd import continue_tables_docx  # noqa: PLC0415
+
     if not breaks:
         sys.stderr.write("md-gost: continue-tables needs at least one --break\n")
         raise typer.Exit(USAGE_ERROR)

@@ -83,3 +83,10 @@ IDEF0 и Matplotlib в `packages/md-gost-build/tests/test_idef0_render.py`
 их с эталонными DOCX из `examples/`. При изменении исходников примера
 пересоберите его и проверьте результат перед обновлением эталона.
 Кеш `.md-to-gost/` в коммит не входит.
+
+## Шаблоны Word
+
+При изменении исходников стилей в `gost_builder/reference/` обновите оба
+шаблона командой `(cd packages/md-gost-build && uv run python generate_templates.py)`.
+Они входят в сборщик и в общий wheel. Тест `test_templates.py` сравнивает
+все части шаблонов с результатом генерации из текущего кода.

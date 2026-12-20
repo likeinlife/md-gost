@@ -105,7 +105,7 @@ def test_findings_do_not_fail_check(tmp_path: Path, capsys: pytest.CaptureFixtur
     )
 
 
-@pytest.mark.parametrize("broken", ["zip", "missing_part", "xml"])
+@pytest.mark.parametrize("broken", ["zip", "missing_part", "xml", "styles"])
 def test_unreadable_document(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
@@ -117,6 +117,8 @@ def test_unreadable_document(
     else:
         with ZipFile(path, "w") as archive:
             archive.writestr("word/document.xml", "<" if broken == "xml" else "<doc/>")
+            if broken == "styles":
+                archive.writestr("word/styles.xml", "<broken>")
     assert check(path) == INVALID_DOCUMENT
     output = capsys.readouterr()
     assert output.out == ""

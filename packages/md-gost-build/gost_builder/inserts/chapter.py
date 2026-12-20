@@ -1,7 +1,7 @@
 """Read one native Word chapter and connect its stories to the host."""
 
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from lxml import etree
@@ -13,7 +13,7 @@ from gost_builder.frame.sections import word_tag
 from gost_builder.inserts import format_parts, notes, opc
 from gost_builder.inserts.identifiers import ChapterIds, DocumentIds
 from gost_builder.inserts.parts import PartImporter
-from gost_builder.inserts.styles import ImportedFormatting, import_formatting
+from gost_builder.inserts.styles import STYLES, ImportedFormatting, import_formatting
 
 SOURCE_ERRORS = (
     OSError,
@@ -52,9 +52,16 @@ class ChapterImporter:
     host: dict[str, bytes]
     identifiers: DocumentIds
 
+    styles: Element = field(init=False)
+
+    def __post_init__(self) -> None:
+        """Keep the growing host stylesheet parsed until the final chapter."""
+        self.styles = etree.fromstring(self.host[STYLES])
+
     def load(self, sources: list[Path]) -> ImportedBodies:
         """Load the native stories in manifest order with their original header settings."""
         chapters = [self.chapter(*entry) for entry in enumerate(sources)]
+        self.host[STYLES] = etree.tostring(self.styles)
         bodies = [body for body, _ in chapters]
         return bodies, tuple(even for _, even in chapters)
 
@@ -73,7 +80,7 @@ class ChapterImporter:
         return body, _even_pages(source)
 
     def _import(self, source: dict[str, bytes], index: int, body: Element) -> None:
-        formatting = import_formatting(self.host, source, index)
+        formatting = import_formatting(self.host, source, index, target=self.styles)
         identifiers = ChapterIds(self.identifiers, formatting.field_instruction)
         identifiers.reserve(body)
         adapter = _StoryAdapter(formatting, identifiers)

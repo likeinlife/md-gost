@@ -2,6 +2,7 @@
 
 import sys
 import zipfile
+from importlib import import_module
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -14,12 +15,25 @@ from gost_docx_lint.tables import table_findings
 READ_ERRORS = (OSError, KeyError, ET.ParseError, zipfile.BadZipFile)
 
 
+def _style_names(payload: bytes) -> dict[str, str]:
+    """Use the builder's XML engine when available, keeping standalone checks portable."""
+    try:
+        engine = import_module("lxml.etree")
+    except ImportError:
+        return style_names(ET.fromstring(payload))
+    parser = engine.XMLParser(resolve_entities=False, no_network=True)
+    try:
+        root = engine.fromstring(payload, parser)
+    except SyntaxError as exc:
+        raise ET.ParseError(str(exc)) from exc
+    return style_names(root)
+
+
 def inspect_docx(path: Path) -> list[Finding]:
     """Read document.xml and report verifiable OOXML layout risks."""
     with zipfile.ZipFile(path) as package:
         root = ET.fromstring(package.read("word/document.xml"))
-        styles_root = ET.fromstring(package.read("word/styles.xml"))
-    names = style_names(styles_root)
+        names = _style_names(package.read("word/styles.xml"))
     return [
         *caption_findings(root, names),
         *table_findings(root, names),
