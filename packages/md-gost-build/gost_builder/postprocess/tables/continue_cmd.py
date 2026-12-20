@@ -2,23 +2,30 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import shutil
+import tempfile
+from pathlib import Path
 
 from docx import Document
 
+from gost_builder import lint, validation
 from gost_builder.postprocess.tables.continuation import apply_table_splits
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 BREAK_HINT = "expected TABLE:ROW[,ROW...]"
 
 
 def continue_tables_docx(path: Path, break_specs: list[str]) -> None:
     """Apply known page-break rows to ``path`` and save it in place."""
+    path = path.resolve()
     doc = Document(str(path))
     apply_table_splits(doc, parse_break_specs(break_specs))
-    doc.save(str(path))
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        staged = Path(folder) / path.name
+        doc.save(str(staged))
+        validation.verify_output(staged)
+        lint.lint_docx(staged)
+        shutil.copymode(path, staged)
+        staged.replace(path)
 
 
 def parse_break_specs(specs: list[str]) -> dict[int, tuple[int, ...]]:

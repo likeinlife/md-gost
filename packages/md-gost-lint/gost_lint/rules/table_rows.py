@@ -5,8 +5,7 @@ from dataclasses import dataclass
 
 from gost_core.markdown import Block
 from gost_core.markdown.grid import Grid
-
-from gost_lint.rules.table_shape import SEPARATOR_ROW
+from gost_core.markdown.pipe_rows import valid_divider
 
 CELL_NUMBER = re.compile(r"^(?P<num>\d+)[.)]\s+\S.*$")
 RowPosition = tuple[int, list[str]]
@@ -50,11 +49,8 @@ def _pipe_rows(block: Block) -> TableRows:
     source = block.meta["rows"]
     if not source:
         return TableRows([], 0, [])
-    body = [
-        (offset, row)
-        for offset, (row, line) in enumerate(zip(source, block.lines, strict=True))
-        if offset and not SEPARATOR_ROW.match(line.strip())
-    ]
+    start = 2 if valid_divider(source) else 1
+    body = list(enumerate(source[start:], start))
     return TableRows(body, len(source[0]), list(source[0]))
 
 

@@ -34,7 +34,11 @@ def is_in_table_start_block(index: int, last_header_index: int, row_count: int) 
 
 def keep_row_paragraphs_together(row: Any) -> None:
     """Chain every XML paragraph in a row, including merged-cell paragraphs."""
-    for paragraph in row._tr.iter(f"{WORD_TAG_PREFIX}p"):
+    keep_xml_row_together(row._tr)
+
+
+def keep_xml_row_together(row: Any) -> None:
+    """Keep the paragraphs of a detached OOXML row with the following row."""
+    for paragraph in row.iter(f"{WORD_TAG_PREFIX}p"):
         properties = paragraph.get_or_add_pPr()
-        if properties.find(f"{WORD_TAG_PREFIX}keepNext") is None:
-            properties.append(properties.makeelement(f"{WORD_TAG_PREFIX}keepNext", {}))
+        properties.keepNext_val = True

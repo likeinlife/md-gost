@@ -52,3 +52,15 @@ def test_nested_output_and_frame_snapshot(tmp_path: Path) -> None:
     assert manifest.frame_settings["author"] == "Автор"
     with pytest.raises(BuildError, match=BOOK):
         load_manifest(tmp_path)
+
+
+@pytest.mark.parametrize("second", ["| 1 | 2 |", "| --- |", "| - | : |"])
+def test_invalid_divider_preserves_output(tmp_path: Path, second: str) -> None:
+    _work(tmp_path, 'output = "out.docx"')
+    output = tmp_path / "out.docx"
+    output.write_bytes(b"previous")
+    table = f"<!-- #tbl:data Значения -->\n\n| А | Б |\n{second}\n| 3 | 4 |\n"
+    (tmp_path / CHAPTER).write_text(table, encoding=ENCODING)
+    with pytest.raises(BuildError, match="divider"):
+        build(tmp_path, lint_enabled=False)
+    assert output.read_bytes() == b"previous"

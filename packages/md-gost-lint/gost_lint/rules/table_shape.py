@@ -1,15 +1,14 @@
 """Table shape checks for pipe and grid tables."""
 
-import re
 from collections.abc import Iterator
 
 from gost_core.markdown import Block, Document
 from gost_core.markdown.grid import Grid
+from gost_core.markdown.pipe_rows import valid_divider
 
 from gost_lint.rules.registry import rule
 
 FileIssue = Iterator[tuple[int, int, str]]
-SEPARATOR_ROW = re.compile(r"^[\s|:-]+$")
 
 
 @rule("STYLE005", "error", "рассогласованная таблица")
@@ -29,10 +28,12 @@ def _grid_shape_issues(block: Block, grid: Grid) -> FileIssue:
 
 
 def _pipe_shape_issues(block: Block) -> FileIssue:
-    rows_with_lines = zip(block.meta["rows"], block.lines, strict=True)
-    for offset, (row, line) in enumerate(rows_with_lines):
-        if not SEPARATOR_ROW.match(line.strip()):
-            yield from _row_shape_issues(block, row, offset)
+    rows = block.meta["rows"]
+    if not valid_divider(rows):
+        offset = 1 if len(rows) > 1 else 0
+        yield (block.start + offset, 1, "после заголовка нужен разделитель для каждой колонки")
+    for offset, row in enumerate(rows[2:], start=2):
+        yield from _row_shape_issues(block, row, offset)
 
 
 def _row_shape_issues(block: Block, row: list[str], offset: int) -> FileIssue:

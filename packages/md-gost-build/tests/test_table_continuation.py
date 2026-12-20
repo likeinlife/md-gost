@@ -9,11 +9,13 @@ from conftest import WorkFactory
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml.ns import qn
+from gost_docx_lint import inspect_docx
 from grid_span_helpers import W_NS
 
 from gost_builder.errors import BuildError
 from gost_builder.postprocess.tables.continuation import apply_table_splits
 from gost_builder.postprocess.tables.continuation_labels import continuation_label
+from gost_builder.postprocess.tables.continue_cmd import continue_tables_docx
 from gost_builder.postprocess.tables.pagination import (
     PaginationUnavailableError,
     detect_table_page_breaks,
@@ -91,6 +93,32 @@ def test_empty_splits_noop_and_header_reject() -> None:
     assert CONTINUATION not in " ".join(paragraph.text for paragraph in doc.paragraphs)
     with pytest.raises(BuildError, match="header"):
         apply_table_splits(doc, {0: (0,)})
+
+
+def test_split_inside_merge_keeps_original(tmp_path: Path) -> None:
+    path = tmp_path / helpers.OUTPUT
+    doc = _sample_document(number="1", rows=6)
+    table = doc.tables[0]
+    table.cell(1, 0).merge(table.cell(2, 0)).text = "X"
+    doc.save(path)
+    original = path.read_bytes()
+    with pytest.raises(BuildError, match=r"row 2.*vertical merge"):
+        continue_tables_docx(path, ["0:2"])
+    assert path.read_bytes() == original
+
+
+def test_split_at_merge_start_keeps_cells_and_caption(tmp_path: Path) -> None:
+    path = tmp_path / helpers.OUTPUT
+    doc = _sample_document(number="1", rows=7)
+    doc.paragraphs[0].paragraph_format.keep_with_next = True
+    table = doc.tables[0]
+    table.cell(3, 0).merge(table.cell(4, 0)).text = "X"
+    doc.save(path)
+    continue_tables_docx(path, ["0:3"])
+    next_table = Document(str(path)).tables[1]
+    assert [row.cells[0].text for row in next_table.rows] == ["c0", "X", "X", "c5", "c6"]
+    codes = {finding.code for finding in inspect_docx(path)}
+    assert not codes.intersection({"POST005", "POST008"})
 
 
 def _sample_document(*, number: str, rows: int, title: str = "Показатели") -> Any:

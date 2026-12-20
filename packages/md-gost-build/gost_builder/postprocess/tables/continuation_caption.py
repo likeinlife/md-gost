@@ -58,6 +58,8 @@ def caption_paragraph(sibling: Element, text: str) -> Element:
     style = sibling.makeelement(qn("w:pStyle"), {})
     style.set(qn("w:val"), TABLE_CAPTION)
     properties.append(style)
+    properties.append(sibling.makeelement(qn("w:keepNext"), {}))
+    properties.append(sibling.makeelement(qn("w:keepLines"), {}))
     paragraph.append(properties)
     run = sibling.makeelement(qn("w:r"), {})
     node = sibling.makeelement(qn("w:t"), {})

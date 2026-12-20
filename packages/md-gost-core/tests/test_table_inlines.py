@@ -63,3 +63,10 @@ def _check_ranges(doc: Document) -> None:
 def test_unclosed_math_stays_inside_one_cell() -> None:
     doc = _document("Левая | Правая\n---|---\n$x | [@fig:пример] y$")
     assert [span.label for span in doc.reference_spans()] == [KEY]
+
+
+def test_missing_divider_preserves_first_data_row() -> None:
+    doc = _document("| А | Б |\n| 1 | [@fig:пример] |\n| 2 | 3 |")
+    assert [span.label for span in doc.reference_spans()] == [KEY]
+    cells = doc.blocks[-1].table_cells
+    assert cells[1, 0][0].text == "1"

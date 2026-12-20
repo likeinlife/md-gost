@@ -2,16 +2,17 @@
 
 from docx.document import Document
 from docx.oxml import OxmlElement
-from docx.table import Table
+from docx.table import Table, _Cell
 from gost_core.markdown import Block
 from gost_core.markdown.grid import Grid, GridCell
+from gost_core.markdown.pipe_rows import valid_divider
 from gost_core.markdown.table_inlines import CellMap, CellNodes
 
 from gost_builder.errors import BuildError
 from gost_builder.native.inline import TextWriter
 from gost_builder.native.objects import Part
 
-HEADER_AND_SEPARATOR = 2
+CellGrid = list[tuple[_Cell, ...]]
 
 
 def table(doc: Document, part: Part, text: TextWriter) -> None:
@@ -39,9 +40,11 @@ def _caption(doc: Document, part: Part) -> None:
 
 
 def _column_count(rows: list[list[str]]) -> int:
-    columns = len(rows[0]) if rows else 0
-    invalid = len(rows) < HEADER_AND_SEPARATOR or not columns
-    if invalid or any(len(row) != columns for row in rows):
+    if not valid_divider(rows):
+        message = "Invalid pipe table divider"
+        raise BuildError(message)
+    columns = len(rows[0])
+    if any(len(row) != columns for row in rows):
         message = "Invalid pipe table width"
         raise BuildError(message)
     return columns
@@ -68,17 +71,18 @@ def _grid(doc: Document, grid: Grid, nodes: CellMap, text: TextWriter) -> tuple[
         raise BuildError(grid.errors[0][2])
     row_count = len(grid.row_edges) - 1
     body = doc.add_table(rows=row_count, cols=grid.columns)
+    cells = [row.cells for row in body.rows]
     for cell in grid.cells:
-        _fill(body, cell, nodes[cell.row, cell.column], text)
+        _fill(cells, cell, nodes[cell.row, cell.column], text)
     return body, grid.row_edges.index(grid.header_offset)
 
 
-def _fill(body: Table, cell: GridCell, nodes: CellNodes, text: TextWriter) -> None:
-    target = body.cell(cell.row, cell.column)
+def _fill(cells: CellGrid, cell: GridCell, nodes: CellNodes, text: TextWriter) -> None:
+    target = cells[cell.row][cell.column]
     if cell.rowspan > 1 or cell.colspan > 1:
         bottom = cell.row + cell.rowspan - 1
         right = cell.column + cell.colspan - 1
-        target = target.merge(body.cell(bottom, right))
+        target = target.merge(cells[bottom][right])
     paragraph = target.paragraphs[0]
     paragraph.style = "Compact"
     text.nodes(paragraph, nodes)

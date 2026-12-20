@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable
 
-from gost_core.markdown.pipe_rows import AMBIGUOUS, SEPARATOR
+from gost_core.markdown.pipe_rows import AMBIGUOUS, valid_divider
 from gost_core.markdown.types import Block
 
 from gost_lint.format_grid import format_grid
@@ -32,13 +32,10 @@ def _align(rows: list[list[str]], source: list[str]) -> list[str]:
 
 
 def _regular_table(rows: list[list[str]]) -> bool:
-    header_and_divider = 2
-    if len(rows) < header_and_divider:
+    if not valid_divider(rows):
         return False
-    divider = rows[1]
-    count = len(divider)
-    rectangular = all(len(row) == count for row in rows)
-    return rectangular and all(map(SEPARATOR.fullmatch, divider))
+    count = len(rows[0])
+    return all(len(row) == count for row in rows)
 
 
 def _ambiguous_row(line: str) -> bool:

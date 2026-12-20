@@ -60,9 +60,16 @@ def table_header(lines: list[str], start: int) -> bool:
     header = lines[start]
     if header.startswith(("    ", "\t", ">")) or not _body_row(header):
         return False
-    marks = cells(divider)
-    regular = len(marks) == len(cells(header))
-    return regular and all(map(SEPARATOR.fullmatch, marks))
+    return valid_divider([cells(header), cells(divider)])
+
+
+def valid_divider(rows: list[list[str]]) -> bool:
+    """Require one dash marker per column of the heading."""
+    if len(rows) <= 1 or not rows[0]:
+        return False
+    if len(rows[1]) != len(rows[0]):
+        return False
+    return all(map(SEPARATOR.fullmatch, rows[1]))
 
 
 def table_end(lines: list[str], start: int) -> int:

@@ -6,6 +6,7 @@ from itertools import accumulate
 
 from gost_core.markdown.grid import Grid, GridCell
 from gost_core.markdown.inlines import Inline, parse_inlines
+from gost_core.markdown.pipe_rows import valid_divider
 
 CellNodes = tuple[Inline, ...]
 CellMap = dict[tuple[int, int], CellNodes]
@@ -27,10 +28,11 @@ def pipe_inlines(lines: list[str], rows: list[list[str]]) -> CellMap:
     """Index body and heading cells by logical row, skipping the separator."""
     cells: CellMap = {}
     offset = 0
+    row = 0
     for index, line in enumerate(lines):
-        if index != 1:
-            row = max(index - 1, 0)
+        if index != 1 or not valid_divider(rows):
             cells.update(_pipe_line(line, rows[index], offset, row))
+            row += 1
         offset += len(line) + 1
     return cells
 
