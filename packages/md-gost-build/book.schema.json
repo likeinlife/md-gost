@@ -15,6 +15,7 @@
     "output": {
       "description": "Путь выходного файла.",
       "type": "string",
+      "pattern": "^.+\\.[dD][oO][cC][xX]$",
       "default": "output.docx"
     },
     "frame": {

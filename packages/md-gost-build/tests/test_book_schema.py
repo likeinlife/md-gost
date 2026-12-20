@@ -63,6 +63,10 @@ def test_empty_frame_table_enables_frame(tmp_path: Path) -> None:
     "option",
     [
         'prefer_vector = "false"',
+        'toc = "false"',
+        'number_sections = "true"',
+        "page_break_before_h1 = 1",
+        'frame = "false"',
         "toc_depth = 0",
         "toc_depth = 7",
         "toc_depth = true",

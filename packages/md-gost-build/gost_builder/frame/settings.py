@@ -2,7 +2,6 @@
 
 import re
 import sys
-import tomllib
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any
@@ -11,7 +10,7 @@ from gost_core.profile import MANIFEST, Profile
 
 from gost_builder.errors import BuildError
 from gost_builder.front import VKR_TYPES
-from gost_builder.profile import read_choice
+from gost_builder.profile import read_choice, read_settings
 
 FrameSettings = dict[str, str | int]
 
@@ -38,8 +37,11 @@ DESIGNATION = "designation"
 
 def load_params(manifest: Path, *, continuous: bool = False) -> FrameSettings:
     """Load params."""
-    with manifest.open("rb") as source_file:
-        cfg = tomllib.load(source_file)
+    return frame_params(read_settings(manifest), continuous=continuous)
+
+
+def frame_params(cfg: dict[str, Any], *, continuous: bool) -> FrameSettings:
+    """Resolve the stamp from the same manifest snapshot as the chapters."""
     frame = cfg.get("frame")
     frame_settings = dict(DEFAULTS)
     if continuous:

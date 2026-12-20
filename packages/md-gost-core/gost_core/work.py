@@ -4,13 +4,13 @@ Labels, citations and section numbering are shared across chapters, so
 cross-file rules need this grouping; a lone .md is linted as a work of one.
 """
 
-import tomllib
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Self
 
 from gost_core.diagram import is_diagram
+from gost_core.manifest import read_settings
 from gost_core.markdown import Block, Document
 from gost_core.paths import relative_path
 from gost_core.profile import MANIFEST, ManifestError, Profile, WorkType, read_choice
@@ -55,13 +55,13 @@ class Work:
         loader: DocumentLoader = load_chapter,
     ) -> Self:
         """Read source settings and chapters for the linter or editor."""
-        cfg = tomllib.loads(manifest.read_text(encoding="utf-8"))
+        cfg = read_settings(manifest)
         profile, work_type = read_choice(cfg)
         work = cls(
             manifest.parent,
             manifest,
             _manifest_chapters(cfg),
-            toc=bool(cfg.get("toc", True)),
+            toc=cfg.get("toc", True),
             profile=profile,
             work_type=work_type,
         )

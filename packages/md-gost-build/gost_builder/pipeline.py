@@ -4,7 +4,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from gost_core import MANIFEST, Document, repository_root
+from gost_core import Document, repository_root
 
 from gost_builder import front_render, lint, validation
 from gost_builder.frame.document import add_frame
@@ -69,6 +69,6 @@ def _generate(
     )
     if manifest.frame:
         sys.stdout.write("==> Adding GOST frame (рамка + основная надпись)\n")
-        add_frame(output, src / MANIFEST, continuous=bool(order.sources))
+        add_frame(output, manifest.frame_settings)
     if manifest.page_numbers:
         add_page_numbers(output, setting=manifest.page_numbers, framed=manifest.frame)

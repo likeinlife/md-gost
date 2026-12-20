@@ -30,6 +30,8 @@ def make_schema() -> dict[str, Any]:
     properties: dict[str, Any] = {}
     required = []
     for manifest_field in fields(Manifest):
+        if DESC not in manifest_field.metadata:
+            continue
         name = manifest_field.name
         schema = {
             DESC: manifest_field.metadata[DESC],
@@ -56,6 +58,8 @@ def _field_schema(name: str, annotation: type | str) -> dict[str, Any]:
     choice = _named_choice(name)
     if choice is not None:
         return choice
+    if name == "output":
+        return {TYPE: STRING, "pattern": r"^.+\.[dD][oO][cC][xX]$"}
     if name == FRONT:
         descriptions = {
             Role.TITLE: "Файл титульного листа, .docx.",

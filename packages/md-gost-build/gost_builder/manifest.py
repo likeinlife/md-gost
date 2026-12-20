@@ -1,7 +1,6 @@
 """Read and validate md-to-gost build manifests."""
 
 import re
-import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NoReturn
@@ -10,13 +9,15 @@ from gost_core import Work
 from gost_core.profile import MANIFEST, Profile, Setting, WorkType
 
 from gost_builder.errors import BuildError
+from gost_builder.frame.settings import FrameSettings, frame_params
 from gost_builder.front import NAMED_ITEM_DEPTH, VKR_TYPES, Front, read_front
 from gost_builder.object_numbering import (
     ObjectNumbering,
     read_object_numbering,
     require_dstu_for_section,
 )
-from gost_builder.profile import read_choice
+from gost_builder.profile import read_choice, read_settings
+from gost_builder.source_paths import validated_chapters, validated_output
 
 DESCRIPTION = "description"
 PAGE_NUMBER_PLACEHOLDER = "{page}"
@@ -74,6 +75,8 @@ class Manifest:
             DESCRIPTION: "Титул, задание и аннотация ВКР. Содержание ставится после аннотации.",
         },
     )
+
+    frame_settings: FrameSettings = field(default_factory=dict, repr=False)
 
     def __post_init__(self) -> None:
         """Check page numbers, the table of contents, and the DSTU profile."""
@@ -140,67 +143,40 @@ def load_manifest(src: Path) -> Manifest:
             f'    output = "thesis.docx"\n'
             f'    chapters = ["INTRO.md", "CHAPTER_1.md", "REFERENCES.md"]',
         )
-    cfg = tomllib.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(cfg.get("prefer_vector", Manifest.prefer_vector), bool):
-        _fail(f"{MANIFEST}: `prefer_vector` must be true or false")
+    return _from_settings(read_settings(path), src)
+
+
+def _from_settings(cfg: dict[str, Any], src: Path) -> Manifest:
     profile, work_type = read_choice(cfg)
-    chapters = _validated_chapters(cfg, src, _validated_output(cfg))
+    output = validated_output(cfg.get("output", Manifest.output), src)
+    chapters = validated_chapters(cfg, src, output)
+    framed = _frame_enabled(cfg)
     return Manifest(
         chapters=chapters,
-        output=_validated_output(cfg),
-        frame=_frame_enabled(cfg),
-        toc=bool(cfg.get("toc", Manifest.toc)),
+        output=output,
+        frame=framed,
+        frame_settings=_frame_settings(cfg, chapters) if framed else {},
+        toc=cfg.get("toc", Manifest.toc),
         toc_depth=cfg.get(
             "toc_depth",
             NAMED_ITEM_DEPTH if work_type in VKR_TYPES else Manifest.toc_depth,
         ),
         page_numbers=cfg.get("page_numbers", Manifest.page_numbers),
-        number_sections=bool(cfg.get("number_sections", Manifest.number_sections)),
+        number_sections=cfg.get("number_sections", Manifest.number_sections),
         object_numbering=read_object_numbering(cfg),
         prefer_vector=cfg.get("prefer_vector", Manifest.prefer_vector),
-        page_break_before_h1=bool(cfg.get("page_break_before_h1", Manifest.page_break_before_h1)),
+        page_break_before_h1=cfg.get("page_break_before_h1", Manifest.page_break_before_h1),
         profile=profile,
         work_type=work_type,
         front=read_front(cfg, work_type, chapters),
     )
 
 
+def _frame_settings(config: dict[str, Any], chapters: list[str]) -> FrameSettings:
+    continuous = any(name.lower().endswith(".docx") for name in chapters)
+    return frame_params(config, continuous=continuous)
+
+
 def _frame_enabled(config: dict[str, Any]) -> bool:
     frame = config.get("frame")
     return isinstance(frame, dict) or bool(frame)
-
-
-def _validated_chapters(config: dict[str, Any], src: Path, output: str) -> list[str]:
-    chapters = config.get("chapters")
-    if not chapters or not isinstance(chapters, list):
-        message = f"{MANIFEST}: `chapters` must be a non-empty list"
-        raise BuildError(message)
-    _check_sources(src, chapters, output)
-    missing = [chapter for chapter in chapters if not (src / chapter).is_file()]
-    if missing:
-        missing_list = ", ".join(missing)
-        message = f"chapters listed in {MANIFEST} not found: {missing_list}"
-        raise BuildError(message)
-    return chapters
-
-
-def _check_sources(src: Path, chapters: list[str], output: str) -> None:
-    destination = (src / output).resolve()
-    for name in chapters:
-        if not isinstance(name, str):
-            _fail(f"{MANIFEST}: expected a chapter path, got {name!r}")
-        if Path(name).suffix.lower() not in {".md", ".docx"}:
-            _fail(f"{MANIFEST}: expected a .md or .docx chapter, got {name!r}")
-        if (src / name).resolve() == destination:
-            _fail(f"{MANIFEST}: output is also listed as an input chapter: {name}")
-
-
-def _validated_output(config: dict[str, Any]) -> str:
-    output = config.get("output", Manifest.output)
-    if Path(output).is_absolute() or ".." in Path(output).parts:
-        message = (
-            f"{MANIFEST}: `output` must be a plain name inside the chapter "
-            f"directory, got {output!r}"
-        )
-        raise BuildError(message)
-    return output
