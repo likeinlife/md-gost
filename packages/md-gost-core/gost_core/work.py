@@ -5,17 +5,16 @@ cross-file rules need this grouping; a lone .md is linted as a work of one.
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Self
 
 from gost_core.diagram import is_diagram
 from gost_core.manifest import read_settings
 from gost_core.markdown import Block, Document
-from gost_core.paths import relative_path
+from gost_core.paths import relative_path, source_files
 from gost_core.profile import MANIFEST, ManifestError, Profile, WorkType, read_choice
 
-PRUNE = (".git", ".venv", ".md-to-gost", "node_modules", "__pycache__")
 DefinitionMap = dict[str, Block]
 DocumentDefinitions = tuple[Document, DefinitionMap]
 DocumentLoader = Callable[[Path, Path], Document | None]
@@ -77,11 +76,12 @@ class Work:
     ) -> None:
         """Load Markdown in manifest order, sharing one tree per source path."""
         paths = [self.root / name for name in self.chapters if _is_markdown(name)]
-        sources = {path: loader(path, repo_root) for path in dict.fromkeys(paths)}
-        self.docs = [doc for path in paths if (doc := sources[path]) is not None]
-        for chapter in self.docs:
-            chapter.profile = self.profile
-            chapter.work_type = self.work_type
+        sources: dict[Path, Document] = {}
+        for path in dict.fromkeys(paths):
+            doc = loader(path, repo_root)
+            if doc is not None:
+                sources[path] = replace(doc, profile=self.profile, work_type=self.work_type)
+        self.docs = [sources[key] for key in paths if key in sources]
         self.focus = {document.rel for document in self.docs} if only is None else only
 
     @classmethod
@@ -97,13 +97,8 @@ class Work:
                 [doc],
                 focus={doc.rel},
             )
-        relative = relative_path(path, repo_root)
-        work = cls.from_manifest(manifest, repo_root, only={relative})
-        if relative not in {document.rel for document in work.docs}:
-            target = Document.load(path, repo_root)
-            target.profile = work.profile
-            target.work_type = work.work_type
-            work.docs.append(target)
+        work = cls.from_manifest(manifest, repo_root, only=set())
+        select_chapter(work, path, repo_root)
         return work
 
     @classmethod
@@ -133,6 +128,16 @@ class Work:
         return [(doc, dict(doc.definitions())) for doc in self.docs]
 
 
+def select_chapter(work: Work, path: Path, repo_root: Path) -> None:
+    """Include a requested chapter or an unlisted draft in the diagnostics scope."""
+    relative = relative_path(path, repo_root)
+    work.focus.add(relative)
+    if not any(doc.rel == relative for doc in work.docs):
+        draft = Document.load(path, repo_root)
+        chapter = replace(draft, profile=work.profile, work_type=work.work_type)
+        work.docs.append(chapter)
+
+
 def find_manifest(path: Path, boundary: Path | None = None) -> Path | None:
     """Find the nearest manifest above a file, including the boundary directory."""
     for directory in path.parents:
@@ -145,13 +150,8 @@ def find_manifest(path: Path, boundary: Path | None = None) -> Path | None:
 
 
 def find_manifests(directory: Path) -> list[Path]:
-    """Find manifests."""
-    found: list[Path] = []
-    for path in sorted(directory.rglob(MANIFEST)):
-        if any(part in PRUNE for part in path.parts):
-            continue
-        found.append(path)
-    return found
+    """Find manifests without traversing dependencies and build artifacts."""
+    return sorted(source_files(directory, MANIFEST))
 
 
 def _manifest_chapters(config: dict[str, Any]) -> list[str]:

@@ -116,6 +116,9 @@ class CommandContext:
         self.root = repository_root(current) or current
         self.paths = requested_paths or [self.root]
         self.config = Chain(self.root, enabled=use_config)
+        problems = self.targets.check_targets(self.paths)
+        if problems:
+            raise Targets.manifest_error("\n".join(problems))
         self.works = self.targets.collect_works(self.paths, self.root)
 
 
@@ -131,43 +134,28 @@ class Command:
 
     def run(self) -> int:
         """Handle run."""
-        if self._report_target_errors():
-            return USAGE_ERROR
-        if not self._has_lintable_content():
-            return 0
         selection = RuleSelection(
             self.options.parse_rules(self.request.rules),
             self.options.parse_rules(self.request.ignore),
         )
         selection.validate(self.rules)
+        if not self.context.works:
+            listed = ", ".join(str(path) for path in self.context.paths)
+            sys.stderr.write(f"md-lint: проверять нечего — в {listed} нет файлов .md\n")
         self._apply_fixes(selection)
         return self._lint(selection)
-
-    def _report_target_errors(self) -> bool:
-        problems = self.context.targets.check_targets(self.context.paths)
-        for problem in problems:
-            sys.stderr.write(f"md-lint: {problem}\n")
-        return bool(problems)
-
-    def _has_lintable_content(self) -> bool:
-        if any(work.docs or work.diagrams for work in self.context.works):
-            return True
-        listed = ", ".join(str(path) for path in self.context.paths)
-        sys.stderr.write(f"md-lint: проверять нечего — в {listed} нет файлов .md\n")
-        return False
 
     def _apply_fixes(self, selection: RuleSelection) -> None:
         if not self.request.fix:
             return
         selected = (selection.selected or set(FIXABLE)) - selection.ignored
         changed = apply_fixes(self.context.works, self.context.config, selected)
-        sys.stdout.write(f"md-lint: исправлено файлов — {len(changed)}\n")
+        stream = sys.stderr if self.request.output_format == "json" else sys.stdout
+        stream.write(f"md-lint: исправлено файлов — {len(changed)}\n")
         for relative_path in changed:
-            sys.stdout.write(f"  {relative_path}\n")
-        self.context.works = self.context.targets.collect_works(
-            self.context.paths,
-            self.context.root,
-        )
+            stream.write(f"  {relative_path}\n")
+        if changed:
+            self.context = CommandContext(self.request.paths, use_config=not self.request.no_config)
 
     def _lint(self, selection: RuleSelection) -> int:
         request = RuleRun(
@@ -193,7 +181,7 @@ def run_lint(request: LintRequest, *, listing: bool) -> int:
         return Options().list_rules(rules)
     try:
         return Command(request, rules).run()
-    except Targets.manifest_error as exc:
+    except (ValueError, OSError) as exc:
         sys.stderr.write(f"md-lint: {exc}\n")
         return USAGE_ERROR
 

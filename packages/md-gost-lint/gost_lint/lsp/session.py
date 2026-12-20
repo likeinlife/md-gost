@@ -139,4 +139,6 @@ def document_book(server: GostServer, uri: str) -> tuple[Document, Book] | None:
         return None
     if book is None:
         return None
-    return opened.document, book
+    path = opened.document.path
+    chapter = next(doc for doc in book.work.docs if doc.path == path)
+    return chapter, book

@@ -1,7 +1,10 @@
 """A mechanical source edit and its original location in a Markdown document."""
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+
+NEWLINE = re.compile(r"(\r\n|\r|\n)")
 
 
 @dataclass(frozen=True)

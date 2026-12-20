@@ -42,10 +42,10 @@ def display_fence_end(end: int, line_count: int) -> int:
 
 def fence_end(lines: list[str], start: int, marker: str) -> int:
     """Handle fence end."""
-    for end, candidate in enumerate(lines):
-        if end > start and closes_fence(candidate, marker):
-            return end
-    return len(lines)
+    end = start + 1
+    while end < len(lines) and not closes_fence(lines[end], marker):
+        end += 1
+    return end
 
 
 def closes_fence(line: str, marker: str) -> bool:

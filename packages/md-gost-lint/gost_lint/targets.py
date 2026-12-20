@@ -1,10 +1,12 @@
 """Resolve command-line paths to lintable works."""
 
+from collections.abc import Iterator
 from pathlib import Path
 
 from gost_core.diagram import is_diagram
-from gost_core.profile import ManifestError
-from gost_core.work import Work, find_manifests
+from gost_core.paths import source_files
+from gost_core.profile import MANIFEST, ManifestError
+from gost_core.work import Work, find_manifest, find_manifests, select_chapter
 
 
 class Targets:
@@ -25,35 +27,38 @@ class Targets:
         return problems
 
     def collect_works(self, paths: list[Path], root: Path) -> list[Work]:
-        """Collect works."""
-        works: list[Work] = []
-        seen: set[Path] = set()
-        for target in paths:
-            works.extend(self._works_for_target(target.resolve(), root, seen))
-        return works
+        """Load each book once and combine selections from overlapping targets."""
+        books: dict[Path, Work] = {}
+        for target in _targets(paths):
+            if target.name == MANIFEST:
+                existing = books.get(target)
+                if existing is None:
+                    books[target] = Work.from_manifest(target, root)
+                else:
+                    existing.focus.update(doc.rel for doc in existing.docs)
+            else:
+                _include(books, target, root)
+        return list(books.values())
 
-    def _works_for_target(self, target: Path, root: Path, seen: set[Path]) -> list[Work]:
+
+def _targets(paths: list[Path]) -> Iterator[Path]:
+    for path in paths:
+        target = path.resolve()
         if target.is_file():
-            return [self._work_from_file(target, root)]
-        manifests = find_manifests(target)
-        if not manifests:
-            return [Work.from_file(markdown, root) for markdown in sorted(target.rglob("*.md"))]
-        return self._works_from_manifests(manifests, root, seen)
+            yield target
+        else:
+            sources = find_manifests(target) or source_files(target, "*.md")
+            yield from sources
 
-    def _work_from_file(self, target: Path, root: Path) -> Work:
-        if is_diagram(target):
-            return Work.from_diagram(target, root)
-        return Work.from_file(target, root)
 
-    def _works_from_manifests(
-        self,
-        manifests: list[Path],
-        root: Path,
-        seen: set[Path],
-    ) -> list[Work]:
-        works: list[Work] = []
-        for manifest in manifests:
-            if manifest not in seen:
-                seen.add(manifest)
-                works.append(Work.from_manifest(manifest, root))
-        return works
+def _include(books: dict[Path, Work], target: Path, root: Path) -> None:
+    if is_diagram(target):
+        books[target] = Work.from_diagram(target, root)
+        return
+    manifest = find_manifest(target, root)
+    key = manifest or target
+    book = books.get(key)
+    if book is None:
+        books[key] = Work.from_file(target, root)
+    else:
+        select_chapter(book, target, root)

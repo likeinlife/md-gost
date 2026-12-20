@@ -134,3 +134,16 @@ class TestInvalidSettings:
         reports = reports_for(books, PositionCodec())
         assert reports[config][0].severity == DiagnosticSeverity.Error
         assert tmp_path / MANIFEST not in reports
+
+    def test_shared_chapter_keeps_work_profile(self, tmp_path: Path) -> None:
+        (tmp_path / "chapter.md").write_text("# Глава\n\nДлина 10 мм.\n", encoding=UTF8)
+        _manifest(tmp_path / "first", "../chapter.md")
+        _manifest(tmp_path / "other", "../chapter.md")
+        with (tmp_path / "first" / MANIFEST).open("a", encoding=UTF8) as stream:
+            stream.write('\nprofile = "dstu-2026"\nwork_type = "other"\n')
+        books = _snapshot(tmp_path, {})
+        profiled = books.load(tmp_path / "first" / MANIFEST)
+        plain = books.load(tmp_path / "other" / MANIFEST)
+        assert profiled.work.docs[0].blocks is plain.work.docs[0].blocks
+        assert "UNIT001" in {issue.rule for issue in profiled.lint()}
+        assert "UNIT001" not in {issue.rule for issue in plain.lint()}

@@ -39,7 +39,7 @@ def orphan_chapter(work: Work) -> WorkIssue:
 def missing_chapter(work: Work) -> WorkIssue:
     """Handle missing chapter."""
     for name in work.chapters:
-        if not (work.root / name).exists():
+        if not (work.root / name).is_file():
             yield (None, 1, 1, f"{name} указан в book.toml, но файла нет")
 
 

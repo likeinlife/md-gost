@@ -2,35 +2,15 @@
 
 import difflib
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 from gost_core.markdown import Document
 
+from gost_lint.changes import Change, selected_documents, write_files
 from gost_lint.cli import USAGE_ERROR, CommandContext
 from gost_lint.formatter import format_text
 
 PREFIX = "md-gost"
-
-
-@dataclass(frozen=True)
-class Change:
-    """Represent Change."""
-
-    rel: str
-    path: Path
-    before: str
-    after: str
-
-
-def _read(path: Path) -> str:
-    with path.open(encoding="utf-8", newline="") as stream:
-        return stream.read()
-
-
-def _write_files(changed: list[Change]) -> None:
-    for change in changed:
-        change.path.write_bytes(change.after.encode("utf-8"))
 
 
 def _write_diff(changed: list[Change]) -> None:
@@ -51,37 +31,30 @@ class Session:
         """Initialize the instance."""
         self.checking = checking
         self.showing_diff = showing_diff
-        self.context = CommandContext(paths, use_config=False)
+        self.paths = paths
 
     def run(self) -> int:
         """Handle run."""
-        if self._rejected():
+        try:
+            return self._format(CommandContext(self.paths, use_config=False))
+        except (OSError, UnicodeError) as exc:
+            sys.stderr.write(f"{PREFIX}: {exc}\n")
             return USAGE_ERROR
-        documents = self._targets()
+
+    def _format(self, context: CommandContext) -> int:
+        documents = list(selected_documents(context.works))
         if documents:
             return self._rewrite(documents)
-        listed = ", ".join(str(path) for path in self.context.paths)
+        listed = ", ".join(str(path) for path in context.paths)
         sys.stderr.write(f"{PREFIX}: форматировать нечего — в {listed} нет файлов .md\n")
         return 0
 
-    def _rejected(self) -> bool:
-        problems = self.context.targets.check_targets(self.context.paths)
-        for problem in problems:
-            sys.stderr.write(f"{PREFIX}: {problem}\n")
-        return bool(problems)
-
-    def _targets(self) -> list[Document]:
-        found: list[Document] = []
-        for work in self.context.works:
-            found.extend(doc for doc in work.docs if doc.rel in work.focus)
-        return found
-
     def _change(self, document: Document) -> Change | None:
-        before = _read(document.path)
+        before = document.text
         after = format_text(before)
         if after == before:
             return None
-        return Change(document.rel, document.path, before, after)
+        return Change.for_document(document, after)
 
     def _rewrite(self, documents: list[Document]) -> int:
         changed: list[Change] = []
@@ -92,7 +65,7 @@ class Session:
         if self.showing_diff:
             _write_diff(changed)
         elif not self.checking:
-            _write_files(changed)
+            write_files(changed)
         self._summary(changed, len(documents))
         if changed and (self.checking or self.showing_diff):
             return 1

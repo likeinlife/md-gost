@@ -30,7 +30,8 @@ class DocumentSource:
     @classmethod
     def load(cls, path: Path, root: Path) -> Self:
         """Handle load."""
-        return cls.from_text(path, root, path.read_text(encoding="utf-8"))
+        with path.open(encoding="utf-8", newline="") as stream:
+            return cls.from_text(path, root, stream.read())
 
     @classmethod
     def from_text(cls, path: Path, root: Path, text: str) -> Self:
