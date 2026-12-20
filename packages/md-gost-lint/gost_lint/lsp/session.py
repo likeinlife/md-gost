@@ -11,11 +11,9 @@ from pygls.lsp.server import LanguageServer
 from pygls.workspace import Workspace
 from pygls.workspace.position_codec import PositionCodec
 
+from gost_lint.lsp import completion_files, diagnostic_queue
 from gost_lint.lsp.books import Book, Books, Buffer, config_root
-from gost_lint.lsp.completion_files import warm_file_catalog
 from gost_lint.lsp.diagnostics import LintReports, reports_for
-
-DEBOUNCE_SECONDS = 0.15
 
 
 @dataclass
@@ -57,7 +55,7 @@ class GostServer(LanguageServer):
         self.extra_languages: frozenset[str] = frozenset()
         self.opened: dict[Path, Buffer] = {}
         self.published: dict[Path, str] = {}
-        self.pending: asyncio.Task[None] | None = None
+        self.queue = diagnostic_queue.DiagnosticQueue()
 
     def synchronize(self, uri: str, *, opening: bool = False) -> None:
         """Handle synchronize."""
@@ -71,7 +69,11 @@ class GostServer(LanguageServer):
             document = Document.from_text(path, root, buffer.source)
             self.opened[path] = Buffer(uri, buffer.version, document)
             if opening and manifest:
-                asyncio.get_running_loop().run_in_executor(None, warm_file_catalog, manifest.parent)
+                asyncio.get_running_loop().run_in_executor(
+                    None,
+                    completion_files.warm_file_catalog,
+                    manifest.parent,
+                )
         self.refresh()
 
     def close(self, uri: str) -> None:
@@ -90,16 +92,16 @@ class GostServer(LanguageServer):
         return cursor_for(document, book, position, self.workspace.position_codec)
 
     def refresh(self) -> None:
-        """Handle refresh."""
-        if self.pending is not None:
-            self.pending.cancel()
-        self.pending = asyncio.create_task(self._diagnose())
+        """Coalesce edits without cancelling a worker still running in a thread."""
+        self.queue.refresh(self._diagnose, self._publish)
 
-    async def _diagnose(self) -> None:
-        await asyncio.sleep(DEBOUNCE_SECONDS)
-        snapshot = Books(self.opened.copy(), workspace_folders(self.workspace))
-        reports = await asyncio.to_thread(reports_for, snapshot, self.workspace.position_codec)
-        self._publish(reports)
+    async def _diagnose(self) -> LintReports:
+        snapshot = Books(
+            self.opened.copy(),
+            workspace_folders(self.workspace),
+            cache=self.queue.cache,
+        )
+        return await asyncio.to_thread(reports_for, snapshot, self.workspace.position_codec)
 
     def _publish(self, reports: LintReports) -> None:
         published: dict[Path, str] = {}

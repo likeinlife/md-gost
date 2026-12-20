@@ -10,6 +10,7 @@ from gost_core.paths import repository_root
 from gost_core.work import Work, find_manifest
 
 from gost_lint.api import lint_work
+from gost_lint.file_cache import FileCache
 from gost_lint.report import Issue
 
 
@@ -43,24 +44,32 @@ class Book:
 
     root: Path
     work: Work
+    cache: FileCache | None = None
 
     def lint(self) -> list[Issue]:
         """Run the same Markdown checks as the builder on the editor buffers."""
-        return lint_work(self.work, self.root)
+        return lint_work(self.work, self.root, cache=self.cache)
 
 
 class Books:
     """A request sees one immutable set of open documents, shared across its books."""
 
-    def __init__(self, buffers: dict[Path, Buffer], folders: tuple[Path, ...]) -> None:
+    def __init__(
+        self,
+        buffers: dict[Path, Buffer],
+        folders: tuple[Path, ...],
+        *,
+        cache: FileCache | None = None,
+    ) -> None:
         """Initialize the instance."""
         self.buffers = buffers
         self.folders = folders
+        self.cache = cache
 
     def load(self, manifest: Path) -> Book:
         """Handle load."""
         root = config_root(manifest, self.folders)
-        return Book(root, Work.from_manifest(manifest, root, loader=self._chapter))
+        return Book(root, Work.from_manifest(manifest, root, loader=self._chapter), self.cache)
 
     def for_document(self, document: Document) -> Book | None:
         """Handle for document."""

@@ -53,14 +53,21 @@ class Source:
         )
 
 
+def _source(path: Path, doc: Document | None) -> Source:
+    if doc is not None:
+        return Source.from_markdown(doc)
+    lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    return Source(lines, {})
+
+
 def _book_reports(book: Book, codec: PositionCodec) -> LintReports:
-    sources = {doc.path: Source.from_markdown(doc) for doc in book.work.docs}
+    documents = {doc.path: doc for doc in book.work.docs}
+    sources: dict[Path, Source] = {}
     reports: LintReports = defaultdict(list)
     for issue in book.lint():
         path = book.root / issue.path
         if path not in sources:
-            lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
-            sources[path] = Source(lines, {})
+            sources[path] = _source(path, documents.get(path))
         reports[path].append(sources[path].diagnostic(issue, codec))
     return reports
 

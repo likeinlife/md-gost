@@ -1,6 +1,7 @@
 """Apply registered lint rules to resolved works."""
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from gost_core.markdown import Document
@@ -8,6 +9,7 @@ from gost_core.paths import relative_path
 from gost_core.work import Work
 
 from gost_lint.config import Chain
+from gost_lint.file_cache import FileCache
 from gost_lint.report import Issue
 from gost_lint.rules.registry import Rule
 
@@ -20,8 +22,15 @@ class RuleRun:
     rules: dict[str, Rule]
     config: Chain
     root: Path
-    selected: set[str]
-    ignored: set[str]
+    selected: set[str] = field(default_factory=set)
+    ignored: set[str] = field(default_factory=set)
+    cache: FileCache | None = None
+
+    def findings(self, document: Document, rule: Rule) -> Iterable[tuple[int, int, str]]:
+        """Optionally reuse local results before filtering their severity."""
+        if self.cache is None:
+            return rule.check(document)
+        return self.cache.findings(document, rule)
 
 
 @dataclass
@@ -112,17 +121,17 @@ class RuleRunner:
         for document in work.docs:
             if document.rel not in work.focus or self.request.config.is_skipped(document.path):
                 continue
-            issues.extend(self._document_issues(document, work, rule))
+            issues.extend(self._document_issues(document, rule))
         return issues
 
-    def _document_issues(self, document: Document, _work: Work, rule: Rule) -> list[Issue]:
+    def _document_issues(self, document: Document, rule: Rule) -> list[Issue]:
         config = self.request.config
         level = config.level_for(rule, document.path)
         if level == "off":
             return []
         return [
             Issue(document.rel, line, column, level, rule.id, message)
-            for line, column, message in rule.check(document)
+            for line, column, message in self.request.findings(document, rule)
         ]
 
     def _work_issues(self, work: Work, rule: Rule) -> list[Issue]:
