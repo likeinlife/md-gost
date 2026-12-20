@@ -7,6 +7,15 @@ TWIPS_PER_PT = 20
 EMU_PER_TWIP = 635
 FRAME_LEFT_MM = 25
 FRAME_EDGE_MM = 5
+FRAME_EDGE_TWIPS = round(FRAME_EDGE_MM * TWIPS_PER_CM / 10)
+FIRST_STAMP_MM = 40
+STAMP_CLEARANCE_MM = 5
+
+# Only form 2 needs a taller text exclusion zone. Its empty first-page footer
+# starts at the frame edge and reaches above the stamp. Keep the footer offset
+# inside the normal bottom margin so continuation pages retain their full height.
+FIRST_BOTTOM_MM = FRAME_EDGE_MM + FIRST_STAMP_MM + STAMP_CLEARANCE_MM
+FIRST_FOOTER_TWIPS = round(FIRST_BOTTOM_MM * TWIPS_PER_CM / 10) - FRAME_EDGE_TWIPS
 
 PG_SZ = MappingProxyType({"w": "11907", "h": "16840", "code": "9"})
 # Text margins inside the frame: left 30 mm (GOST § 5.1), right/top/bottom
@@ -18,14 +27,13 @@ PG_MAR = MappingProxyType(
         "bottom": "1559",
         "left": "1701",
         "header": "510",
-        "footer": "1701",
+        "footer": str(FRAME_EDGE_TWIPS),
         "gutter": "0",
     },
 )
 
 # Frame inset from the physical A4 edge (§ 5.1): 25 mm left, 5 mm elsewhere.
 FRAME_LEFT_TWIPS = round(FRAME_LEFT_MM * TWIPS_PER_CM / 10)
-FRAME_EDGE_TWIPS = round(FRAME_EDGE_MM * TWIPS_PER_CM / 10)
 FRAME_WIDTH_TWIPS = int(PG_SZ["w"]) - FRAME_LEFT_TWIPS - FRAME_EDGE_TWIPS
 FRAME_HEIGHT_TWIPS = int(PG_SZ["h"]) - FRAME_EDGE_TWIPS - FRAME_EDGE_TWIPS
 

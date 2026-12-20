@@ -3,6 +3,7 @@
 from lxml import etree
 from lxml.etree import _Element as Element
 
+from gost_builder.frame.constants import PART_DEFAULT, PART_FIRST, PART_FIRST_FOOTER
 from gost_builder.frame.geometry import PG_MAR, PG_SZ
 from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, WORD_NAMESPACE
 
@@ -20,11 +21,16 @@ def get_or_make(parent: Element, tag: str) -> Element:
     return element
 
 
-def configure_section(section: Element, first_id: str | None, default_id: str) -> None:
-    """Configure section."""
+def configure_section(section: Element, ids: dict[str, str], *, first: bool) -> None:
+    """Pair the large stamp with its reserved space on the first framed sheet."""
     _set_geometry(section)
-    _set_headers(section, first_id, default_id)
-    if first_id is not None:
+    for tag in ("headerReference", "footerReference"):
+        for reference in section.findall(word_tag(tag)):
+            section.remove(reference)
+    _reference(section, "headerReference", "default", ids[PART_DEFAULT])
+    if first:
+        _reference(section, "headerReference", "first", ids[PART_FIRST])
+        _reference(section, "footerReference", "first", ids[PART_FIRST_FOOTER])
         get_or_make(section, "titlePg").attrib.pop(word_tag("val"), None)
 
 
@@ -35,16 +41,10 @@ def _set_geometry(section: Element) -> None:
             element.set(word_tag(key), setting)
 
 
-def _set_headers(section: Element, first_id: str | None, default_id: str) -> None:
-    for tag in ("headerReference", "footerReference"):
-        for reference in section.findall(word_tag(tag)):
-            section.remove(reference)
-    for kind, relationship_id in (("default", default_id), ("first", first_id)):
-        if relationship_id is None:
-            continue
-        header = etree.SubElement(section, word_tag("headerReference"))
-        header.set(word_tag("type"), kind)
-        header.set(f"{{{RELATIONSHIPS_NAMESPACE}}}id", relationship_id)
+def _reference(section: Element, tag: str, kind: str, relationship_id: str) -> None:
+    reference = etree.SubElement(section, word_tag(tag))
+    reference.set(word_tag("type"), kind)
+    reference.set(f"{{{RELATIONSHIPS_NAMESPACE}}}id", relationship_id)
 
 
 def set_page_start(section: Element, page_start: int) -> None:

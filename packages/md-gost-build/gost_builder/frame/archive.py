@@ -5,7 +5,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from gost_builder.frame.constants import PART_DEFAULT, PART_FIRST
+from gost_builder.frame.constants import FIRST_FOOTER, PART_DEFAULT, PART_FIRST, PART_FIRST_FOOTER
 from gost_builder.frame.parts import add_content_types, add_relationships, ensure_styles
 from gost_builder.frame.section_xml import edit_document
 from gost_builder.frame.settings import FrameSettings
@@ -23,22 +23,18 @@ def update_package(
     headers: tuple[bytes, bytes],
 ) -> None:
     """Update package."""
-    rels, rid_first, rid_default = add_relationships(members["word/_rels/document.xml.rels"])
+    rels, ids = add_relationships(members["word/_rels/document.xml.rels"])
     members["word/_rels/document.xml.rels"] = rels
     members["[Content_Types].xml"] = add_content_types(members["[Content_Types].xml"])
     members["word/styles.xml"] = ensure_styles(members["word/styles.xml"])
     members["word/document.xml"] = edit_document(
         members["word/document.xml"],
-        rid_first,
-        rid_default,
+        ids,
         int(settings["page_start"]),
     )
-    _write_headers(members, headers)
-
-
-def _write_headers(members: dict[str, bytes], headers: tuple[bytes, bytes]) -> None:
     members[PART_FIRST] = headers[0]
     members[PART_DEFAULT] = headers[1]
+    members[PART_FIRST_FOOTER] = FIRST_FOOTER
 
 
 def write_package(docx: Path, members: dict[str, bytes]) -> None:

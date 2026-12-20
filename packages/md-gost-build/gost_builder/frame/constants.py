@@ -1,6 +1,7 @@
 """Shared frame configuration and package constants."""
 
-from gost_builder.ooxml import WORD_NAMESPACE
+from gost_builder.frame.geometry import FIRST_FOOTER_TWIPS
+from gost_builder.ooxml import RELATIONSHIPS_NAMESPACE, WORD_NAMESPACE
 
 CT = "http://schemas.openxmlformats.org/package/2006/content-types"
 
@@ -8,11 +9,25 @@ PR = "http://schemas.openxmlformats.org/package/2006/relationships"
 
 HEADER_CT = "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"
 
-HEADER_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/header"
+FOOTER_CT = "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"
 
 PART_FIRST = "word/header_frame1.xml"  # large stamp, first page
 
 PART_DEFAULT = "word/header_frame2.xml"  # small stamp, other pages
+
+PART_FIRST_FOOTER = "word/footer_frame1.xml"
+
+FRAME_PARTS = (
+    (PART_FIRST, HEADER_CT, f"{RELATIONSHIPS_NAMESPACE}/header"),
+    (PART_DEFAULT, HEADER_CT, f"{RELATIONSHIPS_NAMESPACE}/header"),
+    (PART_FIRST_FOOTER, FOOTER_CT, f"{RELATIONSHIPS_NAMESPACE}/footer"),
+)
+
+FIRST_FOOTER = (
+    f'<w:ftr xmlns:w="{WORD_NAMESPACE}"><w:p><w:pPr>'
+    f'<w:spacing w:before="0" w:after="0" w:line="{FIRST_FOOTER_TWIPS}" w:lineRule="exact"/>'
+    "</w:pPr></w:p></w:ftr>"
+).encode()
 
 STYLE_A3 = (
     f'<w:style xmlns:w="{WORD_NAMESPACE}" w:type="paragraph" w:styleId="a3">'

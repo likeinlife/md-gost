@@ -4,6 +4,9 @@ import zipfile
 
 import pytest
 from conftest import WorkFactory
+from docx import Document
+from docx.enum.text import WD_LINE_SPACING
+from docx.shared import Length
 from lxml.etree import _Element as Element
 from lxml.etree import fromstring
 
@@ -98,6 +101,28 @@ def test_frame_headers_share_page_anchors(work: WorkFactory) -> None:
     assert _anchors(default) == [expected]
     assert _outer_extents(first) == [(expected[2], expected[3])]
     assert _outer_extents(default) == [(expected[2], expected[3])]
+
+
+def test_contents_clear_first_stamp_only(work: WorkFactory) -> None:
+    body = BODY + "".join(f"\n## Серия измерений {index}\n\nТекст.\n" for index in range(1, 61))
+    completed, directory = work(body, manifest=MANIFEST)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    section = Document(str(directory / OUTPUT)).sections[0]
+    assert section.different_first_page_header_footer
+    assert not section.first_page_footer.is_linked_to_previous
+    assert section.footer.is_linked_to_previous
+    assert section.bottom_margin is not None
+    assert section.bottom_margin.mm == pytest.approx(27.5, abs=0.02)
+    assert section.footer_distance is not None
+    assert section.footer_distance < section.bottom_margin
+    (paragraph,) = section.first_page_footer.paragraphs
+    assert not paragraph.text
+    formatting = paragraph.paragraph_format
+    assert formatting.line_spacing_rule == WD_LINE_SPACING.EXACTLY
+    height = formatting.line_spacing
+    assert isinstance(height, Length)
+    # 5 mm from the sheet edge, 40 mm for form 2, 5 mm clear above it.
+    assert section.footer_distance.mm + height.mm == pytest.approx(50, abs=0.02)
 
 
 def test_new_page_heading_has_no_space_before(work: WorkFactory) -> None:

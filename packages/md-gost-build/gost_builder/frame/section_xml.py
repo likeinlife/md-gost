@@ -24,12 +24,12 @@ def reorder_sectpr(section: Element) -> None:
         section.append(child)
 
 
-def edit_document(xml_bytes: bytes, rid_first: str, rid_default: str, page_start: int) -> bytes:
+def edit_document(xml_bytes: bytes, ids: dict[str, str], page_start: int) -> bytes:
     """Handle edit document."""
     tree = etree.fromstring(xml_bytes)
     for index, section in enumerate(tree.findall(f".//{word_tag('sectPr')}")):
         if not _is_appendix(section):
-            configure_section(section, rid_first if index == 0 else None, rid_default)
+            configure_section(section, ids, first=index == 0)
         if index == 0:
             set_page_start(section, page_start)
         reorder_sectpr(section)
