@@ -4,14 +4,14 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from docx import Document
 from png_helpers import make_png
 from test_helpers import ENCODING, W_T
 
 from gost_builder.profile import Profile, WorkType
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 OUTPUT = "out.docx"
 DOCUMENT = "word/document.xml"

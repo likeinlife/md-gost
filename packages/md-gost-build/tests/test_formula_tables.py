@@ -1,7 +1,7 @@
 import re
 
 import pytest
-from conftest import BuiltFactory, WorkFactory, needs_pandoc
+from conftest import BuiltFactory, WorkFactory
 from formula_helpers import (
     TABLE_TAG,
     _assert_explanation_content,
@@ -11,7 +11,7 @@ from formula_helpers import (
     _is_blank,
 )
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 FORMULA_TABLES = 2
 
 FORMULA_CHAPTER = (

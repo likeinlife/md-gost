@@ -1,14 +1,14 @@
 from xml.etree import ElementTree as ET
 
 import pytest
-from conftest import BuiltFactory, WorkFactory, needs_pandoc
+from conftest import BuiltFactory, WorkFactory
 from docx import Document
 from docx.document import Document as DocxDocument
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from grid_span_helpers import W_NS
 from test_helpers import MANIFEST
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 DOCUMENT_PART = "word/document.xml"
 
 

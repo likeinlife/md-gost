@@ -1,11 +1,11 @@
-"""Source ranges of declarations and Pandoc reference keys."""
+"""Source ranges of declarations, references and inline markup."""
 
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
 from gost_lint.markdown.metadata import attribute_label
-from gost_lint.markdown.syntax import IMAGE, INLINE_CODE, REF_KEY, REFERENCE
+from gost_lint.markdown.syntax import IMAGE, INLINE_CODE
 from gost_lint.markdown.types import Block
 
 MARKERS = frozenset(("table_marker", "eq_marker", "bib_marker"))
@@ -56,13 +56,10 @@ def _attribute_start(line: str, kind: str) -> int:
     return offset + match.start("kind")
 
 
-def line_key_spans(line: str, number: int) -> Iterator[LabelSpan]:
-    """Handle line key spans."""
-    for reference in REFERENCE.finditer(line):
-        for key in REF_KEY.finditer(reference["body"]):
-            start = reference.start("body") + key.start("kind")
-            label = f"{key['kind']}:{key['name']}"
-            yield LabelSpan(label, number, start, start + len(label))
+def reference_keys(block: Block) -> Iterator[LabelSpan]:
+    """Map keys back to physical lines, including multiline citation groups."""
+    for key, line, column in block.inline_locations("key"):
+        yield LabelSpan(key.text, line, column, column + len(key.text))
 
 
 def _mask_inline_code(match: re.Match[str]) -> str:

@@ -4,14 +4,14 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from lxml.etree import _Element as Element
 from lxml.etree import fromstring
 
 from gost_builder.postprocess.tables.properties import TEXT_WIDTH_TWIPS
 from gost_builder.reference.constants import NOTE_LABEL_SPACING_TWIPS
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 OUTPUT = "out.docx"
 WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"

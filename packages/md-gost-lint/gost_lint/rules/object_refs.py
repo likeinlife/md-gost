@@ -5,24 +5,19 @@ from collections.abc import Iterator
 from types import MappingProxyType
 
 from gost_lint.markdown import Document
-from gost_lint.markdown.refs import strip_code
+from gost_lint.markdown.refs import LabelSpan
 from gost_lint.profile import Profile
 from gost_lint.rules.registry import WORK_SCOPE, rule
 from gost_lint.work import Work
 
 WorkIssue = Iterator[tuple[Document, int, int, str]]
-SHORT_BEFORE = re.compile(
-    r"(?P<form>(?:на\s+)?(?:рис\.|табл\.))\s*\[@(?P<kind>fig|tbl):(?P<label>[\w-]+)\]",
-    re.IGNORECASE,
-)
-OBJECT_REF = re.compile(r"\[@(?P<kind>fig|tbl):(?P<label>[\w-]+)\]")
+SHORT_BEFORE = re.compile(r"(?P<form>(?:на\s+)?(?:рис\.|табл\.))\s*\[@$", re.IGNORECASE)
 FULL_FORMS = MappingProxyType(
     {
         "fig": "на рисунке",
         "tbl": "в таблице",
     },
 )
-SKIP_KINDS = frozenset(("code", "diagram", "listing", "comment", "bib_marker", "formula"))
 
 
 @rule(
@@ -41,48 +36,24 @@ def short_first_object_ref(work: Work) -> WorkIssue:
 
 
 def _document_short_refs(doc: Document, seen: set[str]) -> WorkIssue:
-    for block in doc.blocks:
-        if block.kind in SKIP_KINDS:
+    for span in doc.reference_spans():
+        if span.label in seen or not span.label.startswith(("fig:", "tbl:")):
             continue
-        for offset, line in enumerate(block.lines):
-            yield from _line_short_refs(doc, block.start + offset, strip_code(line), seen)
+        seen.add(span.label)
+        prefix = doc.lines[span.line][: span.start]
+        found = SHORT_BEFORE.search(prefix)
+        if found:
+            yield from _short_issue(doc, span, found)
 
 
-def _line_short_refs(
-    doc: Document,
-    line: int,
-    text: str,
-    seen: set[str],
-) -> WorkIssue:
-    for found in SHORT_BEFORE.finditer(text):
-        issue = _first_short_issue(doc, line, found, seen)
-        if issue is not None:
-            yield issue
-    for match in OBJECT_REF.finditer(text):
-        seen.add(_object_label(match))
-
-
-def _first_short_issue(
-    doc: Document,
-    line: int,
-    found: re.Match[str],
-    seen: set[str],
-) -> tuple[Document, int, int, str] | None:
-    label = _object_label(found)
-    if label in seen:
-        return None
-    seen.add(label)
-    kind = found.group("kind")
-    return (
+def _short_issue(doc: Document, span: LabelSpan, found: re.Match[str]) -> WorkIssue:
+    kind = span.label.partition(":")[0]
+    yield (
         doc,
-        line,
+        span.line + 1,
         found.start("form") + 1,
         (
             f"«{found.group('form')}» — при первом упоминании пишут "
             f"полную форму «{FULL_FORMS[kind]}»"
         ),
     )
-
-
-def _object_label(match: re.Match[str]) -> str:
-    return f"{match.group('kind')}:{match.group('label')}"

@@ -66,7 +66,7 @@ def completion(request: types.CompletionParams) -> list[types.CompletionItem]:
     if cursor is None:
         return toml_completion_items(server, request, _completion_item)
     point = cursor.position
-    options = EditorOptions(_snippets_supported(), server.pandoc_languages, cursor.book.root)
+    options = EditorOptions(_snippets_supported(), server.extra_languages, cursor.book.root)
     suggestions = complete(cursor.document, cursor.book.work, point.line, point.character, options)
     return [
         _completion_item(cursor.document.lines, point.line, suggestion)

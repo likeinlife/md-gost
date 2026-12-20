@@ -9,7 +9,7 @@ class EditorOptions:
     """Represent Editor Options."""
 
     snippets: bool
-    pandoc_languages: frozenset[str] = frozenset()
+    extra_languages: frozenset[str] = frozenset()
     workspace_root: Path | None = None
 
 

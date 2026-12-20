@@ -4,11 +4,11 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from docx import Document
 from test_helpers import MANIFEST
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 OUTPUT_DOCX = "out.docx"
 DOCUMENT_XML = "word/document.xml"
 

@@ -1,17 +1,11 @@
 """Check that body prose does not use bold emphasis."""
 
-import re
 from collections.abc import Iterator
 
 from gost_lint.markdown import Block, Document
-from gost_lint.markdown.grid import Grid
-from gost_lint.markdown.refs import strip_code
 from gost_lint.rules.registry import rule
 
 FileIssue = Iterator[tuple[int, int, str]]
-RuleIssue = tuple[int, int, str]
-BoldMatch = re.Match[str]
-BOLD = re.compile(r"\*\*(?P<text>[^*]+)\*\*")
 PREVIEW_LENGTH = 30
 NON_PROSE = ("code", "diagram", "listing", "heading", "comment", "formula")
 
@@ -25,23 +19,18 @@ def bold_in_body(doc: Document) -> FileIssue:
 
 
 def _bold_in_block(block: Block) -> FileIssue:
-    grid: Grid | None = block.meta.get("grid")
-    for offset, line in enumerate(block.lines):
-        if _is_table_header(block, grid, offset):
+    for node, line, column in block.inline_locations("strong"):
+        if _is_table_header(block, line + 1 - block.start):
             continue
-        for match in BOLD.finditer(strip_code(line)):
-            yield _bold_issue(block, offset, match)
+        excerpt = node.text[:PREVIEW_LENGTH]
+        message = f"жирный «{excerpt}» — выделение допустимо только в заголовках"
+        yield line + 1, column + 1, message
 
 
-def _is_table_header(block: Block, grid: Grid | None, offset: int) -> bool:
+def _is_table_header(block: Block, offset: int) -> bool:
+    grid = block.meta.get("grid")
     if block.kind != "table":
         return False
     if grid is None:
         return offset == 0
-    return offset < grid.header_offset
-
-
-def _bold_issue(block: Block, offset: int, match: BoldMatch) -> RuleIssue:
-    excerpt = match.group("text")[:PREVIEW_LENGTH]
-    message = f"жирный «{excerpt}» — выделение допустимо только в заголовках"
-    return (block.start + offset, match.start() + 1, message)
+    return bool(offset < grid.header_offset)

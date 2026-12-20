@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from gost_lint.markdown import Document
-from gost_lint.markdown.refs import strip_code
+from gost_lint.markdown.refs import reference_keys, strip_code
 from gost_lint.profile import Profile, WorkType
 from gost_lint.rules.registry import ERROR_LEVEL, WORK_SCOPE, rule
 
@@ -20,7 +20,6 @@ WorkIssue = Iterator[tuple[Document | Path, int, int, str]]
 FileIssue = Iterator[tuple[int, int, str]]
 LISTING_KIND = "listing"
 LISTING_WORD = re.compile(r"листин[ггауеов]\w*", re.IGNORECASE)
-LISTING_REF = re.compile(r"\[@lst:([\w-]+)\]")
 FORMAL_WORK = frozenset(
     (
         WorkType.VKR_BACHELOR,
@@ -103,10 +102,9 @@ def _main_prose_blocks(doc: Document) -> Iterator[Block]:
 
 def _refs_in_block(block: Block) -> set[str]:
     found: set[str] = set()
-    for line in block.lines:
-        text = strip_code(line)
-        if LISTING_WORD.search(text) is None:
-            continue
-        for match in LISTING_REF.finditer(text):
-            found.add(f"lst:{match.group(1)}")
+    for span in reference_keys(block):
+        if span.label.startswith("lst:"):
+            line = block.lines[span.line + 1 - block.start]
+            if LISTING_WORD.search(strip_code(line)):
+                found.add(span.label)
     return found

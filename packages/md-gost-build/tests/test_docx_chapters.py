@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-from conftest import needs_pandoc
 from docx import Document
 from lxml import etree
 from test_helpers import ENCODING, build
@@ -33,7 +32,6 @@ def _native(root: Path, name: str) -> None:
     document.save(str(root / name))
 
 
-@needs_pandoc
 def test_mixed_manifest(tmp_path: Path) -> None:
     for name in (TITLE, ACT, END):
         _native(tmp_path, name)
@@ -78,7 +76,7 @@ def test_docx_only(tmp_path: Path) -> None:
     _manifest(tmp_path, [TITLE, TITLE], "[frame]\n")
     completed = build(tmp_path, lint=True)
     assert completed.returncode == 0, completed.stderr
-    assert "Running pandoc" not in completed.stdout
+    assert "Rendering DOCX from Markdown AST" not in completed.stdout
     package = read_package(tmp_path / OUTPUT)
     assert PART_FIRST not in package
     root = etree.fromstring(package[DOCUMENT])

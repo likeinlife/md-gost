@@ -4,9 +4,9 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from gost_lint.lsp.headings import ATTRIBUTES
 from gost_lint.lsp.navigation import declaration_marks, reference_marks
 from gost_lint.markdown import Block, Document
+from gost_lint.markdown.headings import ATTRIBUTES
 from gost_lint.markdown.refs import LabelSpan
 from gost_lint.markdown.syntax import FENCE, IMAGE
 

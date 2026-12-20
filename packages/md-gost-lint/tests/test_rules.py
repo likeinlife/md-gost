@@ -35,6 +35,8 @@ CASES = MappingProxyType(
         "formulas.md": {"EQ001", "EQ002", "EQ003", "EQ004", RULE_REF005},
         "listings.md": {"LST001", "LST002", "LST003", RULE_REF005, "REF007", "REF010"},
         "clean.md": set(),
+        "inline_literals.md": set(),
+        "inline_citations.md": {"BIB001", "BIB002"},
         "grid.md": set(),
         "grid_invalid.md": {"STYLE005"},
         "work_lab": {"STRUCT007"},

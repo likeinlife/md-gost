@@ -54,7 +54,7 @@ class GostServer(LanguageServer):
     def __init__(self) -> None:
         """Initialize the instance."""
         super().__init__("md-gost-lsp", "0.1.0")
-        self.pandoc_languages: frozenset[str] = frozenset()
+        self.extra_languages: frozenset[str] = frozenset()
         self.opened: dict[Path, Buffer] = {}
         self.published: dict[Path, str] = {}
         self.pending: asyncio.Task[None] | None = None

@@ -3,7 +3,7 @@
 import zipfile
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from lxml.etree import _Element as Element
 from lxml.etree import fromstring
 
@@ -11,7 +11,7 @@ from gost_builder.frame import geometry, placement
 
 WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 OUTPUT = "out.docx"
 MANIFEST = """\

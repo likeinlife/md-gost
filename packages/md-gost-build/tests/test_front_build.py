@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import pytest
-from conftest import needs_pandoc
 from front_samples import make_sheet
 from lxml.etree import fromstring
 from test_helpers import ENCODING, build
@@ -57,7 +56,6 @@ def _prepare(directory: Path, annotation: str) -> None:
     (directory / "book.toml").write_text(text, encoding=ENCODING)
 
 
-@needs_pandoc
 @pytest.mark.parametrize("annotation", [NOTE_MD, NOTE_DOC])
 def test_toc_after_annotation(tmp_path: Path, annotation: str) -> None:
     _prepare(tmp_path, annotation)

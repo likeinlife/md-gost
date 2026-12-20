@@ -1,16 +1,21 @@
 """Inputs that must abort the build instead of silently producing a wrong document."""
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from test_helpers import MANIFEST
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 FAILURE_OUTPUT_TAIL_LENGTH = 400
 
 MINIMAL_TABLE = "| A | B |\n|---|---|\n| 1 | 2 |\n"
 
 CASES = (
     ("undefined cross-reference", "Смотри рисунок [@fig:nope].\n", "Undefined cross-reference"),
+    (
+        "unsupported key cannot match an existing prefix",
+        f"См. [@tbl:abc.def].\n\n<!-- #tbl:abc Данные -->\n\n{MINIMAL_TABLE}",
+        "Undefined cross-reference: [@tbl:abc.def]",
+    ),
     ("undefined bibliography key", "Текст [@bib:nope].\n", "Undefined bibliography reference"),
     (
         "duplicate figure label",
@@ -100,7 +105,7 @@ def test_lint_errors_abort_the_build(work: WorkFactory) -> None:
     assert "md-lint" in completed_process.stdout + completed_process.stderr
 
 
-def test_misaligned_grid_aborts_before_pandoc(work: WorkFactory) -> None:
+def test_misaligned_grid_aborts_before_rendering(work: WorkFactory) -> None:
     completed_process, _ = work(
         "# Глава 1. Данные\n\n<!-- #tbl:x Результаты -->\n\n"
         "+---+---+\n| А | Б |\n+===+===+\n| 1 | 2|\n+---+---+\n",
@@ -108,7 +113,7 @@ def test_misaligned_grid_aborts_before_pandoc(work: WorkFactory) -> None:
     )
     assert completed_process.returncode != 0
     assert "STYLE005" in completed_process.stdout + completed_process.stderr
-    assert "Running pandoc" not in completed_process.stdout
+    assert "Rendering DOCX from Markdown AST" not in completed_process.stdout
 
 
 def test_rejects_manual_numbering(work: WorkFactory) -> None:

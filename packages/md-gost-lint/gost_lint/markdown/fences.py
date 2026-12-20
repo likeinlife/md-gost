@@ -25,6 +25,7 @@ def make_fence_block(lines: list[str], start: int, end: int, match: re.Match[str
     fence_info = match.group("info")
     metadata = attributes(fence_info)
     metadata["body"] = lines[start + 1 : end]
+    metadata["closed"] = end < len(lines)
     return Block(
         fence_kind(fence_info, metadata),
         start + 1,
@@ -60,8 +61,10 @@ def fence_kind(fence_info: str, metadata: dict[str, object]) -> str:
     """Handle fence kind."""
     language = fence_info.strip()
     classes = QUOTED_ATTRIBUTE.sub("", language).strip("{}").split()
-    if f".{language}" in FIGURE_CLASSES or FIGURE_CLASSES.intersection(classes):
-        return "diagram"
+    for name in (f".{language}", *classes):
+        if name in FIGURE_CLASSES:
+            metadata["renderer"] = name[1:]
+            return "diagram"
     if metadata.keys() & {LABEL_KEY, CAPTION_KEY, SOURCE_KEY}:
         return "listing"
     return "code"

@@ -1,6 +1,5 @@
 """Shared fixtures for the md-to-gost suite."""
 
-import shutil
 import subprocess
 import zipfile
 from collections.abc import Callable
@@ -17,7 +16,6 @@ Run = subprocess.CompletedProcess[str]
 Build = tuple[Run, Path]
 WorkFactory = Callable[..., Build]
 BuiltFactory = Callable[[str], dict[str, str]]
-needs_pandoc = pytest.mark.skipif(shutil.which("pandoc") is None, reason="pandoc не найден в PATH")
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:

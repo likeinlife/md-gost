@@ -1,10 +1,10 @@
 import re
 
 import pytest
-from conftest import BuiltFactory, needs_pandoc
+from conftest import BuiltFactory
 from test_helpers import W_T
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 
 def test_chapter_heading_keeps_inline_markup(built: BuiltFactory) -> None:

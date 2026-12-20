@@ -1,18 +1,17 @@
 # Установка программ
 
-Команда `md-gost` ставится отдельно, см. [README](README.md#установка). Здесь —
-Pandoc, Java, PlantUML и Graphviz. Они одинаковы для macOS и Windows. После
-`winget`, `choco`, Homebrew и `setx` откройте новый терминал, чтобы подхватился
-`PATH`.
+Для сборки нужен Python 3.11 или новее. [Установите md-gost](README.md#установка)
+из корня репозитория. Пакет включает зависимости `python-docx` и `lxml`.
+Сборщик и редактор работают без Pandoc и `pypandoc`.
 
-Нужны Python 3.11 или новее и Pandoc 3.9.x. Java, PlantUML и Graphviz (`dot`)
-нужны, только если в документе есть диаграммы. Python-зависимости (`pypandoc`,
-`python-docx`, `lxml`) ставятся вместе с пакетом.
+Для документов с диаграммами PlantUML установите [PlantUML](#plantuml).
+Версия в формате jar требует Java. Часть диаграмм использует [Graphviz](#graphviz).
+Для графиков Python и IDEF0 достаточно дополнения `.[plots]`.
 
-Проверка:
+После установки через `winget`, `choco` или Homebrew и после изменения `PATH`
+через `setx` откройте новый терминал. Проверьте, что Java и Graphviz доступны в терминале.
 
 ```bash
-pandoc -v
 java -version
 dot -V
 ```
@@ -20,43 +19,12 @@ dot -V
 Сообщения сборки, когда программа не найдена, собраны в
 [разделе «Устранение проблем»](packages/md-gost-build/README.md#устранение-проблем).
 
-## Pandoc
-
-Страница установки: <https://pandoc.org/installing.html>. Сборка рассчитана на 3.9.x.
-
-macOS:
-
-```bash
-brew install pandoc
-```
-
-Windows:
-
-```powershell
-winget install --source winget --exact --id JohnMacFarlane.Pandoc
-```
-
-Второй способ — скачать Pandoc через pypandoc. По умолчанию файл кладётся в
-`%LOCALAPPDATA%\Pandoc` на Windows и в `~/Applications/pandoc` на macOS.
-Сборка спрашивает путь у `pypandoc.get_pandoc_path()` и находит его, даже если
-каталог не добавлен в `PATH`. Команду запускайте интерпретатором, в котором
-установлен pypandoc (он входит в этот пакет). Из корня репозитория, пока
-глобальной команды ещё нет:
-
-```bash
-uv run --with pypandoc python -c "import pypandoc; pypandoc.download_pandoc()"
-```
-
-Та же загрузка с уже установленным пакетом:
-`python -c "import pypandoc; pypandoc.download_pandoc()"`.
-Чтобы взять конкретную ветку, добавьте аргумент, например `download_pandoc(version='3.9')`.
-
 ## Graphviz
 
 PlantUML вызывает `dot` для диаграмм, которые не раскладывает сам (классы,
 компоненты, развёртывание и часть остальных). Диаграммы последовательности
-обычно строятся и без Graphviz. Если `dot` нет в `PATH`, сборка печатает
-предупреждение и идёт дальше.
+обычно строятся и без Graphviz. Если диаграмма требует Graphviz, убедитесь,
+что команда `dot` доступна в `PATH`.
 
 macOS:
 
@@ -122,9 +90,9 @@ brew install --cask temurin
 
 На Windows `shutil.which("plantuml")` перебирает только расширения из `PATHEXT`
 (`.exe`, `.bat`, `.cmd` и другие) и jar не видит. Каталог с одним jar либо
-добавьте в `PATH` (шаг 4), либо укажите файл через `PLANTUML_JAR`. Pandoc не
-запускает `.bat` и `.cmd`: если рядом с обёрткой лежит `plantuml.jar`, сборка
-вызывает `java -jar`. Версионное имя `plantuml-1.2026.10.jar` само по `PATH`
+добавьте в `PATH` (шаг 4), либо укажите файл через `PLANTUML_JAR`. Если в `PATH`
+нашлась обёртка `.bat` или `.cmd`, сборщик запускает соседний `plantuml.jar`
+через `java -jar`. Версионное имя `plantuml-1.2026.10.jar` само по `PATH`
 не находится — переименуйте файл в `plantuml.jar` или задайте `PLANTUML_JAR`.
 
 Постоянная переменная на Windows (её подхватывает новый терминал):

@@ -4,13 +4,13 @@ import re
 import zipfile
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from test_helpers import ENCODING, W_T
 
 from gost_builder.profile import Profile, WorkType
 from gost_builder.reference.constants import BODY_FONT_SIZE
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 OUTPUT = "out.docx"
 HALF_POINTS = 2

@@ -34,7 +34,7 @@ def complete(
             work.docs,
             line,
             column,
-            options.pandoc_languages,
+            options.extra_languages,
         )
     source = document.lines[line] if line < len(document.lines) else ""
     links = _links(document, work, line, column)

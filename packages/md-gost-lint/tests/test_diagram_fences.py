@@ -17,3 +17,11 @@ def test_figure_fences(language: str) -> None:
 def test_language_in_caption_is_a_listing() -> None:
     text = '```{.python #lst:a caption="Пример .idef0 в отчёте"}\npass\n```'
     assert parse_document(text)[0].kind == "listing"
+
+
+def test_caption_cannot_override_the_renderer() -> None:
+    source = '```{#fig:a caption="Пример .plot" .plantuml width="6cm"}\nA -> B\n```'
+    block = parse_document(source)[0]
+    assert block.meta["renderer"] == "plantuml"
+    assert block.meta["width"] == "6cm"
+    assert block.meta["closed"]

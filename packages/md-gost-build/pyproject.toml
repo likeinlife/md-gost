@@ -1,7 +1,7 @@
 # md-gost-build — самостоятельный инструмент: собирает .docx по ГОСТ из Markdown.
 # Зависимости также перечислены в корневом pyproject.toml для установки пакета.
 #
-#   uv run --group dev pytest        — тесты (нужны pandoc и plantuml)
+#   uv run --group dev pytest        — тесты (нужны PlantUML)
 #   uv run --group dev pytest -m "not build"   — только быстрые
 #   ruff check . && ruff format .    — стиль и раскладка
 #   pyrefly check                    — типы
@@ -12,7 +12,6 @@ version = "0.1.0"
 description = "Сборка .docx по ГОСТ из директории с Markdown-главами"
 requires-python = ">=3.11"
 dependencies = [
-    "pypandoc==1.17",       # поиск исполняемого файла Pandoc
     "python-docx==1.2.0",   # шаблон и постобработка документа
     "lxml==6.1.3",          # правка XML при добавлении рамки
 ]
@@ -25,10 +24,10 @@ dev = ["pytest==9.2.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "../md-gost-lint"]
 addopts = "-q"
 markers = [
-    "build: требует pandoc и plantuml, собирает настоящий .docx",
+    "build: требует PlantUML, собирает настоящий .docx",
 ]
 
 [tool.ruff]
@@ -47,11 +46,12 @@ allowed-confusables = ["А", "Б", "В", "Г", "Д", "Е", "Ж", "З", "И", "Й
 # В тестах docstring не обязателен, assert разрешён.
 # INP001: каталог tests не является пакетом.
 "tests/**" = ["S101", "D", "INP001", "S603", "S314"]
-# Сборка вызывает pandoc, PlantUML и собственные скрипты с фиксированным argv.
+# Сборка вызывает PlantUML и собственные скрипты с фиксированным argv.
 "gost_builder/lint.py" = ["S603"]
 "gost_builder/render.py" = ["S603"]
 # python-docx отдаёт OOXML только через _element/_p/_tbl, без публичного типа узла.
 "gost_builder/postprocess/**" = ["SLF001", "ANN401"]
+"gost_builder/native/**" = ["SLF001"]
 # Параметры стиля Word передаются в python-docx как нетипизированные поля.
 "gost_builder/reference/formatting.py" = ["ANN401"]
 # Скрипт графика — произвольный пользовательский код, его пространство имён не типизируется.
@@ -69,6 +69,6 @@ project-includes = ["**/*.py"]
 project-excludes = ["**/__pycache__/**", "**/.venv/**"]
 python-version = "3.11"
 # Тесты импортируют conftest по соглашению pytest (rootdir в sys.path).
-search-path = [".", "tests"]
+search-path = [".", "tests", "../md-gost-lint"]
 # python-docx и lxml лежат в .venv этого каталога. Pyrefly находит его сам:
 # bin/python на Unix, Scripts/python.exe на Windows.

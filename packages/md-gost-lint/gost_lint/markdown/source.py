@@ -8,7 +8,7 @@ from typing import Self
 
 from gost_lint.markdown.parser import parse as parse_markdown
 from gost_lint.markdown.prose import ProseMap
-from gost_lint.markdown.refs import LabelSpan, declaration, line_key_spans
+from gost_lint.markdown.refs import LabelSpan, declaration, reference_keys
 from gost_lint.markdown.syntax import source_lines
 from gost_lint.markdown.types import Block
 from gost_lint.paths import relative_path
@@ -48,9 +48,9 @@ class DocumentSource:
 
     def reference_spans(self) -> Iterator[LabelSpan]:
         """Handle reference spans."""
-        for number, line in enumerate(self.lines):
-            for span in line_key_spans(line, number):
-                if self.is_prose_position(number, span.start):
+        for block in self.blocks:
+            for span in reference_keys(block):
+                if self.is_prose_position(span.line, span.start):
                     yield span
 
     def is_prose_position(self, line: int, column: int) -> bool:

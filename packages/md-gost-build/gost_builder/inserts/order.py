@@ -1,4 +1,4 @@
-"""Keep Markdown in one Pandoc run and mark the positions of native Word chapters."""
+"""Collect chapter paths and mark the positions of native Word chapters."""
 
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -7,7 +7,6 @@ from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.frame.sections import word_tag
-from gost_builder.manifest import Manifest
 from gost_builder.ooxml import WORD_NAMESPACE
 
 
@@ -28,10 +27,10 @@ def _marker(index: int) -> Element:
 
 @dataclass
 class ChapterOrder:
-    """Use markers outside Pandoc for inserts before its TOC or after its bibliography."""
+    """Place exterior inserts around the generated contents and bibliography."""
 
     sources: list[Path] = field(default_factory=list)
-    inputs: list[Path] = field(default_factory=list)
+    inputs: list[Path | int] = field(default_factory=list)
     leading: list[int] = field(default_factory=list)
     trailing: list[int] = field(default_factory=list)
 
@@ -40,15 +39,8 @@ class ChapterOrder:
         cls,
         src: Path,
         chapters: list[str],
-        work: Path,
-        manifest: Manifest | None = None,
     ) -> "ChapterOrder":
-        """Write a raw OpenXML placeholder only for inserts between Markdown chapters."""
-        if manifest is not None:
-            # Imported lazily: front_render renders through this module.
-            from gost_builder.front_render import chapters_with_annotation  # noqa: PLC0415
-
-            chapters = chapters_with_annotation(src, manifest, work)
+        """Keep interior inserts as indices, never raw Markdown or user-supplied XML."""
         order = cls()
         for name in chapters:
             path = _chapter_path(src, name)
@@ -57,7 +49,8 @@ class ChapterOrder:
                 indices.append(len(order.sources))
                 order.sources.append(path)
             else:
-                order._flush_markers(work)
+                order.inputs.extend(order.trailing)
+                order.trailing.clear()
                 order.inputs.append(path)
         return order
 
@@ -67,11 +60,3 @@ class ChapterOrder:
             body.insert(offset, _marker(index))
         for index in self.trailing:
             body.insert(len(body) - 1, _marker(index))
-
-    def _flush_markers(self, work: Path) -> None:
-        for index in self.trailing:
-            marker_file = work / f"insert-{index}.md"
-            xml = etree.tostring(_marker(index), encoding="unicode")
-            marker_file.write_text(f"```{{=openxml}}\n{xml}\n```\n", encoding="utf-8")
-            self.inputs.append(marker_file)
-        self.trailing.clear()

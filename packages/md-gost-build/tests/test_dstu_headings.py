@@ -5,7 +5,7 @@ from pathlib import Path
 from types import MappingProxyType
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 
 from gost_builder.profile import Profile, WorkType
 from gost_builder.reference.constants import (
@@ -16,7 +16,7 @@ from gost_builder.reference.constants import (
     DSTU_SINGLE_LINE_PT,
 )
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 OUTPUT = "out.docx"
 STYLES = "word/styles.xml"

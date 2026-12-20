@@ -13,7 +13,15 @@ ATTRIBUTE_TOKEN = re.compile(
     r"""(?P<key>[\w:-]+)\s*=\s*(?P<quote>["'])(?P<value>(?:\\.|(?!(?P=quote))[^\\])*)"""
     r"(?P<close>(?P=quote))?|\.(?P<class>[\w#+-]+)|(?P<end>})|[^\s{}]+",
 )
-FIELD_KEYS = MappingProxyType({"file": SOURCE_KEY, "caption": CAPTION_KEY, "lines": "lines"})
+FIELD_KEYS = MappingProxyType(
+    {
+        "file": SOURCE_KEY,
+        "caption": CAPTION_KEY,
+        "lines": "lines",
+        "width": "width",
+        "height": "height",
+    },
+)
 
 
 def attribute_tokens(source: str, offset: int = 0) -> Iterator[re.Match[str]]:

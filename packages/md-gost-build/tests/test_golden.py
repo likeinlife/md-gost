@@ -8,10 +8,9 @@ import shutil
 from typing import Any
 
 import pytest
-from conftest import needs_pandoc
 from test_helpers import EXAMPLE, GOLDEN, build, snapshot
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 
 @pytest.fixture(scope="module")

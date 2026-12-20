@@ -1,44 +1,48 @@
 """Bibliography citation placement and work-specific checks."""
 
-import re
 from collections.abc import Iterator
 
-from gost_lint.markdown import Document
-from gost_lint.markdown.refs import strip_code
+from gost_lint.markdown import Block, Document
+from gost_lint.markdown.inlines import Inline
 from gost_lint.rules.registry import rule
 from gost_lint.work import Work
 
 FileIssue = Iterator[tuple[int, int, str]]
 WorkIssue = Iterator[tuple[Document, int, int, str]]
-BIB_REF = re.compile(r"\[@bib:[^\]]+\]")
 PROSE_KINDS = ("paragraph", "list")
+PUNCTUATION = (".", "!", "?", ";", ":", "]")
+
+
+def _citations(block: Block) -> Iterator[tuple[Inline, int, int]]:
+    for node, line, column in block.inline_locations("cite"):
+        if node.text.startswith("[@bib:"):
+            yield node, line + 1, column + 1
 
 
 @rule("BIB001", "error", "[@bib:…] не в конце предложения")
 def citation_placement(doc: Document) -> FileIssue:
-    """Handle citation placement."""
+    """Check punctuation after the group, including citations split across lines."""
     for block in doc.of_kind(*PROSE_KINDS):
-        for offset, line in enumerate(block.lines):
-            text = strip_code(line)
-            yield from _placement_issues(block.start + offset, text)
+        for node, line, column in _citations(block):
+            if _has_trailing_prose(block, node):
+                yield (
+                    line,
+                    column,
+                    "ссылка [@bib:…] ставится в конце предложения, непосредственно перед точкой",
+                )
 
 
-def _placement_issues(line: int, text: str) -> FileIssue:
-    for match in BIB_REF.finditer(text):
-        tail = text[match.end() :].lstrip()
-        if tail and not tail.startswith((".", "!", "?", ";", ":")):
-            yield (
-                line,
-                match.start() + 1,
-                "ссылка [@bib:…] ставится в конце предложения, непосредственно перед точкой",
-            )
+def _has_trailing_prose(block: Block, node: Inline) -> bool:
+    rest = block.text[node.end :]
+    tail = rest.partition("\n")[0].lstrip("*").lstrip()
+    return bool(tail) and not tail.startswith(PUNCTUATION)
 
 
 @rule("BIB002", "error", "больше одной ссылки [@bib:…] в абзаце")
 def one_citation_per_paragraph(doc: Document) -> FileIssue:
     """Handle one citation per paragraph."""
     for block in doc.of_kind(*PROSE_KINDS):
-        found = list(BIB_REF.finditer(strip_code(block.text)))
+        found = list(_citations(block))
         if len(found) > 1:
             yield (block.start, 1, f"в абзаце {len(found)} ссылки [@bib:…] — допускается одна")
 

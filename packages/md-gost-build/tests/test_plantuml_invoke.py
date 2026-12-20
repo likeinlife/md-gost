@@ -1,4 +1,4 @@
-"""Wrappers, explicit paths, and the arguments passed to the Lua filter."""
+"""Wrappers, explicit paths, and the arguments passed to PlantUML."""
 
 import os
 import stat
@@ -51,7 +51,7 @@ def test_wrapper_uses_the_jar_beside_it(tmp_path: Path, monkeypatch: pytest.Monk
 def test_wrapper_without_a_jar_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     wrapper = _place(tmp_path, "plantuml.cmd")
     monkeypatch.setattr(_WHICH, _Which(str(wrapper)))
-    with pytest.raises(BuildError, match="Pandoc cannot execute"):
+    with pytest.raises(BuildError, match="unsupported batch wrapper"):
         resolve_plantuml(path=str(tmp_path), environ={})
 
 
@@ -74,7 +74,7 @@ def test_posix_script_is_used_when_which_finds_it(
     assert not launch.prefix
 
 
-def test_environment_keeps_a_path_with_spaces() -> None:
+def test_launch_keeps_a_path_with_spaces() -> None:
     jar = r"K:\user\Apps\Plantuml\plantuml.jar"
     launch = PlantUML(r"C:\Program Files\Java\java.exe", ("-jar", jar))
-    assert launch.environment()["MD2GOST_PLANTUML_PREFIX"] == f"-jar\n{jar}"
+    assert launch.prefix == ("-jar", jar)

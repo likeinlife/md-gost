@@ -1,8 +1,7 @@
-"""Language names from the installed Pandoc, the work, and built-in renderers."""
+"""Language names from the work, and built-in renderers."""
 
 import re
 from collections.abc import Iterator
-from functools import cache
 
 from gost_lint.markdown import Block, Document
 from gost_lint.markdown.fences import FIGURE_CLASSES
@@ -39,26 +38,6 @@ LANGUAGES = (
 )
 BLOCK_KINDS = ("code", "listing", "diagram")
 BOOK_LANGUAGE = re.compile(r"(?:^|[\s{]\.)([\w][\w+#-]*)(?=\s|}|$)")
-
-
-@cache
-def pandoc_languages() -> frozenset[str]:
-    """Handle pandoc languages."""
-    try:
-        import pypandoc
-    except ImportError:
-        return frozenset()
-    try:
-        listing = pypandoc.convert_text(
-            "",
-            to="plain",
-            format="markdown",
-            extra_args=["--list-highlight-languages"],
-            verify_format=False,
-        )
-    except (OSError, RuntimeError):
-        return frozenset()
-    return frozenset(listing.splitlines())
 
 
 def language_names(

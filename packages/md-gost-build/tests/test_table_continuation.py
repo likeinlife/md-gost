@@ -5,7 +5,7 @@ from typing import Any
 
 import dstu_tables_helpers as helpers
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml.ns import qn
@@ -19,7 +19,7 @@ from gost_builder.postprocess.tables.pagination import (
     detect_table_page_breaks,
 )
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 CONTINUATION = "Продолжение таблицы"
 ENDING = "Окончание таблицы"

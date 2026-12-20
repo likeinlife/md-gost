@@ -3,8 +3,8 @@
 `shutil.which("plantuml")` finds a Homebrew script and a Windows
 `plantuml.exe`. It does not find `plantuml.jar`: on Windows the search
 only appends extensions from PATHEXT. A jar on PATH, or PLANTUML_JAR,
-is started as `java -jar`. Pandoc cannot execute a `.bat` or `.cmd`
-wrapper, so a wrapper is accepted only when `plantuml.jar` sits next to it.
+is started as `java -jar`. A Windows batch wrapper is accepted only when
+`plantuml.jar` sits next to it.
 """
 
 import os
@@ -19,7 +19,6 @@ _JAR = "plantuml.jar"
 _ENV_JAR = "PLANTUML_JAR"
 _ENV_BIN = "PLANTUML"
 _WRAPPERS = (".bat", ".cmd")
-_PREFIX_SEP = "\n"
 _NOT_FOUND = (
     "plantuml not found on PATH. "
     "Install the plantuml command, put plantuml.jar on PATH, or set PLANTUML_JAR "
@@ -33,13 +32,6 @@ class PlantUML:
 
     command: str
     prefix: tuple[str, ...] = ()
-
-    def environment(self) -> dict[str, str]:
-        """Variables the Lua filter reads instead of looking up `plantuml` itself."""
-        return {
-            "MD2GOST_PLANTUML": self.command,
-            "MD2GOST_PLANTUML_PREFIX": _PREFIX_SEP.join(self.prefix),
-        }
 
 
 def resolve_plantuml(
@@ -115,7 +107,7 @@ def _jar_for(candidate: Path) -> Path | None:
     sibling = _named_jar(candidate.parent)
     if sibling is None:
         message = (
-            f"found {candidate}, which Pandoc cannot execute. "
+            f"found {candidate}, unsupported batch wrapper. "
             f"Put {_JAR} next to it, or set {_ENV_JAR}."
         )
         raise BuildError(message)

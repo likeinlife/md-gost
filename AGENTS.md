@@ -4,18 +4,17 @@ Guidance for AI agents working in this repository.
 
 ## What this repo is
 
-This is the **md-gost** toolchain: Markdown sources become a GOST-styled
-Microsoft Word `.docx` via Pandoc. The repository holds the command, the
-builder, the linter, the postlinter, the IDEF0 library, editor extensions, and
-one demonstration document.
+This experimental branch of **md-gost** builds GOST-styled Microsoft Word
+`.docx` files directly in Python. The command, builder, linter, postlinter,
+IDEF0 library, editor extensions and example documents live in this repository.
 
 - **Document language:** Russian. Prose, captions, and labels in a document are Russian.
-- **Source format:** Pandoc-flavored Markdown.
+- **Source format:** the Markdown dialect documented in `packages/md-gost-build/README.md`.
 - **Output:** one `.docx` per directory that contains a `book.toml` (Times New Roman
   14pt, 1.5 line spacing, margins 30/10/20/20mm, bordered tables).
 
 A human-facing overview lives in `README.md` (Russian). Install steps for
-Pandoc, PlantUML and Graphviz live in `INSTALL.md`. Contributor checks live in
+the optional PlantUML and Graphviz tools live in `INSTALL.md`. Contributor checks live in
 `CONTRIBUTING.md`. This file covers what an agent needs on top of them.
 
 ## Repository layout
@@ -23,7 +22,7 @@ Pandoc, PlantUML and Graphviz live in `INSTALL.md`. Contributor checks live in
 ```
 .
 ├── README.md                  # repository overview (Russian, for humans)
-├── INSTALL.md                 # Pandoc, PlantUML, Graphviz
+├── INSTALL.md                 # optional PlantUML and Graphviz
 ├── CONTRIBUTING.md            # human contributor checks (Russian)
 ├── CLAUDE.md                  # one line: loads this file
 ├── AGENTS.md
@@ -40,7 +39,7 @@ Pandoc, PlantUML and Graphviz live in `INSTALL.md`. Contributor checks live in
 └── packages/
     ├── md-gost/               # the only command: imports the other packages
     ├── md-gost-build/         # gost_builder (see its README.md)
-    ├── md-gost-lint/          # gost_lint
+    ├── md-gost-lint/          # gost_lint and the shared Markdown parser
     ├── md-gost-postlint/      # gost_docx_lint
     └── idef0/
 ```
@@ -57,34 +56,31 @@ Pass the directory that contains the manifest:
 md-gost build examples/markup/
 ```
 
-One command does everything: lints the sources, renders PlantUML diagrams to PNG,
-generates the GOST `reference.docx`, runs Pandoc with the Lua filter, post-processes
-the `.docx`, and verifies ZIP integrity. Any error — including an undefined
-cross-reference or a lint error — aborts the build with a non-zero exit.
-`md-gost build --no-lint` skips the lint step; use it only to check a build in isolation.
+The builder parses the listed chapters, runs the source checks, resolves
+references and generates a fresh Word document with GOST styles. It renders
+diagrams as PNG or SVG, post-processes the document, checks OOXML, merges
+any supplied Word chapters and verifies ZIP integrity before replacing the
+output. An error leaves the previous output intact.
+`md-gost build --no-lint` skips the source rules only. Use it to check a build
+in isolation. Parsing, reference resolution and OOXML checks still run.
 
-Intermediate artifacts land in that document's `.md-to-gost/` (gitignored). The
-build is idempotent; `reference.docx` is regenerated every run, so stale styles
-cannot accumulate.
+Temporary files live under the document's ignored `.md-to-gost/` directory.
 
-### Toolchain (must be available on PATH)
+### Toolchain
 
-- **Pandoc** 3.9.x
-- **PlantUML** — a `plantuml` command, or `plantuml.jar` on PATH / `PLANTUML_JAR` (needs Java)
-- **Graphviz** (`dot`) for diagrams PlantUML does not lay out itself
-- **python3** ≥ 3.11 (needs `tomllib`)
+- **Python** ≥ 3.11. Neither the builder nor the editor requires Pandoc or pypandoc.
+- **PlantUML** only for PlantUML diagrams. Use a `plantuml` command or a
+  `plantuml.jar` on PATH / `PLANTUML_JAR` (requires Java).
+- **Graphviz** (`dot`) for diagrams PlantUML does not lay out itself.
 
-Install steps for macOS and Windows (Homebrew, winget, Chocolatey, the
-PlantUML jar, `pypandoc.download_pandoc()`) live in the root `INSTALL.md`.
-On Windows `shutil.which("plantuml")` only searches `PATHEXT`,
-so a lone `plantuml.jar` is invisible to it. The build scans PATH for that
-filename and runs `java -jar`. A `.bat` / `.cmd` wrapper is used only when
-`plantuml.jar` sits next to it, because Pandoc cannot execute the wrapper.
+Install steps for macOS and Windows live in the root `INSTALL.md`.
+On Windows the builder also searches PATH for `plantuml.jar`. If it finds a
+`.bat` or `.cmd` wrapper, it looks for a sibling jar and runs it with Java.
 
 Install the command from the repository root with `uv tool install .`, or into
 an existing virtual environment with `uv pip install .`. That install registers
-one script, `md-gost`, plus the packages that script imports. Install Pandoc and
-PlantUML separately. Use `uv tool install '.[plots]'` for plot support.
+one script, `md-gost`, plus the packages that script imports. For plots and
+IDEF0 use `uv tool install '.[plots]'`. The full markup example also uses PlantUML.
 
 `md-gost` does not reimplement the packages. It calls them:
 
@@ -92,9 +88,10 @@ PlantUML separately. Use `uv tool install '.[plots]'` for plot support.
 - `build` — `gost_builder.pipeline.build` in `packages/md-gost-build/`
 - `postlint` — `gost_docx_lint.check` in `packages/md-gost-postlint/`
 
-The builder still runs the linter and the postlinter as separate processes
-(`md_lint.py`, `gost_docx_lint/post_lint.py`). Those runners stay on the
-standard library. Typer lives only in `packages/md-gost/`.
+The builder and source linter share `gost_lint.markdown.Document` objects in
+one process. The postlinter runs separately via `gost_docx_lint/post_lint.py`.
+The standalone source linter and postlinter use the standard library.
+Typer lives only in `packages/md-gost/`.
 
 `packages/md-gost/`, `packages/md-gost-lint/`, `packages/md-gost-build/` and `packages/idef0/`
 each have their own `pyproject.toml`. Dependencies, ruff, pyrefly and pytest
@@ -174,10 +171,13 @@ rules off because it demonstrates markup, not exposition; see the root `mdlint.t
 
 The builder package lives in `packages/md-gost-build/gost_builder/`.
 
-- `pipeline.py` runs the build stages in order. `render.py` invokes Pandoc.
-- `filters/plantuml.lua` transforms the Markdown AST, resolves references and
-  numbers diagrams, captions and bibliography entries.
-- `reference/` defines the Word template. `postprocess/` applies formatting
+- `pipeline.py` runs the build stages. `lint.py` loads the source model and diagnostics.
+- `packages/md-gost-lint/gost_lint/markdown/` owns the shared blocks and inline AST.
+  Keep syntax changes there and cover both editor positions and DOCX output.
+- `render.py` calls `native/analysis.py` for object numbering and references.
+  `native/writer.py` dispatches objects to the Word emitters. The math emitter
+  supports a limited TeX subset and raises a build error for unsupported commands.
+- `reference/` defines the Word styles. `postprocess/` applies formatting
   to the generated document, including table layout in `postprocess/tables/`.
 - `frame/` owns the optional GOST frame, its settings and XML templates.
 

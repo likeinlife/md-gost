@@ -4,13 +4,13 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from test_helpers import MANIFEST
 
 from gost_builder.errors import BuildError
 from gost_builder.plantuml_cmd import resolve_plantuml
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 
 def _plantuml_missing() -> bool:

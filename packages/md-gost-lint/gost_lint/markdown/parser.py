@@ -11,6 +11,7 @@ from gost_lint.markdown.blocks import (
 from gost_lint.markdown.fences import fence_block
 from gost_lint.markdown.grid import START as GRID_START
 from gost_lint.markdown.grid_block import grid_block
+from gost_lint.markdown.paragraphs import paragraph_block
 from gost_lint.markdown.pipe_rows import table_header
 from gost_lint.markdown.sequences import list_end, paragraph_end
 from gost_lint.markdown.types import Block
@@ -29,7 +30,7 @@ def _block_at(lines: list[str], start: int) -> tuple[Block | None, int]:
     if block is not None:
         return block, next_position
     end = paragraph_end(lines, start)
-    return Block("paragraph", number, end, lines[start:end]), end
+    return paragraph_block(lines, start, end), end
 
 
 def _comment_end(lines: list[str], start: int) -> int:

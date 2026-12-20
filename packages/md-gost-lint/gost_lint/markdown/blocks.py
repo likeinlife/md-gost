@@ -2,6 +2,7 @@
 
 import re
 
+from gost_lint.markdown.headings import HeadingSource
 from gost_lint.markdown.metadata import attributes, table_rows
 from gost_lint.markdown.pipe_rows import table_end
 from gost_lint.markdown.syntax import (
@@ -16,20 +17,9 @@ from gost_lint.structural import bare_title
 
 def heading_block(line: str, number: int) -> Block:
     """Handle heading block."""
-    match = re.match(r"^(?P<hashes>#{1,6})\s+(?P<text>.*?)\s*$", line)
-    if match is None:
-        message = "heading line does not match"
-        raise ValueError(message)
-    return Block(
-        "heading",
-        number,
-        number,
-        [line],
-        {
-            "level": len(match.group("hashes")),
-            "title": bare_title(match.group("text")),
-        },
-    )
+    source = HeadingSource.read(line)
+    metadata = {"level": source.level, "title": bare_title(source.text), "heading": source}
+    return Block("heading", number, number, [line], metadata)
 
 
 def marker_block(line: str, number: int, kind: str, match: re.Match[str]) -> Block:

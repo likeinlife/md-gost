@@ -5,13 +5,13 @@ import zipfile
 from types import MappingProxyType
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from test_helpers import W_T
 
 from gost_builder.profile import Profile, WorkType
 from gost_builder.reference.constants import NOTE_FONT_SIZE
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 OUTPUT = "out.docx"
 ENCODING = "utf-8"
@@ -74,5 +74,6 @@ def test_no_profile_keeps_notes_out(work: WorkFactory) -> None:
     )
     parts = _build(work, body, profile=False, page_break=False)
     assert 'w:val="eachPage"' not in parts[DOCUMENT]
+    assert 'w:val="eachSect"' in parts[DOCUMENT]
     tables = re.findall(r"<w:tbl\b.*?</w:tbl>", parts[DOCUMENT], re.DOTALL)
     assert "снаружи" not in next(table for table in tables if "A" in table)

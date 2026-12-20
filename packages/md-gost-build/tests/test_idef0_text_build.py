@@ -4,10 +4,10 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from test_helpers import ENCODING, MANIFEST
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 IMAGE_COUNT = 2
 
 CHAPTER = """# Описание

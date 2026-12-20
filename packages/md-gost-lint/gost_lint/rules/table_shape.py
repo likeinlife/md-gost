@@ -37,7 +37,7 @@ def _pipe_shape_issues(block: Block) -> FileIssue:
 def _row_shape_issues(block: Block, row: list[str], offset: int) -> FileIssue:
     width = len(block.meta["rows"][0])
     if len(row) != width:
-        message = f"в строке {len(row)} ячеек, в заголовке {width} — "
-        yield (block.start + offset, 1, f"{message}pandoc разберёт такую таблицу неверно")
+        message = f"в строке {len(row)} ячеек, в заголовке {width}"
+        yield (block.start + offset, 1, message)
     elif offset and not any(cell.strip() for cell in row):
         yield (block.start + offset, 1, "полностью пустая строка таблицы")

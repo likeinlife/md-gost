@@ -5,14 +5,14 @@ from xml.etree import ElementTree as ET
 
 import dstu_tables_helpers as helpers
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from grid_span_helpers import VALUE_ATTR, W_NS
 from png_helpers import make_png
 
 from gost_builder.postprocess.tables.dstu import ROW_MIN_HEIGHT_TWIPS
 from gost_builder.reference.constants import NOTE_LABEL_SPACING_TWIPS
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 
 def _build(work: WorkFactory, body: str, *, profile: bool = True) -> Path:

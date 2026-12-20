@@ -110,7 +110,7 @@ class Manifest:
 
     @property
     def markdown(self) -> list[str]:
-        """Only the chapters read by Pandoc, preflight and Markdown lint."""
+        """Markdown sources shared by lint and rendering."""
         return [name for name in self.chapters if Path(name).suffix.lower() == ".md"]
 
 

@@ -4,9 +4,9 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 IMAGE_COUNT = 3
 
 CONTEXT_AND_PLOT = """# Проверка

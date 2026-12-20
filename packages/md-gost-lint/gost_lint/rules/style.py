@@ -5,7 +5,6 @@ from collections.abc import Iterator
 
 from gost_lint.markdown import Document
 from gost_lint.markdown.refs import strip_code
-from gost_lint.markdown.syntax import LIST_ITEM
 from gost_lint.profile import Profile
 from gost_lint.rules.registry import rule
 
@@ -55,8 +54,7 @@ def _dstu_repeat_paren(doc: Document, text: str) -> bool:
 def single_item_list(doc: Document) -> FileIssue:
     """Handle single item list."""
     for block in doc.of_kind("list"):
-        numbered_rows = [line for line in block.lines if LIST_ITEM.match(line)]
-        if len(numbered_rows) == 1:
+        if len(block.inlines) == 1:
             yield (
                 block.start,
                 1,

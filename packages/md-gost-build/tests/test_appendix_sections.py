@@ -1,14 +1,14 @@
 """Check mixed page geometry and section boundaries in the final DOCX."""
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from docx import Document
 from docx.document import Document as DocxDocument
 from docx.section import Section
 from test_appendices import APPENDIX_FORMATS
 from test_helpers import MANIFEST
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 EXPECTED_SIZES = (
     (210, 297),
     (297, 210),

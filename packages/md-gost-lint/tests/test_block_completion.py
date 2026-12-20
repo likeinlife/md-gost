@@ -1,14 +1,11 @@
 """Fence openers, language edits and buildable block completions."""
 
-from collections.abc import Iterator
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
 from gost_lint.lsp.completion import complete
 from gost_lint.lsp.completion_types import EditorOptions, Suggestion
-from gost_lint.lsp.fence_languages import pandoc_languages
 from gost_lint.markdown import Document
 from gost_lint.work import Work
 
@@ -104,27 +101,6 @@ class TestBlockTemplates:
         assert choice.filter_text == _choices(MARKER)[LISTING].filter_text
 
 
-class TestPandocLanguages:
-    @pytest.fixture(autouse=True)
-    def uncached(self) -> Iterator[None]:
-        pandoc_languages.cache_clear()
-        yield
-        pandoc_languages.cache_clear()
-
-    def test_cache_installed_languages(self) -> None:
-        with patch("pypandoc.convert_text", return_value="dockerfile\nfreshlang\n") as probe:
-            names = pandoc_languages()
-            assert names == {"dockerfile", "freshlang"}
-            assert pandoc_languages() == names
-            probe.assert_called_once_with(
-                "",
-                to="plain",
-                format="markdown",
-                extra_args=["--list-highlight-languages"],
-                verify_format=False,
-            )
-
-    @pytest.mark.parametrize("error", [OSError("missing pandoc"), RuntimeError("pandoc failed")])
-    def test_fallback(self, error: Exception) -> None:
-        with patch("pypandoc.convert_text", side_effect=error):
-            assert not pandoc_languages()
+@pytest.mark.parametrize("language", ["python", "projectdsl", "plantuml"])
+def test_language_catalog_without_converter(language: str) -> None:
+    assert language in _choices("```◊")

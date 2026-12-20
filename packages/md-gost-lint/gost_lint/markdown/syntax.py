@@ -22,7 +22,8 @@ IMAGE = re.compile(
 )
 LABEL = re.compile(r"#(?P<kind>fig|tbl|lst):(?P<name>[\w-]+)")
 REFERENCE = re.compile(r"\[(?P<body>@[^\]]+)\]")
-REF_KEY = re.compile(r"@(?P<kind>fig|tbl|bib|eq|lst):(?P<name>[\w-]+)")
+# Keep invalid suffixes for diagnostics instead of resolving a valid prefix by accident.
+REF_KEY = re.compile(r"@(?P<kind>fig|tbl|bib|eq|lst):(?P<name>[^\s;,\]]*)")
 INLINE_CODE = re.compile(r"`[^`]*`")
 ATTACHMENT = ("table", "diagram", "image", "formula", "listing")
 PROSE = ("paragraph",)

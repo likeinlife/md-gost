@@ -1,11 +1,10 @@
 from pathlib import Path
 
 import pytest
-from conftest import needs_pandoc
 from image_diagrams_helpers import assert_diagram, build_diagram
 from image_helpers import assert_large_image_fits, build_large_image
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 
 def test_oversized_image_is_scaled_to_page(tmp_path: Path) -> None:

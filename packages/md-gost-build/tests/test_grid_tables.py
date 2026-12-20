@@ -2,14 +2,14 @@ import zipfile
 from xml.etree import ElementTree as ET
 
 import pytest
-from conftest import BuiltFactory, WorkFactory, needs_pandoc
+from conftest import BuiltFactory, WorkFactory
 from grid_helpers import (
     assert_grid_document,
     make_grid_body,
 )
 from grid_span_helpers import assert_grid_cell_spans
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 GRID_TABLE = """+--------------+------------------+---------------------+
 | Этап         | Показатель       | Значение            |

@@ -14,7 +14,7 @@ requires-python = ">=3.11"
 dependencies = []                  # только стандартная библиотека
 
 [dependency-groups]
-dev = ["pytest==9.1.1", "pygls==2.1.1", "pypandoc==1.17"]
+dev = ["pytest==9.1.1", "pygls==2.1.1"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -37,7 +37,7 @@ allowed-confusables = ["А", "Б", "В", "Г", "Д", "Е", "Ж", "З", "И", "Й
 # В тестах docstring не обязателен, assert разрешён.
 # INP001: каталог tests не является пакетом.
 "tests/**" = ["S101", "D", "INP001", "S603"]
-# Импорт сервера и pypandoc отложен: команда и линтер работают без этих пакетов.
+# Импорт сервера отложен: команда и линтер работают без этих пакетов.
 "gost_lint/lsp/cli.py" = ["PLC0415"]
 "gost_lint/lsp/fence_languages.py" = ["PLC0415"]
 # Пакет только реэкспортирует модель документа.

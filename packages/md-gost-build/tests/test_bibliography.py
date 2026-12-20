@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from conftest import BuiltFactory, WorkFactory, needs_pandoc
+from conftest import BuiltFactory, WorkFactory
 from docx import Document
 from lxml.etree import _Element as Element
 from lxml.etree import fromstring
@@ -13,7 +13,7 @@ from test_helpers import MANIFEST as DEFAULT_MANIFEST
 
 from gost_builder.postprocess.numbering import INDENT_TWIPS, MARKER_GAP_TWIPS
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 OUTPUT = "out.docx"
 DOCUMENT_XML = "word/document.xml"
 WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"

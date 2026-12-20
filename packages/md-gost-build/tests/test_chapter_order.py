@@ -3,10 +3,9 @@
 from pathlib import Path
 
 import pytest
-from conftest import needs_pandoc
 from test_helpers import ENCODING, build, snapshot
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 
 def test_manifest_order_is_preserved(tmp_path: Path) -> None:

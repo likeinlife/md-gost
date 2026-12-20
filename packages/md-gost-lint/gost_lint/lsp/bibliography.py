@@ -8,7 +8,7 @@ from lsprotocol import types
 from gost_lint.lsp.bibliography_placement import bibliography_heading
 from gost_lint.lsp.session import Cursor
 from gost_lint.markdown import Document
-from gost_lint.markdown.refs import LabelSpan, line_key_spans
+from gost_lint.markdown.refs import LabelSpan
 
 BARE_KEY = re.compile(r"(?<![\w\\/{#=])(?<!\]\()#(?P<key>bib:[\w-]+)")
 PREFIX = "bib:"
@@ -31,9 +31,15 @@ def citation_at(cursor: Cursor) -> Citation | None:
     if not doc.is_prose_position(point.line, point.character):
         return None
     line = doc.lines[point.line]
-    for span in line_key_spans(line, point.line):
+    for span in doc.reference_spans():
+        if span.line != point.line:
+            continue
         if span.label.startswith(PREFIX) and _on_key(span, point, line):
             return Citation(span.label)
+    return _from_bare(doc, point, line)
+
+
+def _from_bare(doc: Document, point: types.Position, line: str) -> Citation | None:
     for match in BARE_KEY.finditer(line):
         if match.start() <= point.character <= match.end() and doc.is_prose_position(
             point.line,

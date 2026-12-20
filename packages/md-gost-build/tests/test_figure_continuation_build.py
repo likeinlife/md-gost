@@ -6,14 +6,14 @@ from pathlib import Path
 
 import figure_continuation_helpers as helpers
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from docx import Document
 from png_helpers import make_png
 from test_helpers import ENCODING, W_T
 
 from gost_builder.postprocess.figure_continuation import has_layout_page_breaks
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 CONTINUATION = re.compile(r"Рисунок\s+\S+,\s*лист")
 CHAPTER = "# Раздел\n\nСхема на рисунке [@fig:demo].\n\n![Схема](shot.png){#fig:demo}\n\nИтог.\n"

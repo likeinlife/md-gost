@@ -3,14 +3,13 @@
 from pathlib import Path
 
 import pytest
-from conftest import needs_pandoc
 from docx import Document
 from docx.document import Document as DocxDocument
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.text.paragraph import Paragraph
 from test_helpers import ENCODING, build
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 APPENDIX_A = "Приложение А. Модель данных"
 APPENDIX_B = "Приложение Б. Листинг программы"

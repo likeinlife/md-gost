@@ -1,13 +1,11 @@
 """Register workspace notifications and keep diagnostics synchronized."""
 
-import asyncio
 from pathlib import Path
 
 from lsprotocol import types
 from pygls import uris
 
 from gost_lint.lsp import toml_buffers
-from gost_lint.lsp.fence_languages import pandoc_languages
 from gost_lint.lsp.session import GostServer
 
 
@@ -51,7 +49,6 @@ async def initialized(ls: GostServer, _event: types.InitializedParams) -> None:
             options,
         )
         await ls.client_register_capability_async(types.RegistrationParams([registration]))
-    ls.pandoc_languages = await asyncio.to_thread(pandoc_languages)
 
 
 def watched_files(ls: GostServer, _event: types.DidChangeWatchedFilesParams) -> None:

@@ -9,7 +9,7 @@
 |------|------------|
 | `packages/md-gost/` | Команда `md-gost`: lint, format, build, postlint, lsp |
 | `packages/md-gost-build/` | Сборщик Markdown → ГОСТ `.docx` и тесты |
-| `packages/md-gost-lint/` | Линтер исходных `.md` |
+| `packages/md-gost-lint/` | Общий парсер Markdown, линтер, форматтер и LSP |
 | `packages/md-gost-postlint/` | Проверка OOXML готового `.docx` |
 | `packages/idef0/` | Диаграммы IDEF0 |
 | `examples/` | Образцы документов (`markup/`, lab, курсовые, ВКР) |
@@ -22,6 +22,14 @@
 `pyproject.toml`. У остальных пакетов свой `pyproject.toml`, и настройки Ruff,
 Pyrefly и pytest живут там. Рабочие каталоги `.md-to-gost/` и `.venv/`
 добавлены в `.gitignore`.
+
+## Модель документа
+
+Сборщик и линтер работают с общими объектами `gost_lint.markdown.Document`.
+Парсер хранит блоки и дерево разметки внутри них. При изменении синтаксиса
+проверьте как диапазоны текста в редакторе, так и вывод DOCX. За нумерацию
+и разрешение ссылок при сборке отвечает `gost_builder/native/analysis.py`,
+за запись объектов Word — модули в `gost_builder/native/`.
 
 ## Проверки
 
@@ -43,6 +51,10 @@ uvx pyrefly check
 [README](packages/md-gost-build/README.md#проверки-кода).
 
 ## Тесты
+
+Для полного набора тестов сборщика установите [PlantUML и Graphviz](INSTALL.md).
+Проверки генерации Word выполняются без Pandoc. Каждую команду запускайте из корня
+репозитория.
 
 ```bash
 cd packages/md-gost && uv run --group dev pytest

@@ -1,9 +1,4 @@
-"""Labels, cross-references and bibliography.
-
-Some of this the build also checks, but it dies on the first failure and
-without a line number. Here everything is reported at once, before pandoc
-is even started.
-"""
+"""Report all cross-reference errors before rendering the book."""
 
 from collections.abc import Iterator
 

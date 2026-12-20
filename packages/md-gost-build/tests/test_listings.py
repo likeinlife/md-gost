@@ -2,10 +2,10 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from conftest import BuiltFactory, WorkFactory, needs_pandoc
+from conftest import BuiltFactory, WorkFactory
 from test_helpers import W_T
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 STYLE_XML_PREVIEW_LENGTH = 600
 

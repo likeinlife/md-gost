@@ -3,14 +3,14 @@
 import zipfile
 
 import pytest
-from conftest import WorkFactory, needs_pandoc
+from conftest import WorkFactory
 from lxml.etree import _Element as Element
 from lxml.etree import fromstring
 from test_helpers import MANIFEST as DEFAULT_MANIFEST
 
 from gost_builder.postprocess.numbering import INDENT_TWIPS, MARKER_GAP_TWIPS
 
-pytestmark = [needs_pandoc, pytest.mark.build]
+pytestmark = pytest.mark.build
 
 OUTPUT = "out.docx"
 ITEM_COUNT = 6
