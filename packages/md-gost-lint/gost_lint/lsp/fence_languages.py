@@ -3,10 +3,10 @@
 import re
 from collections.abc import Iterator
 
-from gost_lint.markdown import Block, Document
-from gost_lint.markdown.fences import FIGURE_CLASSES
-from gost_lint.markdown.metadata import QUOTED_ATTRIBUTE
-from gost_lint.markdown.syntax import FENCE
+from gost_core.markdown import Block, Document
+from gost_core.markdown.fences import FIGURE_CLASSES
+from gost_core.markdown.metadata import QUOTED_ATTRIBUTE
+from gost_core.markdown.syntax import FENCE
 
 LANGUAGES = (
     "bash",

@@ -6,12 +6,22 @@
 #   ruff check . && ruff format .    — стиль и раскладка
 #   pyrefly check                    — типы
 
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "md-gost-lint"
 version = "0.1.0"
 description = "Линтер Markdown-исходников учебных работ, собираемых в ГОСТ-.docx"
 requires-python = ">=3.11"
-dependencies = []                  # только стандартная библиотека
+dependencies = ["md-gost-core"]
+
+[tool.setuptools]
+packages = ["gost_lint", "gost_lint.rules", "gost_lint.lsp"]
+
+[tool.uv.sources]
+md-gost-core = { path = "../md-gost-core", editable = true }
 
 [dependency-groups]
 dev = ["pytest==9.1.1", "pygls==2.1.1"]
@@ -39,9 +49,6 @@ allowed-confusables = ["А", "Б", "В", "Г", "Д", "Е", "Ж", "З", "И", "Й
 "tests/**" = ["S101", "D", "INP001", "S603"]
 # Импорт сервера отложен: команда и линтер работают без этих пакетов.
 "gost_lint/lsp/cli.py" = ["PLC0415"]
-"gost_lint/lsp/fence_languages.py" = ["PLC0415"]
-# Пакет только реэкспортирует модель документа.
-"gost_lint/markdown/__init__.py" = ["D104"]
 # Значения mdlint.toml приходят из tomllib без статического типа.
 "gost_lint/config_validation.py" = ["ANN401"]
 # Ответ JSON-RPC не имеет статического типа.
@@ -52,4 +59,4 @@ preset = "strict"
 project-includes = ["**/*.py"]
 project-excludes = ["**/__pycache__/**", "tests/fixtures/**"]
 python-version = "3.11"
-search-path = [".", "tests"]
+search-path = [".", "tests", "../md-gost-core"]

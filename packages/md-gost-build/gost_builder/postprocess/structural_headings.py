@@ -4,9 +4,9 @@ from docx.document import Document as DocxDocument
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt
 from docx.text.paragraph import Paragraph
+from gost_core.profile import Profile, WorkType
 
 from gost_builder.postprocess.styles import style_name
-from gost_builder.profile import Profile, WorkType
 from gost_builder.reference import constants
 from gost_builder.structural import PAGE_BREAK_WORK_TYPES, is_dstu_structural_title
 

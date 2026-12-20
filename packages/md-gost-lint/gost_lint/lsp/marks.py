@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from gost_lint.markdown import Document
-from gost_lint.markdown.refs import LabelSpan
+from gost_core.markdown import Document
+from gost_core.markdown.refs import LabelSpan
 
 
 @dataclass(frozen=True)

@@ -4,9 +4,8 @@ from pathlib import Path
 
 import pytest
 from conftest import run_lint
-
-from gost_lint.markdown import Document
-from gost_lint.markdown.metadata import table_rows
+from gost_core.markdown import Document
+from gost_core.markdown.metadata import table_rows
 
 
 def _document(text: str) -> Document:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from gost_lint.markdown.syntax import MATH_DELIM
+from gost_core.markdown.syntax import MATH_DELIM
 
 SYMBOL = re.compile(r"\$([^$]+)\$")
 ORDER_MIN = 2

@@ -2,7 +2,8 @@
 
 from collections.abc import Collection
 
-from gost_lint.bibliography import REQUIRED
+from gost_core.bibliography import REQUIRED
+
 from gost_lint.lsp.completion_templates import Template
 
 DESCRIPTION = "Описание источника"

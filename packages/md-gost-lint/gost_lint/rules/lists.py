@@ -3,13 +3,14 @@
 import re
 from collections.abc import Iterator
 
-from gost_lint.markdown import Block, Document
-from gost_lint.markdown.adjacent_blocks import with_previous
-from gost_lint.markdown.refs import strip_code
-from gost_lint.profile import Profile
+from gost_core.markdown import Block, Document
+from gost_core.markdown.adjacent_blocks import with_previous
+from gost_core.markdown.refs import strip_code
+from gost_core.profile import Profile
+from gost_core.structural import is_resources_title
+
 from gost_lint.rules.list_form import check_entries, list_entries
 from gost_lint.rules.registry import rule
-from gost_lint.structural import is_resources_title
 
 FileIssue = Iterator[tuple[int, int, str]]
 IGNORED = frozenset(("comment", "table_marker", "eq_marker", "eq_unnumbered", "bib_marker"))

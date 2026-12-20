@@ -4,13 +4,13 @@ from docx.document import Document as DocxDocument
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt
 from docx.text.paragraph import Paragraph
+from gost_core.profile import Profile, WorkType
 
 from gost_builder.postprocess.image_paths import drop_machine_paths
 from gost_builder.postprocess.images import center_images, fit_images, has_picture
 from gost_builder.postprocess.sections import format_sections
 from gost_builder.postprocess.structural_headings import format_dstu_headings
 from gost_builder.postprocess.styles import style_name
-from gost_builder.profile import Profile, WorkType
 from gost_builder.reference.captions import FIGURE_LEGEND
 
 

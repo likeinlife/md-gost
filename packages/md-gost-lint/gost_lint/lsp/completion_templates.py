@@ -3,8 +3,9 @@
 import re
 from dataclasses import dataclass
 
+from gost_core.markdown import Document
+
 from gost_lint.lsp.completion_types import Suggestion
-from gost_lint.markdown import Document
 
 TAB_STOP = re.compile(r"\$\{\d+:((?:\\.|[^}])*)\}|\$\d+")
 

@@ -5,13 +5,12 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from gost_lint.config import Chain
-from gost_lint.markdown import Document
-from gost_lint.paths import repository_root
+from gost_core.markdown import Document
+from gost_core.paths import repository_root
+from gost_core.work import Work, find_manifest
+
+from gost_lint.api import lint_work
 from gost_lint.report import Issue
-from gost_lint.rules.registry import load_all as load_rules
-from gost_lint.runner import RuleRun, RuleRunner
-from gost_lint.work import MANIFEST, Work
 
 
 @dataclass(frozen=True)
@@ -21,14 +20,6 @@ class Buffer:
     uri: str
     version: int | None
     document: Document
-
-
-def find_manifest(path: Path) -> Path | None:
-    """Find manifest."""
-    return next(
-        (folder / MANIFEST for folder in path.parents if (folder / MANIFEST).is_file()),
-        None,
-    )
 
 
 def config_root(manifest: Path, folders: tuple[Path, ...]) -> Path:
@@ -54,18 +45,8 @@ class Book:
     work: Work
 
     def lint(self) -> list[Issue]:
-        """Handle lint."""
-        config = Chain(self.root)
-        registered = load_rules()
-        rules = RuleRun(
-            works=[self.work],
-            rules=registered,
-            config=config,
-            root=self.root,
-            selected=set(),
-            ignored=set(),
-        )
-        return RuleRunner(rules).run()
+        """Run the same Markdown checks as the builder on the editor buffers."""
+        return lint_work(self.work, self.root)
 
 
 class Books:

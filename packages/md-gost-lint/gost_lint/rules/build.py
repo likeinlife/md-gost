@@ -2,9 +2,10 @@
 
 from collections.abc import Iterator
 
-from gost_lint.markdown import Document
+from gost_core.markdown import Document
+from gost_core.work import Work
+
 from gost_lint.rules.registry import rule
-from gost_lint.work import Work
 
 FileIssue = Iterator[tuple[int, int, str]]
 # Manifest problems belong to the work, not to a chapter: the report falls

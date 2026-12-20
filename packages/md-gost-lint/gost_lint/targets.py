@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from gost_lint.diagram import is_diagram
-from gost_lint.profile import ManifestError
-from gost_lint.work import Work, find_manifests
+from gost_core.diagram import is_diagram
+from gost_core.profile import ManifestError
+from gost_core.work import Work, find_manifests
 
 
 class Targets:

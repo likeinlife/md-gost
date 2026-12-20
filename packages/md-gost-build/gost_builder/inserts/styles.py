@@ -74,7 +74,7 @@ class ImportedFormatting:
             _remap(reference, self.styles)
         for reference in root.iter(word_tag("numId")):
             _remap(reference, self.numbers)
-        # Exclude inserted headings from Pandoc's TOC field when Word updates it.
+        # Exclude inserted headings from the TOC field when Word updates it.
         for level in root.iter(word_tag("outlineLvl")):
             level.set(WORD_VAL, "9")
         self.theme.apply(root)

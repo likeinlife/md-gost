@@ -4,8 +4,7 @@ from pathlib import Path
 
 import pytest
 from conftest import rules_found, run_lint
-
-from gost_lint.bibliography import missing_fields, parse_entry
+from gost_core.bibliography import missing_fields, parse_entry
 
 UTF8 = "utf-8"
 DSTU = 'profile = "dstu-2026"\nwork_type = "course-paper"\n'
@@ -29,7 +28,7 @@ class TestBibliography:
         assert parse_entry('book about something author="X"') is None
 
     def test_parse_and_missing_web_fields(self) -> None:
-        entry = parse_entry('web title="Pandoc" url="https://pandoc.org"')
+        entry = parse_entry('web title="Python" url="https://python.org"')
         assert entry is not None
         assert entry.kind == "web"
         assert missing_fields(entry) == ("accessed",)
@@ -38,7 +37,7 @@ class TestBibliography:
         body = (
             "# Тема\n\n"
             "См. сайт [@bib:site].\n\n"
-            '<!-- #bib:site web title="Pandoc" url="https://pandoc.org" -->\n'
+            '<!-- #bib:site web title="Python" url="https://python.org" -->\n'
         )
         _, issues = run_lint(_write_work(sandbox, body, profile=True))
         bib = [issue for issue in issues if issue["rule"] == RULE]
@@ -58,7 +57,7 @@ class TestBibliography:
         body = (
             "# Тема\n\n"
             "См. сайт [@bib:site].\n\n"
-            '<!-- #bib:site web title="Pandoc" url="https://pandoc.org" -->\n'
+            '<!-- #bib:site web title="Python" url="https://python.org" -->\n'
         )
         assert RULE not in rules_found(_write_work(sandbox, body, profile=False))
 
@@ -74,7 +73,7 @@ class TestBibliography:
                 'journal="Журнал" year="2024" -->'
             ),
             (
-                '<!-- #bib:site web title="Pandoc" url="https://pandoc.org" '
+                '<!-- #bib:site web title="Python" url="https://python.org" '
                 'accessed="01.02.2024" -->'
             ),
         ],

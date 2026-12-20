@@ -1,0 +1,165 @@
+"""A work: one book.toml manifest plus the chapters it lists.
+
+Labels, citations and section numbering are shared across chapters, so
+cross-file rules need this grouping; a lone .md is linted as a work of one.
+"""
+
+import tomllib
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Self
+
+from gost_core.diagram import is_diagram
+from gost_core.markdown import Block, Document
+from gost_core.paths import relative_path
+from gost_core.profile import MANIFEST, ManifestError, Profile, WorkType, read_choice
+
+PRUNE = (".git", ".venv", ".md-to-gost", "node_modules", "__pycache__")
+DefinitionMap = dict[str, Block]
+DocumentDefinitions = tuple[Document, DefinitionMap]
+DocumentLoader = Callable[[Path, Path], Document | None]
+
+
+def _is_markdown(name: str) -> bool:
+    return Path(name).suffix.lower() == ".md"
+
+
+def load_chapter(path: Path, root: Path) -> Document | None:
+    """Load chapter."""
+    return Document.load(path, root) if path.is_file() else None
+
+
+@dataclass
+class Work:
+    """The chapters and source snapshots that belong to one document."""
+
+    root: Path
+    manifest: Path | None
+    chapters: list[str]
+    docs: list[Document] = field(default_factory=list)
+    toc: bool = True
+    profile: Profile | None = None
+    work_type: WorkType | None = None
+    diagrams: list[Path] = field(default_factory=list)
+    # Paths selected for diagnostics, relative to the configuration root.
+    focus: set[str] = field(default_factory=set)
+
+    @classmethod
+    def from_manifest(
+        cls,
+        manifest: Path,
+        repo_root: Path,
+        only: set[str] | None = None,
+        *,
+        loader: DocumentLoader = load_chapter,
+    ) -> Self:
+        """Read source settings and chapters for the linter or editor."""
+        cfg = tomllib.loads(manifest.read_text(encoding="utf-8"))
+        profile, work_type = read_choice(cfg)
+        work = cls(
+            manifest.parent,
+            manifest,
+            _manifest_chapters(cfg),
+            toc=bool(cfg.get("toc", True)),
+            profile=profile,
+            work_type=work_type,
+        )
+        work.load_chapters(repo_root, loader=loader, only=only)
+        return work
+
+    def load_chapters(
+        self,
+        repo_root: Path,
+        *,
+        loader: DocumentLoader = load_chapter,
+        only: set[str] | None = None,
+    ) -> None:
+        """Load Markdown in manifest order, sharing one tree per source path."""
+        paths = [self.root / name for name in self.chapters if _is_markdown(name)]
+        sources = {path: loader(path, repo_root) for path in dict.fromkeys(paths)}
+        self.docs = [doc for path in paths if (doc := sources[path]) is not None]
+        for chapter in self.docs:
+            chapter.profile = self.profile
+            chapter.work_type = self.work_type
+        self.focus = {document.rel for document in self.docs} if only is None else only
+
+    @classmethod
+    def from_file(cls, path: Path, repo_root: Path) -> Self:
+        """Lint a single file — with its work's context when there is one."""
+        manifest = find_manifest(path, repo_root)
+        if manifest is None:
+            doc = Document.load(path, repo_root)
+            return cls(
+                path.parent,
+                None,
+                [path.name],
+                [doc],
+                focus={doc.rel},
+            )
+        relative = relative_path(path, repo_root)
+        work = cls.from_manifest(manifest, repo_root, only={relative})
+        if relative not in {document.rel for document in work.docs}:
+            target = Document.load(path, repo_root)
+            target.profile = work.profile
+            target.work_type = work.work_type
+            work.docs.append(target)
+        return work
+
+    @classmethod
+    def from_diagram(cls, path: Path, repo_root: Path) -> Self:
+        """Build a work from a diagram file and its include chain."""
+        manifest = find_manifest(path, repo_root)
+        root = manifest.parent if manifest else path.parent
+        return cls(root, None, [], diagrams=[path])
+
+    def diagram_sources(self) -> list[Path]:
+        """Diagram files to follow: named as targets, or linked from a chapter."""
+        found: list[Path] = [path for path in self.diagrams if path.exists()]
+        for doc in self.docs:
+            for block in doc.of_kind("image"):
+                src = block.meta.get("src", "")
+                if src and is_diagram(src) and (self.root / src).exists():
+                    found.append(self.root / src)
+        return found
+
+    def is_lab(self) -> bool:
+        """One chapter, no table of contents — the shape every lab here has."""
+        chapters = list(filter(_is_markdown, self.chapters))
+        return len(chapters) == 1 and not self.toc
+
+    def definitions(self) -> list[DocumentDefinitions]:
+        """Handle definitions."""
+        return [(doc, dict(doc.definitions())) for doc in self.docs]
+
+
+def find_manifest(path: Path, boundary: Path | None = None) -> Path | None:
+    """Find the nearest manifest above a file, including the boundary directory."""
+    for directory in path.parents:
+        manifest = directory / MANIFEST
+        if manifest.is_file():
+            return manifest
+        if directory == boundary:
+            break
+    return None
+
+
+def find_manifests(directory: Path) -> list[Path]:
+    """Find manifests."""
+    found: list[Path] = []
+    for path in sorted(directory.rglob(MANIFEST)):
+        if any(part in PRUNE for part in path.parts):
+            continue
+        found.append(path)
+    return found
+
+
+def _manifest_chapters(config: dict[str, Any]) -> list[str]:
+    chapters = config.get("chapters")
+    if not isinstance(chapters, list) or not chapters:
+        message = "chapters в book.toml должен содержать непустой список путей к главам"
+        raise ManifestError(message)
+    if not all(isinstance(chapter, str) and chapter for chapter in chapters):
+        message = "каждый путь в chapters должен быть непустой строкой"
+        raise ManifestError(message)
+    return chapters

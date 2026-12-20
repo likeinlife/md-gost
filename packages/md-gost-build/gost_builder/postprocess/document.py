@@ -1,9 +1,10 @@
-"""Run the OOXML formatting passes on the document produced by Pandoc."""
+"""Run the OOXML formatting passes on the generated document."""
 
 import sys
 from pathlib import Path
 
 from docx import Document, document
+from gost_core.profile import Profile, WorkType
 
 from gost_builder.postprocess.caption_checks import check_table_captions
 from gost_builder.postprocess.dashes import replace_emdash
@@ -18,7 +19,6 @@ from gost_builder.postprocess.spacing import (
 )
 from gost_builder.postprocess.tables.formatting import fix_table_borders
 from gost_builder.postprocess.tables.formulas import format_formula_tables
-from gost_builder.profile import Profile, WorkType
 
 
 def _apply_content_passes(doc: document.Document, *, profile: Profile | None) -> None:

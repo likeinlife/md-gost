@@ -44,7 +44,7 @@ def test_cli_filters_fixes_and_keeps_line_endings(tmp_path: Path) -> None:
         "Table : текст",
     ],
 )
-def test_pandoc_markup_spacing(source: str) -> None:
+def test_markdown_markup_spacing(source: str) -> None:
     assert autofix(source) == source
 
 

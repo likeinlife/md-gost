@@ -1,6 +1,5 @@
 """Compose lint, format, build, postlint, and lsp into one command."""
 
-import subprocess
 import sys
 from pathlib import Path
 from typing import Annotated, Literal
@@ -10,11 +9,11 @@ import typer
 from gost_builder.errors import BuildError
 from gost_builder.pipeline import build as assemble
 from gost_builder.postprocess.tables.continue_cmd import continue_tables_docx
+from gost_core.profile import ManifestError
 from gost_docx_lint import check as check_docx
 from gost_lint.cli import FIXABLE, PATHS_HELP, USAGE_ERROR, LintRequest, run_lint
 from gost_lint.format_run import Session
 from gost_lint.lsp.cli import main as start_lsp
-from gost_lint.profile import ManifestError
 
 Report = Literal["text", "json"]
 HELP_NAMES = ("-h", "--help")
@@ -120,7 +119,7 @@ def build(
     """Собрать ГОСТ-.docx из Markdown."""
     try:
         assemble(directory, lint_enabled=not no_lint)
-    except (BuildError, subprocess.CalledProcessError) as exc:
+    except BuildError as exc:
         sys.stderr.write(f"md-gost: {exc}\n")
         raise typer.Exit(1) from exc
 

@@ -3,13 +3,14 @@
 from collections.abc import Iterator
 from pathlib import Path
 
+from gost_core.markdown import Document
+
 from gost_lint.lsp.completion_files import file_names
 from gost_lint.lsp.completion_types import Suggestion
 from gost_lint.lsp.listing_attributes import FileAttribute, file_attribute
 from gost_lint.lsp.path_matching import matching_names
-from gost_lint.markdown import Document
 
-# Pandoc language names and the common filename endings for their source files.
+# Listing language names and the common filename endings for their source files.
 LANGUAGE_FILES = (
     (("python", "py", "python3"), (".py", ".pyi", ".pyw")),
     (("javascript", "js"), (".js", ".mjs", ".cjs", ".jsx")),

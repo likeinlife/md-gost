@@ -1,6 +1,5 @@
 """Command-line interface for the document builder."""
 
-import subprocess
 import sys
 from pathlib import Path
 
@@ -16,5 +15,5 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit("usage: md-gost build [--no-lint] <directory-with-markdown>")
     try:
         build(Path(paths[0]), lint_enabled="--no-lint" not in arguments)
-    except (BuildError, subprocess.CalledProcessError) as exc:
+    except BuildError as exc:
         sys.exit(f"md-gost: {exc}")

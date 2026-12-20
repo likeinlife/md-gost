@@ -4,11 +4,12 @@ import re
 from collections.abc import Iterator
 from types import MappingProxyType
 
-from gost_lint.markdown import Document
-from gost_lint.markdown.refs import LabelSpan
-from gost_lint.profile import Profile
+from gost_core.markdown import Document
+from gost_core.markdown.refs import LabelSpan
+from gost_core.profile import Profile
+from gost_core.work import Work
+
 from gost_lint.rules.registry import WORK_SCOPE, rule
-from gost_lint.work import Work
 
 WorkIssue = Iterator[tuple[Document, int, int, str]]
 SHORT_BEFORE = re.compile(r"(?P<form>(?:на\s+)?(?:рис\.|табл\.))\s*\[@$", re.IGNORECASE)

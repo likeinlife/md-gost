@@ -3,9 +3,10 @@
 import re
 from collections.abc import Iterator
 
-from gost_lint.markdown import Document
-from gost_lint.markdown.refs import strip_code
-from gost_lint.profile import Profile
+from gost_core.markdown import Document
+from gost_core.markdown.refs import strip_code
+from gost_core.profile import Profile
+
 from gost_lint.rules.registry import rule
 
 FileIssue = Iterator[tuple[int, int, str]]

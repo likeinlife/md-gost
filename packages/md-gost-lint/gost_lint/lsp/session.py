@@ -4,16 +4,16 @@ import asyncio
 from dataclasses import dataclass
 from pathlib import Path
 
+from gost_core import Document, find_manifest
 from lsprotocol import types
 from pygls import uris
 from pygls.lsp.server import LanguageServer
 from pygls.workspace import Workspace
 from pygls.workspace.position_codec import PositionCodec
 
-from gost_lint.lsp.books import Book, Books, Buffer, config_root, find_manifest
+from gost_lint.lsp.books import Book, Books, Buffer, config_root
 from gost_lint.lsp.completion_files import warm_file_catalog
 from gost_lint.lsp.diagnostics import LintReports, reports_for
-from gost_lint.markdown import Document
 
 DEBOUNCE_SECONDS = 0.15
 

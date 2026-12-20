@@ -3,8 +3,9 @@
 import re
 from collections.abc import Iterator
 
-from gost_lint.markdown import Document
-from gost_lint.markdown.format_scope import FormatScope
+from gost_core.markdown import Document
+from gost_core.markdown.format_scope import FormatScope
+
 from gost_lint.repairs import Repair
 
 EXTRA_SPACE = "TYPO003"
@@ -12,7 +13,7 @@ WHITESPACE = "TYPO005"
 WHITESPACE_RULES = (EXTRA_SPACE, WHITESPACE)
 GAP = re.compile(r"[ \t]+")
 PUNCTUATION = re.compile(r"[,;:!?](?=\s|$)")
-# Padding after Pandoc list markers changes list nesting and can introduce code.
+# Padding after Markdown list markers changes list nesting and can introduce code.
 ORDINAL = r"(?:[0-9]+|[a-zA-Z]|[ivxlcdmIVXLCDM]+|#|@[\w-]*)"
 MARKER = rf"(?:[-+*:~]|#{{1,6}}|>+|\(?{ORDINAL}[.)]|\[[ xX]\])"
 MARKED_PREFIX = re.compile(rf"^[ \t]*(?:{MARKER}[ \t]+)+")

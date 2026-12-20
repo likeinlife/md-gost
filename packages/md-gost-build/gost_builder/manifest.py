@@ -6,6 +6,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NoReturn
 
+from gost_core import Work
+from gost_core.profile import MANIFEST, Profile, Setting, WorkType
+
 from gost_builder.errors import BuildError
 from gost_builder.front import NAMED_ITEM_DEPTH, VKR_TYPES, Front, read_front
 from gost_builder.object_numbering import (
@@ -13,10 +16,9 @@ from gost_builder.object_numbering import (
     read_object_numbering,
     require_dstu_for_section,
 )
-from gost_builder.profile import Profile, Setting, WorkType, read_choice
+from gost_builder.profile import read_choice
 
 DESCRIPTION = "description"
-MANIFEST = "book.toml"
 PAGE_NUMBER_PLACEHOLDER = "{page}"
 PAGE_NUMBER_PATTERN = r"^[^{}\x00-\x1f\ufffe\uffff]*\{page\}[^{}\x00-\x1f\ufffe\uffff]*$"
 MIN_TOC_DEPTH = 1
@@ -108,10 +110,18 @@ class Manifest:
             )
             raise BuildError(message)
 
-    @property
-    def markdown(self) -> list[str]:
-        """Markdown sources shared by lint and rendering."""
-        return [name for name in self.chapters if Path(name).suffix.lower() == ".md"]
+    def read_work(self, src: Path, root: Path) -> Work:
+        """Load chapters using the settings already validated for this build."""
+        work = Work(
+            src,
+            src / MANIFEST,
+            self.chapters,
+            toc=self.toc,
+            profile=self.profile,
+            work_type=self.work_type,
+        )
+        work.load_chapters(root)
+        return work
 
 
 def _fail(text: str) -> NoReturn:

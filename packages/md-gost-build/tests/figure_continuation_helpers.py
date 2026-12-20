@@ -4,9 +4,9 @@ from docx import Document
 from docx.document import Document as DocxDocument
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import parse_xml
+from gost_core.profile import Profile, WorkType
 
 from gost_builder.postprocess.figure_legends import IMAGE_CAPTION
-from gost_builder.profile import Profile, WorkType
 
 CAPTION_BODY = "Рисунок 1 – Схема"
 CAPTION_APPENDIX = "Рисунок А.1 – Модель"

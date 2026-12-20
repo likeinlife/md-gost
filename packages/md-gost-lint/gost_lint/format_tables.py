@@ -1,0 +1,54 @@
+"""Align Markdown table cells while preserving column markers and grid spans."""
+
+from collections.abc import Iterable
+
+from gost_core.markdown.pipe_rows import AMBIGUOUS, SEPARATOR
+from gost_core.markdown.types import Block
+
+from gost_lint.format_grid import format_grid
+from gost_lint.table_widths import column_width, pad_field, wide_table
+
+
+def format_table(block: Block) -> list[str]:
+    """Format table."""
+    if "grid" in block.meta:
+        return format_grid(block)
+    rows: list[list[str]] = block.meta.get("rows", [])
+    if not _regular_table(rows) or any(map(_ambiguous_row, block.lines)):
+        return block.lines
+    return _align(rows, block.lines)
+
+
+def _align(rows: list[list[str]], source: list[str]) -> list[str]:
+    indent = _indentation(source[0])
+    widths = list(map(column_width, zip(*rows, strict=True)))
+    aligned = [_render(indent, map(pad_field, row, widths)) for row in rows]
+    # Keep the table on the same side of the width threshold after padding.
+    wide = wide_table(source)
+    if wide_table(aligned) == wide:
+        return aligned
+    compact = [_render(indent, row) for row in rows]
+    return compact if wide_table(compact) == wide else source
+
+
+def _regular_table(rows: list[list[str]]) -> bool:
+    header_and_divider = 2
+    if len(rows) < header_and_divider:
+        return False
+    divider = rows[1]
+    count = len(divider)
+    rectangular = all(len(row) == count for row in rows)
+    return rectangular and all(map(SEPARATOR.fullmatch, divider))
+
+
+def _ambiguous_row(line: str) -> bool:
+    return "\t" in line or AMBIGUOUS.search(line) is not None
+
+
+def _render(indent: str, fields: Iterable[str]) -> str:
+    body = " | ".join(fields)
+    return f"{indent}| {body} |"
+
+
+def _indentation(line: str) -> str:
+    return " " * (len(line) - len(line.lstrip(" ")))

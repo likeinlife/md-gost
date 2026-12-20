@@ -7,14 +7,15 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from gost_lint.markdown import Document
-from gost_lint.markdown.refs import reference_keys, strip_code
-from gost_lint.profile import Profile, WorkType
+from gost_core.markdown import Document
+from gost_core.markdown.refs import reference_keys, strip_code
+from gost_core.profile import Profile, WorkType
+
 from gost_lint.rules.registry import ERROR_LEVEL, WORK_SCOPE, rule
 
 if TYPE_CHECKING:
-    from gost_lint.markdown import Block
-    from gost_lint.work import Work
+    from gost_core.markdown import Block
+    from gost_core.work import Work
 
 WorkIssue = Iterator[tuple[Document | Path, int, int, str]]
 FileIssue = Iterator[tuple[int, int, str]]

@@ -1,4 +1,4 @@
-"""Inspect paragraph styles assigned by Pandoc."""
+"""Inspect Word paragraph styles."""
 
 from docx.text.paragraph import Paragraph
 

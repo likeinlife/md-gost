@@ -2,12 +2,13 @@
 
 import re
 
+from gost_core.markdown import Document
+
 from gost_lint.lsp.bibliography_templates import TEMPLATES as BIBLIOGRAPHY_TEMPLATES
 from gost_lint.lsp.completion_block_templates import TEMPLATES as BLOCK_TEMPLATES
 from gost_lint.lsp.completion_tables import TABLE
 from gost_lint.lsp.completion_templates import Template
 from gost_lint.lsp.completion_types import Suggestion
-from gost_lint.markdown import Document
 
 FIGURE = Template(
     "Рисунок",

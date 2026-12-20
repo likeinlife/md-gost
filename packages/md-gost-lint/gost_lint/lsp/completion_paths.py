@@ -6,10 +6,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote, unquote
 
+from gost_core.markdown import Document
+
 from gost_lint.lsp.completion_files import file_names
 from gost_lint.lsp.completion_types import Suggestion
 from gost_lint.lsp.path_matching import matching_names
-from gost_lint.markdown import Document
 
 OPENER = r"(?<![!\\])(?P<image>!)?\[(?:\\.|[^\[\]\\]|\[[^\[\]]*\])*\]\("
 PATH_TEXT = r"[^()<>#:?\"'\\]*"

@@ -1,8 +1,8 @@
-"""Configure all document styles for a Pandoc reference document."""
+"""Configure Word styles for the selected document profile."""
 
 from docx.document import Document as DocxDocument
+from gost_core.profile import Profile
 
-from gost_builder.profile import Profile
 from gost_builder.reference.captions import apply_caption_styles
 from gost_builder.reference.formulas import apply_formula_styles
 from gost_builder.reference.heading_props import enable_auto_hyphenation

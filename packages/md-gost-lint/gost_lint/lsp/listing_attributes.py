@@ -1,11 +1,11 @@
-"""Find an editable Pandoc listing file attribute on the opening fence."""
+"""Find an editable listing file attribute on the opening fence."""
 
 import re
 from dataclasses import dataclass
 
-from gost_lint.markdown import Document
-from gost_lint.markdown.metadata import attribute_tokens
-from gost_lint.markdown.syntax import FENCE
+from gost_core.markdown import Document
+from gost_core.markdown.metadata import attribute_tokens
+from gost_core.markdown.syntax import FENCE
 
 OPEN = re.compile(r"\s*\{")
 

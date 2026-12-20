@@ -31,8 +31,9 @@ packages = [
     "gost_builder.postprocess",
     "gost_builder.postprocess.tables",
     "gost_builder.idef0",
+    "gost_core",
+    "gost_core.markdown",
     "gost_lint",
-    "gost_lint.markdown",
     "gost_lint.rules",
     "gost_lint.lsp",
     "gost_docx_lint",
@@ -41,6 +42,7 @@ packages = [
 
 [tool.setuptools.package-dir]
 gost_builder = "packages/md-gost-build/gost_builder"
+gost_core = "packages/md-gost-core/gost_core"
 gost_lint = "packages/md-gost-lint/gost_lint"
 gost_docx_lint = "packages/md-gost-postlint/gost_docx_lint"
 md_gost = "packages/md-gost/md_gost"
@@ -55,6 +57,7 @@ gost_builder = ["frame/templates/*.xml"]
 python = ".venv"
 root = [
     "packages/md-gost",
+    "packages/md-gost-core",
     "packages/md-gost-lint",
     "packages/md-gost-build",
     "packages/md-gost-postlint",

@@ -4,13 +4,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-from gost_lint.markdown import Document
+from gost_core import MANIFEST, Document, repository_root
 
 from gost_builder import front_render, lint, validation
 from gost_builder.frame.document import add_frame
 from gost_builder.inserts.document import insert_documents
 from gost_builder.inserts.order import ChapterOrder
-from gost_builder.manifest import MANIFEST, Manifest, load_manifest
+from gost_builder.manifest import Manifest, load_manifest
 from gost_builder.postprocess.document import postprocess
 from gost_builder.postprocess.page_numbers import add_page_numbers
 from gost_builder.render import render
@@ -25,6 +25,7 @@ def build(src: Path, *, lint_enabled: bool = True) -> Path:
         staged = Path(staging) / "document.docx"
         _build_staged(src, manifest, staged, lint_enabled=lint_enabled)
         validation.verify_output(staged)
+        lint.lint_docx(staged)
         staged.replace(output)
     sys.stdout.write(f"==> Done: {output}\n")
     return output
@@ -37,7 +38,11 @@ def _staging_directory(src: Path) -> tempfile.TemporaryDirectory[str]:
 
 
 def _build_staged(src: Path, manifest: Manifest, staged: Path, *, lint_enabled: bool) -> None:
-    documents = lint.read_documents(src, lint_enabled=lint_enabled) if manifest.markdown else {}
+    root = repository_root(src) or src
+    book = manifest.read_work(src, root)
+    if book.docs and lint_enabled:
+        lint.lint_markdown(book, root)
+    documents = {doc.path: doc for doc in book.docs}
     chapters = front_render.chapters_with_annotation(src, manifest, staged.parent, documents)
     order = ChapterOrder.prepare(src, chapters)
     if order.inputs:
@@ -67,4 +72,3 @@ def _generate(
         add_frame(output, src / MANIFEST, continuous=bool(order.sources))
     if manifest.page_numbers:
         add_page_numbers(output, setting=manifest.page_numbers, framed=manifest.frame)
-    lint.lint_docx(output)

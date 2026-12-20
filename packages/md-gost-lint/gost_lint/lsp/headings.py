@@ -2,9 +2,10 @@
 
 from collections.abc import Iterator
 
+from gost_core.markdown import Block, Document
+from gost_core.markdown.refs import LabelSpan
+
 from gost_lint.lsp.marks import Declaration, Mark
-from gost_lint.markdown import Block, Document
-from gost_lint.markdown.refs import LabelSpan
 
 
 def headings(documents: list[Document]) -> Iterator[Declaration]:

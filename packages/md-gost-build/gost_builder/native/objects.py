@@ -6,11 +6,12 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from types import MappingProxyType
 
-from gost_lint.markdown import Block
-from gost_lint.markdown.inlines import Inline
+from gost_core.markdown import Block
+from gost_core.markdown.inlines import Inline
+from gost_core.profile import Profile
 
 from gost_builder.errors import BuildError
-from gost_builder.manifest import Manifest, ObjectNumbering, Profile
+from gost_builder.manifest import Manifest, ObjectNumbering
 from gost_builder.native.chapters import Heading
 from gost_builder.native.references import Index
 

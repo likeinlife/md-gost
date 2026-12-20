@@ -56,9 +56,22 @@ wheels = [
 ]
 
 [[package]]
+name = "md-gost-core"
+version = "0.1.0"
+source = { editable = "../md-gost-core" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = "==9.2.0" }]
+
+[[package]]
 name = "md-gost-lint"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
+dependencies = [
+    { name = "md-gost-core" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -67,6 +80,7 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "md-gost-core", editable = "../md-gost-core" }]
 
 [package.metadata.requires-dev]
 dev = [

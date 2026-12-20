@@ -2,7 +2,8 @@
 
 from collections.abc import Iterator
 
-from gost_lint.markdown import Block, Document
+from gost_core.markdown import Block, Document
+
 from gost_lint.rules.registry import rule
 
 FileIssue = Iterator[tuple[int, int, str]]

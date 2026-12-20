@@ -1,7 +1,6 @@
 """Shared helpers for the md-lint suite.
 
-The linter is exercised through its CLI: that is the contract users and the
-build rely on, and it is fast enough (no venv, no pandoc) to do it per test.
+CLI tests exercise the interface used by authors and the builder.
 Unit tests import gost_lint directly where a rule is easier to pin down that way.
 """
 

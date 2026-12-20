@@ -51,7 +51,7 @@ paths:
 
 Неизвестный ключ верхнего уровня сборщик игнорирует; схема редактора его
 пометит. После смены полей `Manifest` / defaults рамки в коде обновляют схему:
-`python packages/md-gost-build/generate_book_schema.py`.
+`uv run python packages/md-gost-build/generate_book_schema.py`.
 
 ### Пример без профиля
 

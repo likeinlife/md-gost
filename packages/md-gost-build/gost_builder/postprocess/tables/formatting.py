@@ -2,6 +2,7 @@
 
 from docx.document import Document as DocxDocument
 from docx.table import Table
+from gost_core.profile import Profile
 
 from gost_builder.postprocess.tables.dstu import apply_dstu_table_look
 from gost_builder.postprocess.tables.kinds import is_formula_table
@@ -11,7 +12,6 @@ from gost_builder.postprocess.tables.properties import (
     table_borders,
 )
 from gost_builder.postprocess.tables.rows import format_table_rows
-from gost_builder.profile import Profile
 
 
 def _format_data_table(table: Table, *, profile: Profile | None) -> None:

@@ -3,8 +3,9 @@
 import re
 from collections.abc import Iterator
 
+from gost_core.markdown import Document
+
 from gost_lint.dstu_text import explanation, header_row, is_dstu, prose_lines
-from gost_lint.markdown import Document
 from gost_lint.rules.registry import rule
 
 FileIssue = Iterator[tuple[int, int, str]]

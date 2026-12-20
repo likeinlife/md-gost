@@ -3,11 +3,11 @@
 from pathlib import Path
 
 import pytest
+from gost_core.markdown import Document
 
 from gost_lint.lsp.completion_listing_paths import listing_path_suggestions
 from gost_lint.lsp.completion_paths import path_suggestions
 from gost_lint.lsp.completion_types import Suggestion
-from gost_lint.markdown import Document
 from gost_lint.rules.attachments import listing_range_without_file
 
 CURSOR = "◊"

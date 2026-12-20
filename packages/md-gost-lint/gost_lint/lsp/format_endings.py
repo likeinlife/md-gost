@@ -2,10 +2,9 @@
 
 import re
 
+from gost_core.markdown import Document
 from lsprotocol import types
 from pygls.workspace.position_codec import PositionCodec
-
-from gost_lint.markdown import Document
 
 LINE_BREAK = re.compile(r"\r\n|\r|\n")
 

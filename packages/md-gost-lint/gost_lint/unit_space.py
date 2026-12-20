@@ -3,8 +3,9 @@
 import re
 from collections.abc import Iterator
 
-from gost_lint.markdown import Document
-from gost_lint.profile import Profile
+from gost_core.markdown import Document
+from gost_core.profile import Profile
+
 from gost_lint.repairs import Repair
 from gost_lint.unit_names import NBSP, NUMBER, UNIT_RE
 

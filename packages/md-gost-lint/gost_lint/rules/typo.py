@@ -3,8 +3,9 @@
 import re
 from collections.abc import Iterator
 
-from gost_lint.markdown import Document
-from gost_lint.markdown.refs import strip_code
+from gost_core.markdown import Document
+from gost_core.markdown.refs import strip_code
+
 from gost_lint.rules.registry import rule
 from gost_lint.spacing import EXTRA_SPACE, spaces
 from gost_lint.typography import SKIP_KINDS, hyphen_repairs, quote_issues
@@ -64,8 +65,8 @@ def homoglyphs(doc: Document) -> FileIssue:
 def dash_at_line_start(doc: Document) -> FileIssue:
     """Тире в начале строки — почти всегда список, набранный не тем знаком.
 
-    Pandoc маркером его не считает: пункты склеиваются в один абзац и теряют
-    отступы. Маркер списка — дефис, на тире его заменит сама сборка.
+    Строки с тире парсер объединяет в один абзац без отступов. Маркер
+    списка — дефис, на тире его заменит сама сборка.
     """
     for block in doc.of_kind("paragraph"):
         for offset, line in enumerate(block.lines):

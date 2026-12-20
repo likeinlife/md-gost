@@ -5,9 +5,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from gost_core.markdown import Document
+
 from gost_lint.cli import USAGE_ERROR, CommandContext
 from gost_lint.formatter import format_text
-from gost_lint.markdown import Document
 
 PREFIX = "md-gost"
 

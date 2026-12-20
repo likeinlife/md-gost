@@ -13,7 +13,7 @@ FIGURE_LEGEND = "GOSTFigureLegend"
 
 
 def apply_caption_styles(styles: object, normal: object) -> None:
-    """Use the body font size for both Pandoc and GOST captions."""
+    """Use the body font size for both built-in and GOST captions."""
     for name in ("Table Caption", "Image Caption", "Caption"):
         style = find_style(styles, name)
         if style is not None:

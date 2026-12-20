@@ -4,8 +4,8 @@ import sys
 from dataclasses import dataclass, field
 from typing import NoReturn
 
-from gost_lint.markdown import Block, Document
-from gost_lint.markdown.inlines import Inline
+from gost_core.markdown import Block, Document
+from gost_core.markdown.inlines import Inline
 
 from gost_builder.errors import BuildError
 from gost_builder.native.bibliography import entry

@@ -46,7 +46,7 @@ jobs:
           echo "::group::ruff format"
           uvx "ruff==${RUFF_VERSION}" format --check . || status=1
           echo "::endgroup::"
-          for package in packages/md-gost packages/md-gost-lint packages/md-gost-build packages/idef0; do
+          for package in packages/md-gost packages/md-gost-core packages/md-gost-lint packages/md-gost-build packages/md-gost-postlint packages/idef0; do
             echo "::group::wemake-python-styleguide ($package)"
             if ! uvx --from flake8 --with "wemake-python-styleguide==${WPS_VERSION}" flake8 --config="$package/setup.cfg" "$package"; then
               status=1
@@ -58,7 +58,7 @@ jobs:
       - name: Pyrefly
         run: |
           status=0
-          for package in packages/md-gost packages/md-gost-lint packages/md-gost-build packages/idef0; do
+          for package in packages/md-gost packages/md-gost-core packages/md-gost-lint packages/md-gost-build packages/md-gost-postlint packages/idef0; do
             echo "::group::$package"
             if ! (
               cd "$package" &&

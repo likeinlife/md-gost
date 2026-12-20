@@ -1,4 +1,4 @@
-"""Recognize formula tables from the styles assigned by the Pandoc filter."""
+"""Recognize formula tables from their paragraph styles."""
 
 from docx.table import Table
 

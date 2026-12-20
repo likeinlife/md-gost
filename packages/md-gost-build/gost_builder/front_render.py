@@ -3,7 +3,7 @@
 from dataclasses import replace
 from pathlib import Path
 
-from gost_lint.markdown import Document
+from gost_core.markdown import Document
 
 from gost_builder.front import MARKDOWN, Front
 from gost_builder.inserts.order import ChapterOrder

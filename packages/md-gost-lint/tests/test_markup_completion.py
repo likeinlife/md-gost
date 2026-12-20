@@ -3,11 +3,11 @@
 from pathlib import Path
 
 import pytest
+from gost_core.markdown import Document
 
 from gost_lint.lsp.completion_markup import markup_suggestions
 from gost_lint.lsp.completion_paths import path_suggestions
 from gost_lint.lsp.completion_types import Suggestion
-from gost_lint.markdown import Document
 
 CURSOR = "◊"
 FIGURE = "![Название рисунка](img/figure.png){#fig:figure-2}"

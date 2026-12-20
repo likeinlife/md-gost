@@ -2,11 +2,12 @@
 
 from pathlib import Path
 
-from gost_lint.markdown import Block, Document
+from gost_core.markdown import Block, Document
+from gost_core.profile import Profile
 
 from gost_builder.errors import BuildError
 from gost_builder.inserts.order import ChapterOrder
-from gost_builder.manifest import Manifest, Profile
+from gost_builder.manifest import Manifest
 from gost_builder.native.chapters import MANUAL
 from gost_builder.native.objects import Counters, Part, legacy, pair
 from gost_builder.native.references import Index, assign_refs

@@ -2,6 +2,7 @@
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
   "python.analysis.extraPaths": [
     "${workspaceFolder}/packages/md-gost",
+    "${workspaceFolder}/packages/md-gost-core",
     "${workspaceFolder}/packages/md-gost-lint",
     "${workspaceFolder}/packages/md-gost-build",
     "${workspaceFolder}/packages/md-gost-postlint",

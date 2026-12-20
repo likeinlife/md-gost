@@ -2,4 +2,4 @@
 
 В перечень включены только ресурсы, на которые есть ссылки в тексте.
 
-<!-- #bib:pandoc web title="Pandoc — a universal document converter" url="https://pandoc.org" accessed="11.12.2026" -->
+<!-- #bib:docx web title="python-docx. Working with Documents" url="https://python-docx.readthedocs.io/en/latest/user/documents.html" accessed="20.12.2026" -->

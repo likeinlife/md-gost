@@ -6,7 +6,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from gost_lint.diagram import SUFFIXES
+from gost_core.diagram import SUFFIXES
+
 from gost_lint.lsp.asset_catalog import directory, shallow_directories
 
 RASTER_AND_SVG = frozenset((".png", ".jpg", ".jpeg", ".svg"))
@@ -40,7 +41,6 @@ class FileSelection:
         if IMAGE_SYNTAX.search(name):
             return False
         if suffix in DIAGRAM_FILES:
-            # Pandoc passes escaped spaces to the diagram renderers as literal %20.
             return " " not in name
         return suffix in RASTER_AND_SVG
 

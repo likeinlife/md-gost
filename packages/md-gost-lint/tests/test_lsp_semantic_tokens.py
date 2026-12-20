@@ -3,10 +3,10 @@
 from pathlib import Path
 
 import pytest
+from gost_core.markdown import Document
 from lsp_client import Client, Message, start_client
 
 from gost_lint.lsp.highlights import highlights
-from gost_lint.markdown import Document
 
 SOURCE = """# Обычный заголовок
 

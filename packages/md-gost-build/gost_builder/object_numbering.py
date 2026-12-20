@@ -3,8 +3,9 @@
 from enum import StrEnum
 from typing import Any
 
+from gost_core.profile import Profile, Setting
+
 from gost_builder.errors import BuildError
-from gost_builder.profile import Profile, Setting
 
 MANIFEST = "book.toml"
 OPTION = "object_numbering"

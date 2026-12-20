@@ -3,12 +3,13 @@
 import re
 from collections.abc import Iterator
 
+from gost_core.markdown import Document
+from gost_core.profile import Profile
+from gost_core.work import Work
+
 from gost_lint.dstu_text import prose_lines
-from gost_lint.markdown import Document
-from gost_lint.profile import Profile
 from gost_lint.rules.registry import WORK_SCOPE, rule
 from gost_lint.unit_names import LATIN_UNIT_RE, NBSP, NUMBER, UNIT_RE
-from gost_lint.work import Work
 
 WorkIssue = Iterator[tuple[Document, int, int, str]]
 BOUNDARY = r"(?![\wа-яёА-ЯЁ°])"

@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 from conftest import rules_found, run_lint
+from gost_core.markdown.grid import Grid, GridCell, parse_grid
+from gost_core.markdown.parser import parse as parse_document
 
 from gost_lint.fixes import autofix
-from gost_lint.markdown.grid import Grid, GridCell, parse_grid
-from gost_lint.markdown.parser import parse as parse_document
 
 NO_CONFIG = "--no-config"
 GRID_FILE = "grid.md"

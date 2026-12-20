@@ -3,10 +3,10 @@
 from pathlib import Path
 
 import pytest
+from gost_core.markdown import Document
 from lsp_client import Client, Message, start_client
 
 from gost_lint.lsp.navigation import hover_title
-from gost_lint.markdown import Document
 
 PROSE = "😀 [@bib:a; @bib:b].\nВ таблице [@tbl:plan].\n`[@tbl:plan]`\n[@tbl:unknown]\n"
 CAPTIONS = (

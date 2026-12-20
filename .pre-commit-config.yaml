@@ -1,7 +1,7 @@
 # Проверки перед коммитом: pre-commit install
 #
 # Сначала Ruff проверяет и форматирует код, затем wemake-python-styleguide
-# проверяет стиль обоих Python-инструментов. Типы (pyrefly) и тесты запускаются
+# проверяет стиль Python-пакетов. Типы (pyrefly) и тесты запускаются
 # вручную в каталоге инструмента, см. packages/*/README.md.
 # Конфигурация ruff у каждого инструмента своя (packages/*/pyproject.toml);
 # ruff сам берёт ту, что лежит ближе к проверяемому файлу.
@@ -22,9 +22,17 @@ repos:
         files: ^packages/md-gost/.*\.py$
         args: [--config=packages/md-gost/setup.cfg]
       - id: wemake-python-styleguide
+        name: wemake-python-styleguide (md-gost-core)
+        files: ^packages/md-gost-core/.*\.py$
+        args: [--config=packages/md-gost-core/setup.cfg]
+      - id: wemake-python-styleguide
         name: wemake-python-styleguide (md-gost-lint)
         files: ^packages/md-gost-lint/.*\.py$
         args: [--config=packages/md-gost-lint/setup.cfg]
+      - id: wemake-python-styleguide
+        name: wemake-python-styleguide (md-gost-postlint)
+        files: ^packages/md-gost-postlint/.*\.py$
+        args: [--config=packages/md-gost-postlint/setup.cfg]
       - id: wemake-python-styleguide
         name: wemake-python-styleguide (md-gost-build)
         files: ^packages/md-gost-build/.*\.py$

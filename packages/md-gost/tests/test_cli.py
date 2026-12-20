@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from conftest import ENTRY, LINT, REPO, TOOLS
+from conftest import ENTRY, LINT, REPO
 
 NO_CONFIG = "--no-config"
 USAGE_ERROR = 2
@@ -14,12 +14,10 @@ LINT_COMMAND = "lint"
 FORMAT = "format"
 CHAPTER = "chapter.md"
 COMMANDS = (LINT_COMMAND, FORMAT, "build", "postlint", "continue-tables", "lsp")
-ROOTS = (ENTRY, LINT, TOOLS / "md-gost-build", TOOLS / "md-gost-postlint")
 
 
 def gost(*args: str | Path) -> "subprocess.CompletedProcess[str]":
-    env = os.environ.copy()
-    env["PYTHONPATH"] = os.pathsep.join(str(path) for path in ROOTS)
+    env = dict(os.environ, PYTHONPATH=str(ENTRY))
     command = [sys.executable, "-m", "md_gost"]
     command.extend(str(arg) for arg in args)
     return subprocess.run(

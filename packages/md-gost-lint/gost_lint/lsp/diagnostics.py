@@ -4,12 +4,12 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from gost_core.markdown import Document
 from lsprotocol import types
 from pygls.workspace.position_codec import PositionCodec
 
 from gost_lint.config import ConfigError
 from gost_lint.lsp.books import Book, Books
-from gost_lint.markdown import Document
 from gost_lint.report import Issue
 
 LintReports = dict[Path, list[types.Diagnostic]]

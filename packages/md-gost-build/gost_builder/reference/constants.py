@@ -1,4 +1,4 @@
-"""Shared typography and page constants for reference.docx generation."""
+"""Shared typography and page constants for Word documents."""
 
 from typing import Any
 
@@ -66,5 +66,3 @@ TOC_ENTRY_SPACING = 1.0
 CODE_FONT = "Courier New"
 
 CODE_SIZE = 12
-
-THEME_PART = "word/theme/theme1.xml"

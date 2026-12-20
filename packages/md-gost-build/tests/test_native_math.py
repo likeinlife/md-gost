@@ -10,7 +10,7 @@ from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml.ns import qn
 from docx.text.paragraph import Paragraph
-from gost_lint.markdown.inlines import Inline, parse_inlines
+from gost_core.markdown.inlines import Inline, parse_inlines
 
 from gost_builder.errors import BuildError
 from gost_builder.native.inline import TextWriter

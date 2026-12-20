@@ -11,7 +11,7 @@ from gost_builder.postprocess.bibliography import fix_bibliography
 from gost_builder.postprocess.numbering import BODY_FONT_SIZE, FONT, set_marker_indent, set_rfonts
 from gost_builder.postprocess.styles import style_name
 
-FILTER_STYLE_PREFIX = "GOST"
+GOST_STYLE_PREFIX = "GOST"
 
 
 def set_run_font(run: Run, size: int = 14, *, italic: bool | None = None) -> None:
@@ -26,8 +26,8 @@ def set_run_font(run: Run, size: int = 14, *, italic: bool | None = None) -> Non
 def fix_paragraphs(doc: DocxDocument) -> None:
     """GOST formatting for list items and bibliography entries.
 
-    Captions arrive already styled from the filter and are skipped. Bibliography
-    entries get their own period markers after body lists are formatted.
+    Skip captions that already have GOST styles. Bibliography entries get
+    their own period markers after body lists are formatted.
     """
     for paragraph in doc.paragraphs:
         if _is_list_paragraph(paragraph):
@@ -37,7 +37,7 @@ def fix_paragraphs(doc: DocxDocument) -> None:
 
 def _is_list_paragraph(paragraph: Paragraph) -> bool:
     style = style_name(paragraph)
-    if style.startswith(FILTER_STYLE_PREFIX):
+    if style.startswith(GOST_STYLE_PREFIX):
         return False
     properties = paragraph._p.find(f"{WORD_TAG_PREFIX}pPr")
     numbered = properties is not None and properties.find(f"{WORD_TAG_PREFIX}numPr") is not None

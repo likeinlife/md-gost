@@ -6,11 +6,12 @@ from collections.abc import Iterator
 from itertools import pairwise
 from typing import TYPE_CHECKING
 
-from gost_lint.markdown.adjacent_blocks import with_next
+from gost_core.markdown.adjacent_blocks import with_next
+
 from gost_lint.rules.registry import ERROR_LEVEL, rule
 
 if TYPE_CHECKING:
-    from gost_lint.markdown import Block, Document
+    from gost_core.markdown import Block, Document
 
 FileIssue = Iterator[tuple[int, int, str]]
 COMMENT_KIND = "comment"

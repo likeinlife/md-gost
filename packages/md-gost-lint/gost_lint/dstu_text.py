@@ -5,14 +5,14 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from gost_lint.markdown.refs import strip_code
-from gost_lint.profile import Profile
+from gost_core.markdown.refs import strip_code
+from gost_core.profile import Profile
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from gost_lint.markdown import Block, Document
-    from gost_lint.markdown.grid import Grid
+    from gost_core.markdown import Block, Document
+    from gost_core.markdown.grid import Grid
 
 SKIP = frozenset(
     (

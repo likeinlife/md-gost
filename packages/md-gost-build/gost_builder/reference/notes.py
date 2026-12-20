@@ -4,8 +4,8 @@ from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Cm
+from gost_core.profile import Profile
 
-from gost_builder.profile import Profile
 from gost_builder.reference import constants
 from gost_builder.reference.formatting import find_style, make_para_style, set_font, set_para
 

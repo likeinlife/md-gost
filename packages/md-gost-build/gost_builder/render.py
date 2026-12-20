@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-from gost_lint.markdown import Document
+from gost_core.markdown import Document
 
 from gost_builder.inserts.order import ChapterOrder
 from gost_builder.manifest import Manifest

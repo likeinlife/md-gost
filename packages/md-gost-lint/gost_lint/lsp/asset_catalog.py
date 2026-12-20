@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from gost_lint.work import PRUNE
+from gost_core.work import PRUNE
 
 SEARCH_DEPTH = 2
 REVISION_CACHE_SIZE = 1024

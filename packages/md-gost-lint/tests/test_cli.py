@@ -1,5 +1,6 @@
 """CLI behaviour: exit codes, output formats, --fix."""
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -21,8 +22,17 @@ def cli(*args: str) -> "subprocess.CompletedProcess[str]":
 
 
 def test_module_cli_uses_only_stdlib() -> None:
-    command = [sys.executable, "-E", "-S", "-m", "gost_lint", "--list-rules"]
-    completed = subprocess.run(command, capture_output=True, text=True, cwd=TOOL, check=True)
+    # With site-packages disabled, supply only the project's own Markdown parser.
+    env = dict(os.environ, PYTHONPATH=str(TOOL.parent / "md-gost-core"))
+    command = [sys.executable, "-S", "-m", "gost_lint", "--list-rules"]
+    completed = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        cwd=TOOL,
+        env=env,
+        check=True,
+    )
     assert completed.stdout == cli("--list-rules").stdout
 
 

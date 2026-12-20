@@ -1,1 +1,1 @@
-"""Style the Pandoc reference template."""
+"""Define GOST styles and page geometry for Word documents."""

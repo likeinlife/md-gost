@@ -6,9 +6,8 @@ from pathlib import Path
 
 import pytest
 from conftest import TOOL
-
-from gost_lint.profile import MANIFEST, ManifestError, Profile, Setting, WorkType
-from gost_lint.work import Work
+from gost_core.profile import MANIFEST, ManifestError, Profile, Setting, WorkType
+from gost_core.work import Work
 
 UTF8 = "utf-8"
 CHAPTER = "chapter.md"

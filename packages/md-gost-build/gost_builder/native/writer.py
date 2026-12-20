@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from gost_lint.structural import RESOURCES_TITLE, bare_title
+from gost_core.structural import RESOURCES_TITLE, bare_title
 
 from gost_builder.errors import BuildError
 from gost_builder.manifest import Manifest

@@ -5,8 +5,8 @@ Guidance for AI agents working in this repository.
 ## What this repo is
 
 This experimental branch of **md-gost** builds GOST-styled Microsoft Word
-`.docx` files directly in Python. The command, builder, linter, postlinter,
-IDEF0 library, editor extensions and example documents live in this repository.
+`.docx` files directly in Python. The builder, Markdown linter and language
+server share the Markdown parser and document model in `gost_core`.
 
 - **Document language:** Russian. Prose, captions, and labels in a document are Russian.
 - **Source format:** the Markdown dialect documented in `packages/md-gost-build/README.md`.
@@ -38,9 +38,10 @@ the optional PlantUML and Graphviz tools live in `INSTALL.md`. Contributor check
 ├── editors/                   # Zed and VS Code / Cursor extensions
 └── packages/
     ├── md-gost/               # the only command: imports the other packages
+    ├── md-gost-core/          # gost_core (Markdown AST and work model)
     ├── md-gost-build/         # gost_builder (see its README.md)
-    ├── md-gost-lint/          # gost_lint and the shared Markdown parser
-    ├── md-gost-postlint/      # gost_docx_lint
+    ├── md-gost-lint/          # gost_lint (rules, formatter and language server)
+    ├── md-gost-postlint/      # gost_docx_lint (final OOXML checks)
     └── idef0/
 ```
 
@@ -58,9 +59,9 @@ md-gost build examples/markup/
 
 The builder parses the listed chapters, runs the source checks, resolves
 references and generates a fresh Word document with GOST styles. It renders
-diagrams as PNG or SVG, post-processes the document, checks OOXML, merges
-any supplied Word chapters and verifies ZIP integrity before replacing the
-output. An error leaves the previous output intact.
+diagrams as PNG or SVG, formats the document and merges any supplied Word
+chapters. It checks OOXML and ZIP integrity on the assembled file, including
+for DOCX-only builds. An error leaves the previous output intact.
 `md-gost build --no-lint` skips the source rules only. Use it to check a build
 in isolation. Parsing, reference resolution and OOXML checks still run.
 
@@ -68,7 +69,7 @@ Temporary files live under the document's ignored `.md-to-gost/` directory.
 
 ### Toolchain
 
-- **Python** ≥ 3.11. Neither the builder nor the editor requires Pandoc or pypandoc.
+- **Python** ≥ 3.11.
 - **PlantUML** only for PlantUML diagrams. Use a `plantuml` command or a
   `plantuml.jar` on PATH / `PLANTUML_JAR` (requires Java).
 - **Graphviz** (`dot`) for diagrams PlantUML does not lay out itself.
@@ -88,25 +89,23 @@ IDEF0 use `uv tool install '.[plots]'`. The full markup example also uses PlantU
 - `build` — `gost_builder.pipeline.build` in `packages/md-gost-build/`
 - `postlint` — `gost_docx_lint.check` in `packages/md-gost-postlint/`
 
-The builder and source linter share `gost_lint.markdown.Document` objects in
-one process. The postlinter runs separately via `gost_docx_lint/post_lint.py`.
-The standalone source linter and postlinter use the standard library.
-Typer lives only in `packages/md-gost/`.
+The builder calls `gost_lint.api.check` and `gost_docx_lint.check` in process.
+The source linter and Word writer use the same `gost_core.markdown.Document`
+objects from a `gost_core.work.Work`. Keep the checked source snapshot intact
+through rendering. The postlinter reads the final DOCX. Typer lives only in
+`packages/md-gost/`.
 
-`packages/md-gost/`, `packages/md-gost-lint/`, `packages/md-gost-build/` and `packages/idef0/`
-each have their own `pyproject.toml`. Dependencies, ruff, pyrefly and pytest
-settings live there, not in a repository-wide config. `packages/md-gost-postlint/`
-has no manifest of its own; the root `pyproject.toml` maps it to `gost_docx_lint`.
-Edit the manifest of the tool you are touching.
+Each package has a `pyproject.toml`, README and tests. Edit dependencies and
+Ruff, Pyrefly and pytest settings in the affected package. The root
+`pyproject.toml` bundles the packages into the installable `md-gost` command.
 
 Every Python code change must pass Ruff, Pyrefly, and wemake-python-styleguide
 (WPS) before it is considered finished. Ruff and WPS run through the root
 `.pre-commit-config.yaml`; run `pre-commit run --files <changed-python-files>`
 (or `pre-commit run --all-files`) to check them. Ruff is pinned at v0.16.8 and
 the hooks run `ruff-check --fix` followed by `ruff-format`. Pyrefly is not part
-of pre-commit: run `uvx pyrefly check` from the changed tool's directory
-(`packages/md-gost/`, `packages/md-gost-lint/` or `packages/md-gost-build/`). WPS config
-is that tool's `setup.cfg`; use it. Formatting width is the `line-length` in
+of pre-commit. Run `uvx pyrefly check` from each changed package's directory.
+WPS reads the package's `setup.cfg`. Formatting width is the `line-length` in
 its `pyproject.toml` (100). A tool that already has a `[tool.pyrefly]` block is
 held to the `strict` preset with zero findings, so a missing annotation is a
 regression rather than a backlog item.
@@ -150,8 +149,8 @@ Sources, split by who enforces the rule:
 
 Do not restate these rules here — another copy is what this split removed.
 
-`packages/md-gost-lint/` checks the mechanical part of both sets and runs as the first step
-of every build. Run it directly while editing — it is instant and needs no venv:
+`packages/md-gost-lint/` checks the mechanical rules for Markdown chapters by
+default before rendering. Run it directly while editing.
 
 ```bash
 md-gost lint examples/markup/          # a document directory, or a single .md
@@ -171,9 +170,11 @@ rules off because it demonstrates markup, not exposition; see the root `mdlint.t
 
 The builder package lives in `packages/md-gost-build/gost_builder/`.
 
-- `pipeline.py` runs the build stages. `lint.py` loads the source model and diagnostics.
-- `packages/md-gost-lint/gost_lint/markdown/` owns the shared blocks and inline AST.
+- `pipeline.py` coordinates generation, chapter insertion and validation.
+- `packages/md-gost-core/gost_core/markdown/` owns the shared blocks and inline AST.
   Keep syntax changes there and cover both editor positions and DOCX output.
+  `gost_core/work.py` groups chapters. Shared helpers for profiles, headings,
+  paths, diagrams and bibliography also live in `gost_core/`.
 - `render.py` calls `native/analysis.py` for object numbering and references.
   `native/writer.py` dispatches objects to the Word emitters. The math emitter
   supports a limited TeX subset and raises a build error for unsupported commands.
@@ -184,12 +185,14 @@ The builder package lives in `packages/md-gost-build/gost_builder/`.
 The tool is generic. When changing the pipeline, build `examples/markup/` and run the
 package tests. `examples/markup/` is the fixture the golden test compares.
 
-Tests run from the tool's own directory:
+Run the package tests from the repository root.
 
 ```bash
-cd packages/md-gost       && uv run --group dev pytest
-cd packages/md-gost-build && uv run --group dev --extra plots pytest  # golden + features
-cd packages/md-gost-lint  && uv run --group dev pytest  # rules, CLI, config cascade, parser
+(cd packages/md-gost && uv run --group dev pytest)
+(cd packages/md-gost-core && uv run --group dev pytest)
+(cd packages/md-gost-build && uv run --group dev --extra plots pytest)
+(cd packages/md-gost-lint && uv run --group dev pytest)
+(cd packages/md-gost-postlint && uv run --group dev pytest)
 ```
 
 Rule changes belong in `packages/md-gost-lint/gost_lint/rules/` plus a fixture in

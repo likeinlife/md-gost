@@ -4,8 +4,8 @@ from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Cm
+from gost_core.profile import Profile
 
-from gost_builder.profile import Profile
 from gost_builder.reference import constants
 from gost_builder.reference.formatting import find_style, force_tnr, set_font, set_para
 from gost_builder.reference.heading_props import format_dstu_heading
@@ -118,7 +118,7 @@ def _format_toc_heading(style: constants.Style) -> None:
 
 
 def _force_bold(properties: constants.Element) -> None:
-    """В reference.docx Pandoc у TOC Heading явно выключены и w:b, и w:bCs."""
+    """Включить полужирное начертание заголовка оглавления для всех письменностей."""
     for name in ("w:b", "w:bCs"):
         element = properties.find(qn(name))
         if element is None:

@@ -2,8 +2,9 @@
 
 import re
 
+from gost_core.markdown import Block, Document
+
 from gost_lint.lsp.completion_types import Suggestion
-from gost_lint.markdown import Block, Document
 
 WHERE = re.compile(r"^\s*[Гг]де\s")
 SLOT = re.compile(r"^(?:где\s+)?\$(?P<partial>[^$]*)$", re.IGNORECASE)

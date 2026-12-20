@@ -1,11 +1,11 @@
 """Package text edits with the editor's current document versions when available."""
 
+from gost_core.markdown import Document
 from lsprotocol import types
 from pygls.workspace.position_codec import PositionCodec
 
 from gost_lint.fixes import Repair
 from gost_lint.lsp.session import GostServer
-from gost_lint.markdown import Document
 
 
 def workspace_edit(

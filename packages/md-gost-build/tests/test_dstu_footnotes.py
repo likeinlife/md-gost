@@ -6,9 +6,9 @@ from types import MappingProxyType
 
 import pytest
 from conftest import WorkFactory
+from gost_core.profile import Profile, WorkType
 from test_helpers import W_T
 
-from gost_builder.profile import Profile, WorkType
 from gost_builder.reference.constants import NOTE_FONT_SIZE
 
 pytestmark = pytest.mark.build

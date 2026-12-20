@@ -3,11 +3,12 @@
 from collections.abc import Iterator
 from pathlib import Path
 
-from gost_lint.diagram import is_diagram, walk
-from gost_lint.markdown import Block, Document
-from gost_lint.markdown.syntax import SOURCE_KEY
+from gost_core.diagram import is_diagram, walk
+from gost_core.markdown import Block, Document
+from gost_core.markdown.syntax import SOURCE_KEY
+from gost_core.work import Work
+
 from gost_lint.rules.registry import ERROR_LEVEL, rule
-from gost_lint.work import Work
 
 FileIssue = Iterator[tuple[int, int, str]]
 WorkIssue = Iterator[tuple[Document | Path, int, int, str]]

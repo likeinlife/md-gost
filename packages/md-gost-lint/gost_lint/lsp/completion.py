@@ -1,5 +1,8 @@
 """Context-sensitive Markdown completions for GOST works."""
 
+from gost_core.markdown import Document
+from gost_core.work import Work
+
 from gost_lint.lsp.completion_blocks import block_suggestions
 from gost_lint.lsp.completion_formulas import formula_symbol_suggestions
 from gost_lint.lsp.completion_heading_attrs import heading_attribute_suggestions
@@ -10,8 +13,6 @@ from gost_lint.lsp.completion_refs import bibliography_suggestions, reference_at
 from gost_lint.lsp.completion_tables import row_suggestion
 from gost_lint.lsp.completion_types import EditorOptions, Suggestion
 from gost_lint.lsp.section_links import fragment_at
-from gost_lint.markdown import Document
-from gost_lint.work import Work
 
 ROW_PREFIXES = ("", "|")
 

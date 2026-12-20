@@ -6,7 +6,7 @@ from docx.document import Document
 from docx.shared import Emu
 from docx.table import Table
 from docx.text.paragraph import Paragraph
-from gost_lint.markdown.inlines import Inline, without_prefix
+from gost_core.markdown.inlines import Inline, without_prefix
 
 from gost_builder.native.math_nodes import node
 from gost_builder.native.math_tex import equation

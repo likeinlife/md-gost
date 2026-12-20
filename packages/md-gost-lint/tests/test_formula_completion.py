@@ -2,8 +2,9 @@
 
 from pathlib import Path
 
+from gost_core.markdown import Document
+
 from gost_lint.lsp.completion_formulas import formula_symbol_suggestions
-from gost_lint.markdown import Document
 
 PERT = r"""<!-- #eq:pert -->
 

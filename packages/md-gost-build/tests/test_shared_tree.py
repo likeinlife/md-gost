@@ -8,9 +8,9 @@ import pytest
 from conftest import BuiltFactory
 from docx import Document
 from docx.oxml.ns import qn
-from gost_lint.markdown import source
-from gost_lint.report import Issue
-from gost_lint.runner import RuleRunner
+from gost_core import Work
+from gost_core.markdown import source
+from gost_lint import api as markdown_lint
 from test_helpers import MANIFEST
 
 from gost_builder.pipeline import build
@@ -27,14 +27,14 @@ def test_build_renders_checked_text(
     chapter = tmp_path / "CHAPTER_1.md"
     original = "# Анализ\n\nРезультат проверки.\n"
     chapter.write_text(original, encoding="utf-8")
-    run = RuleRunner.run
+    check = markdown_lint.check
 
-    def check_and_edit(runner: RuleRunner) -> list[Issue]:
-        issues = run(runner)
+    def check_and_edit(book: Work, root: Path) -> int:
+        code = check(book, root)
         chapter.write_text("Непроверенная версия.\n", encoding="utf-8")
-        return issues
+        return code
 
-    monkeypatch.setattr(RuleRunner, "run", check_and_edit)
+    monkeypatch.setattr(markdown_lint, "check", check_and_edit)
     with patch.object(source, "parse_markdown", wraps=source.parse_markdown) as parser:
         output = build(tmp_path)
     parser.assert_called_once_with(original)

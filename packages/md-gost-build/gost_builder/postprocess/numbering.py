@@ -4,10 +4,10 @@ import sys
 from typing import Any, Final
 
 from docx.document import Document as DocxDocument
+from gost_core.profile import Profile
 
 from gost_builder.ooxml import WORD_TAG_PREFIX
 from gost_builder.postprocess.dashes import EN_DASH
-from gost_builder.profile import Profile
 from gost_builder.reference.constants import INDENT_TWIPS, MARKER_GAP_TWIPS
 
 FONT = "Times New Roman"

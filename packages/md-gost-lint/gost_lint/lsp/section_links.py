@@ -6,11 +6,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote
 
+from gost_core.markdown import Document
+from gost_core.markdown.refs import LabelSpan
+
 from gost_lint.lsp.completion_types import Suggestion
 from gost_lint.lsp.headings import headings
 from gost_lint.lsp.marks import Mark
-from gost_lint.markdown import Document
-from gost_lint.markdown.refs import LabelSpan
 
 OPENER = r"(?<![!\\])\[(?:\\.|[^\[\]\\]|\[[^\[\]]*\])*\]\(\s*"
 DESTINATION = r"(?P<path>(?![/\\])(?:[^()<>:\s#?]+\.md)?)#"

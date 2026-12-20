@@ -5,10 +5,11 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from gost_core.paths import repository_root
+
 from gost_lint.config import Chain
 from gost_lint.fixes import FIXABLE, apply_fixes
-from gost_lint.paths import repository_root
-from gost_lint.report import Issue, json_report, summary, text_report
+from gost_lint.report import write_report
 from gost_lint.rules.registry import Rule
 from gost_lint.rules.registry import load_all as load_rules
 from gost_lint.runner import RuleRun, RuleRunner
@@ -178,20 +179,11 @@ class Command:
             selection.ignored,
         )
         issues = RuleRunner(request).run()
-        self._write_report(issues)
-        return 1 if any(issue.level == "error" for issue in issues) else 0
-
-    def _write_report(self, issues: list[Issue]) -> None:
         if self.request.strict:
             for issue in issues:
                 issue.level = "error"
-        if self.request.output_format == "json":
-            sys.stdout.write(f"{json_report(issues)}\n")
-            return
-        if issues:
-            color = not self.request.no_color and sys.stdout.isatty()
-            sys.stdout.write(f"{text_report(issues, color=color)}\n")
-        sys.stdout.write(f"{summary(issues)}\n")
+        color = not self.request.no_color and sys.stdout.isatty()
+        return write_report(issues, color=color, as_json=self.request.output_format == "json")
 
 
 def run_lint(request: LintRequest, *, listing: bool) -> int:

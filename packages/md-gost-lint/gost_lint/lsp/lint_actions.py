@@ -3,13 +3,13 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from gost_core.markdown import Document
 from lsprotocol import types
 
 from gost_lint.config import Chain, ConfigError
 from gost_lint.fixes import Repair, applicable_repairs, enabled_rules, repairs
 from gost_lint.lsp.session import Cursor, GostServer
 from gost_lint.lsp.workspace_edits import repair_edit, workspace_edit
-from gost_lint.markdown import Document
 
 FIX_ALL = "source.fixAll.md-gost"
 QUICK_FIX = types.CodeActionKind.QuickFix

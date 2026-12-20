@@ -10,13 +10,13 @@ from conftest import WorkFactory
 from docx import Document
 from docx.oxml.ns import qn
 from docx.shared import Cm
+from gost_core.profile import Profile
 from png_helpers import make_png
 
 from gost_builder.errors import BuildError
 from gost_builder.native.media import Figure, Media
 from gost_builder.native.word_styles import new_document
 from gost_builder.postprocess.document import postprocess
-from gost_builder.profile import Profile
 
 SVG = (
     b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0, 0, 120, 60">'

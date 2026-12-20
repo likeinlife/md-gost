@@ -4,11 +4,12 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from gost_lint.bibliography import FIELD, OPTIONAL, REQUIRED, parse_entry
+from gost_core.bibliography import FIELD, OPTIONAL, REQUIRED, parse_entry
+from gost_core.markdown import Document
+
 from gost_lint.lsp.bibliography_templates import DESCRIPTION, entry_snippet, field_snippet
 from gost_lint.lsp.completion_templates import template_text
 from gost_lint.lsp.completion_types import Suggestion
-from gost_lint.markdown import Document
 
 # Consume just one separator. The next space may belong to an auto-inserted " -->".
 MARKER = re.compile(r"^\s*<!--\s*#bib:[\w-]+\s")

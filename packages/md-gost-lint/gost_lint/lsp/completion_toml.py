@@ -5,8 +5,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+from gost_core.profile import Profile, WorkType
+
 from gost_lint.lsp.completion_types import Suggestion
-from gost_lint.profile import Profile, WorkType
 from gost_lint.rules import registry
 
 BOOK = "book.toml"

@@ -3,15 +3,15 @@
 from collections.abc import Iterator
 from os.path import commonprefix
 
+from gost_core.markdown import Document
+from gost_core.markdown.types import Block
 from lsprotocol import types
 from pygls.workspace.position_codec import PositionCodec
 
+from gost_lint.format_tables import format_table
 from gost_lint.lsp.format_endings import ending_edit
 from gost_lint.lsp.session import GostServer, open_buffer
 from gost_lint.lsp.workspace_edits import repair_edit
-from gost_lint.markdown import Document
-from gost_lint.markdown.format_tables import format_table
-from gost_lint.markdown.types import Block
 from gost_lint.spacing import spaces
 
 Selection = types.Range | None

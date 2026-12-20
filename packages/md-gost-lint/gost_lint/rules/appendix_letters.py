@@ -3,10 +3,11 @@
 import re
 from collections.abc import Iterator
 
-from gost_lint.markdown import Block, Document
-from gost_lint.profile import Profile
+from gost_core.markdown import Block, Document
+from gost_core.profile import Profile
+from gost_core.work import Work
+
 from gost_lint.rules.registry import rule
-from gost_lint.work import Work
 
 LETTER = re.compile(r"^Приложение\s+(?P<letter>[А-ЯЁ])\.", re.IGNORECASE)
 # Cyrillic alphabet without Ё, З, Й, О, Ч, Ь, Ы, Ъ, Я (§ 5.11).

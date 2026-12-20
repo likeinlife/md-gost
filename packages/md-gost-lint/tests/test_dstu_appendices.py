@@ -4,8 +4,7 @@ from pathlib import Path
 
 import pytest
 from conftest import rules_found, run_lint
-
-from gost_lint.profile import Profile, Setting, WorkType
+from gost_core.profile import Profile, Setting, WorkType
 
 UTF8 = "utf-8"
 NO_CONFIG = "--no-config"

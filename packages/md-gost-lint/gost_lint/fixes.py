@@ -4,15 +4,16 @@ import re
 from collections.abc import Collection
 from pathlib import Path
 
+from gost_core.markdown.document import Document, FormatScope
+from gost_core.work import Profile, Work
+
 from gost_lint.config import Chain
-from gost_lint.markdown.document import Document, FormatScope
 from gost_lint.repairs import Repair, applicable_repairs
 from gost_lint.rules.numbering import heading_repairs
 from gost_lint.rules.registry import load_all as load_rules
 from gost_lint.spacing import WHITESPACE_RULES, spaces
 from gost_lint.typography import HYPHEN, QUOTES, typography_repairs
 from gost_lint.unit_space import UNIT_SPACE, unit_repairs
-from gost_lint.work import Profile, Work
 
 NUMBER_DOT = "STRUCT008"
 STRUCTURAL_NUMBER = "STRUCT009"

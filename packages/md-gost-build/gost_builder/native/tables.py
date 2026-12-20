@@ -3,9 +3,9 @@
 from docx.document import Document
 from docx.oxml import OxmlElement
 from docx.table import Table
-from gost_lint.markdown import Block
-from gost_lint.markdown.grid import Grid, GridCell
-from gost_lint.markdown.table_inlines import CellMap, CellNodes
+from gost_core.markdown import Block
+from gost_core.markdown.grid import Grid, GridCell
+from gost_core.markdown.table_inlines import CellMap, CellNodes
 
 from gost_builder.errors import BuildError
 from gost_builder.native.inline import TextWriter

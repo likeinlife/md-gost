@@ -3,11 +3,11 @@
 from docx.document import Document as DocxDocument
 from docx.oxml.ns import qn
 from docx.text.paragraph import Paragraph
+from gost_core.profile import Profile
 from lxml.etree import _Element as Element
 
 from gost_builder.ooxml import WORD_TAG_PREFIX
 from gost_builder.postprocess.styles import style_name
-from gost_builder.profile import Profile
 from gost_builder.reference.captions import FIGURE_LEGEND
 
 IMAGE_CAPTION = "GOSTImageCaption"

@@ -4,10 +4,11 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from gost_core.markdown import Block, Document
+from gost_core.markdown.syntax import FENCE
+
 from gost_lint.lsp.completion_types import Suggestion
 from gost_lint.lsp.fence_languages import BLOCK_KINDS, language_names
-from gost_lint.markdown import Block, Document
-from gost_lint.markdown.syntax import FENCE
 
 WORD = r"[\w+#-]*"
 ATTRIBUTE = r"[^{}\s\"']+(?:\"[^\"\n]*\"|'[^'\n]*')?"

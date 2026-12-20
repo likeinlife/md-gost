@@ -3,8 +3,9 @@
 import re
 from pathlib import Path
 
-from gost_lint.markdown import Document
-from gost_lint.markdown.format_tables import format_table
+from gost_core.markdown import Document
+
+from gost_lint.format_tables import format_table
 from gost_lint.repairs import applicable_repairs
 from gost_lint.spacing import spaces
 

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from docx.document import Document
-from gost_lint.markdown import Block
+from gost_core.markdown import Block
 
 from gost_builder.errors import BuildError
 from gost_builder.native.inline import TextWriter

@@ -4,9 +4,8 @@ import zipfile
 
 import pytest
 from conftest import WorkFactory
+from gost_core.profile import Profile, WorkType
 from test_helpers import ENCODING, W_T
-
-from gost_builder.profile import Profile, WorkType
 
 pytestmark = pytest.mark.build
 

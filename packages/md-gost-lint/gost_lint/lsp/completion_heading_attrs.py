@@ -1,11 +1,12 @@
-"""Completions for Pandoc attributes on a heading line."""
+"""Completions for heading attributes."""
 
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from gost_core.markdown import Document
+
 from gost_lint.lsp.completion_types import Suggestion
-from gost_lint.markdown import Document
 
 _TOKEN = re.compile(r"[^\s{}]+")
 _KINDS = (

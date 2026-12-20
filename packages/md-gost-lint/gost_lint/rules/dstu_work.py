@@ -2,10 +2,9 @@
 
 from collections.abc import Iterator
 
-from gost_lint.markdown import Block, Document
-from gost_lint.profile import Profile, WorkType
-from gost_lint.rules.registry import rule
-from gost_lint.structural import (
+from gost_core.markdown import Block, Document
+from gost_core.profile import Profile, WorkType
+from gost_core.structural import (
     CONCLUSION,
     INTRODUCTION,
     SAFETY_TITLE,
@@ -13,7 +12,9 @@ from gost_lint.structural import (
     is_dstu_structural_title,
     title_is,
 )
-from gost_lint.work import Work
+from gost_core.work import Work
+
+from gost_lint.rules.registry import rule
 
 WorkIssue = Iterator[tuple[Document, int, int, str]]
 HEADING_KIND = "heading"

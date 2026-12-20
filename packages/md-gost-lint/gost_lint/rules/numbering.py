@@ -3,10 +3,11 @@
 import re
 from collections.abc import Iterator
 
-from gost_lint.markdown import Document
+from gost_core.markdown import Document
+from gost_core.structural import STRUCTURAL_TITLES, folded_title
+
 from gost_lint.repairs import Repair
 from gost_lint.rules.registry import rule
-from gost_lint.structural import STRUCTURAL_TITLES, folded_title
 
 FileIssue = Iterator[tuple[int, int, str]]
 HEADING_NUMBER_DOT = re.compile(r"^(#{1,6}\s+)(\d+(?:\.\d+)*)\.(\s+)")

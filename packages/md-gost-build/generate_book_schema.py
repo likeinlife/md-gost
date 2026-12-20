@@ -7,11 +7,12 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
+from gost_core.profile import Profile, Setting, WorkType
+
 from gost_builder.frame.settings import DEFAULTS, SHEETS
 from gost_builder.front import FRONT, VKR_TYPES, Role
 from gost_builder.manifest import MAX_TOC_DEPTH, MIN_TOC_DEPTH, PAGE_NUMBER_PATTERN, Manifest
 from gost_builder.object_numbering import OPTION, ObjectNumbering
-from gost_builder.profile import Profile, Setting, WorkType
 
 TYPE = "type"
 STRING = "string"

@@ -1,6 +1,7 @@
 """Issue formatting: a clickable `path:line:col:` line per finding."""
 
 import json
+import sys
 from dataclasses import asdict, dataclass
 from types import MappingProxyType
 
@@ -58,3 +59,14 @@ def summary(issues: list[Issue]) -> str:
     if not issues:
         return "md-lint: замечаний нет"
     return f"md-lint: ошибок — {errors}, предупреждений — {warnings}"
+
+
+def write_report(issues: list[Issue], *, color: bool = False, as_json: bool = False) -> int:
+    """Write diagnostics to stdout and compute the exit status for the caller."""
+    if as_json:
+        sys.stdout.write(f"{json_report(issues)}\n")
+    else:
+        if issues:
+            sys.stdout.write(f"{text_report(issues, color=color)}\n")
+        sys.stdout.write(f"{summary(issues)}\n")
+    return int(any(issue.level == "error" for issue in issues))

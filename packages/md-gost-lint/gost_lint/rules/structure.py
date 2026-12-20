@@ -9,8 +9,9 @@ from collections.abc import Iterator
 from itertools import pairwise
 from types import MappingProxyType
 
-from gost_lint.markdown import Block, Document
-from gost_lint.markdown.syntax import ATTACHMENT
+from gost_core.markdown import Block, Document
+from gost_core.markdown.syntax import ATTACHMENT
+
 from gost_lint.rules.registry import rule
 
 FileIssue = Iterator[tuple[int, int, str]]

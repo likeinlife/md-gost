@@ -3,11 +3,11 @@
 from typing import Any
 
 from docx.table import Table
+from gost_core.profile import Profile
 
 from gost_builder.frame.geometry import TWIPS_PER_CM
 from gost_builder.ooxml import WORD_TAG_PREFIX
 from gost_builder.postprocess.tables.row_constraints import find_last_header_index
-from gost_builder.profile import Profile
 
 ROW_MIN_HEIGHT_MM = 8
 ROW_MIN_HEIGHT_TWIPS = str(round(ROW_MIN_HEIGHT_MM * TWIPS_PER_CM / 10))

@@ -5,8 +5,7 @@ from pathlib import Path
 
 import pytest
 from conftest import WorkFactory
-
-from gost_builder.profile import Profile, WorkType
+from gost_core.profile import Profile, WorkType
 
 pytestmark = pytest.mark.build
 

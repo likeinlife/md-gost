@@ -1,4 +1,4 @@
-"""Turn Pandoc's page format markers into next-page Word sections."""
+"""Turn page format markers into next-page Word sections."""
 
 from types import MappingProxyType
 
@@ -53,7 +53,7 @@ def _set_page_format(section: Section, page_format: PageFormat) -> None:
 
 def _start_section(doc: DocxDocument, marker: Paragraph) -> Section:
     previous = marker._p.getprevious()
-    # Pandoc wraps sections in bookmark nodes beside the heading paragraph.
+    # Skip any bookmarks between the marker and the heading paragraph.
     heading = next(marker._p.itersiblings(tag=qn("w:p")), None)
     if isinstance(heading, CT_P):
         Paragraph(heading, doc).paragraph_format.page_break_before = False

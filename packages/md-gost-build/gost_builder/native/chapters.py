@@ -8,12 +8,12 @@ from docx.document import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.text.paragraph import Paragraph
-from gost_lint.markdown import Block
-from gost_lint.markdown.inlines import Inline, without_prefix
-from gost_lint.structural import RESOURCES_TITLE
+from gost_core.markdown import Block
+from gost_core.markdown.inlines import Inline, without_prefix
+from gost_core.profile import Profile
+from gost_core.structural import RESOURCES_TITLE
 
 from gost_builder.manifest import Manifest
-from gost_builder.profile import Profile
 
 MANUAL = re.compile(r"^#{1,6}\s+(?:Глава\s+)?\d+(?:\.\d+)*\.?\s+\S")
 APPENDIX = re.compile(r"^(Приложение\s+([А-ЯЁ]))\.\s+(.+)$", re.IGNORECASE)

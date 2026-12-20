@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from frame_helpers import assert_cipher_run, vkr_frame, write_manifest
+from gost_core.profile import WorkType
 from lxml.etree import fromstring
 
 from gost_builder.errors import BuildError
@@ -15,7 +16,6 @@ from gost_builder.frame.settings import (
     VKR_CIPHER_PATTERN,
     load_params,
 )
-from gost_builder.profile import WorkType
 
 FRAME_VARIANTS = 2  # DrawingML and VML
 

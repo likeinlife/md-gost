@@ -6,10 +6,9 @@ from pathlib import Path
 import pytest
 from conftest import WorkFactory
 from docx import Document
+from gost_core.profile import Profile, WorkType
 from png_helpers import make_png
 from test_helpers import ENCODING, W_T
-
-from gost_builder.profile import Profile, WorkType
 
 pytestmark = pytest.mark.build
 

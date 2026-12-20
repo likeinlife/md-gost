@@ -1,11 +1,11 @@
-"""Formatting must preserve table cells, Markdown and the widths Pandoc renders."""
+"""Formatting must preserve table cells, Markdown and alignment markers."""
 
 import pytest
+from gost_core.markdown.grid import parse_grid
+from gost_core.markdown.parser import parse as parse_document
 
-from gost_lint.markdown.format_tables import format_table
-from gost_lint.markdown.grid import parse_grid
-from gost_lint.markdown.parser import parse as parse_document
-from gost_lint.markdown.table_widths import text_width
+from gost_lint.format_tables import format_table
+from gost_lint.table_widths import text_width
 
 SOURCE = "source"
 ESCAPED_PIPE = r"x\|y"

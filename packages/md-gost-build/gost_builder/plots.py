@@ -78,9 +78,5 @@ def _parse_paths(arguments: list[str]) -> tuple[Path, Path]:
 
 
 if __name__ == "__main__":
-    # A standalone builder checkout can use the sibling IDEF0 source package.
-    idef0_source = Path(__file__).resolve().parents[2] / IDEF0_PACKAGE
-    if (idef0_source / IDEF0_PACKAGE / "__init__.py").is_file():
-        sys.path.insert(0, str(idef0_source))
     plot_source, plot_target = _parse_paths(sys.argv)
     render(plot_source, plot_target)

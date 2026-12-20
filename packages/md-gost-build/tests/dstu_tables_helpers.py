@@ -5,10 +5,9 @@ from pathlib import Path
 from types import MappingProxyType
 from xml.etree import ElementTree as ET
 
+from gost_core.profile import Profile, WorkType
 from grid_span_helpers import VALUE_ATTR, W_NS
 from test_helpers import W_T
-
-from gost_builder.profile import Profile, WorkType
 
 OUTPUT = "out.docx"
 ENCODING = "utf-8"

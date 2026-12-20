@@ -3,12 +3,13 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from gost_core.markdown import Document
+from gost_core.paths import relative_path
+from gost_core.work import Work
+
 from gost_lint.config import Chain
-from gost_lint.markdown import Document
-from gost_lint.paths import relative_path
 from gost_lint.report import Issue
 from gost_lint.rules.registry import Rule
-from gost_lint.work import Work
 
 
 @dataclass

@@ -12,7 +12,7 @@ from gost_lint.formula_symbols import symbols_out_of_order
 from gost_lint.rules.registry import rule
 
 if TYPE_CHECKING:
-    from gost_lint.markdown import Block, Document
+    from gost_core.markdown import Block, Document
 
 FileIssue = Iterator[tuple[int, int, str]]
 EXPLANATION_START = re.compile(r"^\s*[Гг]де(?:\s|:)")

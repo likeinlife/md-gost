@@ -5,12 +5,12 @@ import os
 from pathlib import Path
 
 import pytest
+from gost_core.markdown import Document
 from lsprotocol.types import DiagnosticSeverity
 from pygls.workspace.position_codec import PositionCodec
 
 from gost_lint.lsp.books import Books, Buffer
 from gost_lint.lsp.diagnostics import reports_for
-from gost_lint.markdown import Document
 
 CHAPTER = "chapter.md"
 SOURCE = "sources.md"

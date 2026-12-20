@@ -2,9 +2,9 @@
 
 from pathlib import PurePosixPath
 
-from gost_lint.bibliography import parse_entry
-from gost_lint.markdown import Block, Document
-from gost_lint.markdown.syntax import MATH_DELIM
+from gost_core.bibliography import parse_entry
+from gost_core.markdown import Block, Document
+from gost_core.markdown.syntax import MATH_DELIM
 
 
 def title_for(document: Document, block: Block) -> str:

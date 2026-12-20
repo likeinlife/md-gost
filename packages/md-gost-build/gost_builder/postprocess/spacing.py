@@ -3,13 +3,13 @@
 from docx.document import Document as DocxDocument
 from docx.table import Table
 from docx.text.paragraph import Paragraph
+from gost_core.profile import Profile
 
 from gost_builder.ooxml import WORD_TAG_PREFIX
 from gost_builder.postprocess.blank_lines import add_blank_line_after, add_blank_line_before
 from gost_builder.postprocess.notes import format_dstu_notes
 from gost_builder.postprocess.styles import style_name
 from gost_builder.postprocess.tables.kinds import is_formula_table
-from gost_builder.profile import Profile
 
 CODE_STYLE = "Source Code"
 
@@ -51,7 +51,7 @@ def blank_lines_around_formulas(doc: DocxDocument) -> None:
 def blank_line_after_code(doc: DocxDocument) -> None:
     """Пустая строка после блока кода — тот же зазор, что у таблицы.
 
-    Весь блок кода pandoc укладывает в один абзац, поэтому интервалов между
+    Сборщик помещает блок кода в один абзац, поэтому интервалов между
     его строками нет и следующий абзац иначе начинается вплотную к коду.
     """
     body = doc.element.body

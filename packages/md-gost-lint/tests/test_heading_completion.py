@@ -3,11 +3,11 @@
 from pathlib import Path
 
 import pytest
+from gost_core.markdown import Document
+from gost_core.work import Work
 
 from gost_lint.lsp.completion import complete
 from gost_lint.lsp.completion_types import EditorOptions, Suggestion
-from gost_lint.markdown import Document
-from gost_lint.work import Work
 
 CHAPTER = Path("/work/chapter.md")
 CURSOR = "◊"

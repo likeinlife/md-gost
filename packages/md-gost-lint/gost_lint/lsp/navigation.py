@@ -2,6 +2,8 @@
 
 from collections.abc import Iterator
 
+from gost_core.markdown import Document
+from gost_core.markdown.refs import LabelSpan
 from lsprotocol import types
 from pygls.workspace.position_codec import PositionCodec
 
@@ -9,8 +11,6 @@ from gost_lint.lsp.headings import headings
 from gost_lint.lsp.marks import Declaration, Mark
 from gost_lint.lsp.section_links import section_uses
 from gost_lint.lsp.titles import title_for
-from gost_lint.markdown import Document
-from gost_lint.markdown.refs import LabelSpan
 
 
 def declaration_marks(documents: list[Document]) -> Iterator[Declaration]:

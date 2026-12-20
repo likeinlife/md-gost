@@ -1,8 +1,9 @@
 """Build completion edits for GOST-captioned pipe tables."""
 
+from gost_core.markdown import Document
+
 from gost_lint.lsp.completion_templates import Template, template_text
 from gost_lint.lsp.completion_types import Suggestion
-from gost_lint.markdown import Document
 
 TABLE = Template(
     "Таблица",

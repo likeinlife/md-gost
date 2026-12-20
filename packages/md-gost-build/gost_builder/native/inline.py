@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from docx.text.paragraph import Paragraph
-from gost_lint.markdown.inlines import Inline
+from gost_core.markdown.inlines import Inline
 
 from gost_builder.errors import BuildError
 from gost_builder.native import maths, word

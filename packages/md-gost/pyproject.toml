@@ -11,16 +11,24 @@ description = "Единая команда сборки и проверки Mark
 requires-python = ">=3.11"
 dependencies = [
     "typer==0.29.2",
-    "python-docx==1.2.0",
-    "lxml==6.1.3",
+    "md-gost-core",
+    "md-gost-lint",
+    "md-gost-build",
+    "md-gost-postlint",
 ]
+
+[tool.uv.sources]
+md-gost-core = { path = "../md-gost-core", editable = true }
+md-gost-lint = { path = "../md-gost-lint", editable = true }
+md-gost-build = { path = "../md-gost-build", editable = true }
+md-gost-postlint = { path = "../md-gost-postlint", editable = true }
 
 [dependency-groups]
 dev = ["pytest==9.2.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "../md-gost-lint", "../md-gost-build", "../md-gost-postlint"]
+pythonpath = ["."]
 addopts = "-q"
 
 [tool.ruff]
@@ -42,17 +50,17 @@ allowed-confusables = ["А", "Б", "В", "Г", "Д", "Е", "Ж", "З", "И", "Й
 "md_gost/cli.py" = ["FBT", "PLR0913", "PLR0917"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["md_gost", "gost_lint", "gost_builder", "gost_docx_lint"]
+known-first-party = ["md_gost", "gost_core", "gost_lint", "gost_builder", "gost_docx_lint"]
 
 # cli.py импортирует соседние пакеты. Ближайший pyproject для ty — этот каталог,
 # поэтому корни поиска заданы и здесь, относительно packages/md-gost.
 [tool.ty.environment]
 python = "../../.venv"
-root = [".", "../md-gost-lint", "../md-gost-build", "../md-gost-postlint"]
+root = [".", "../md-gost-core", "../md-gost-lint", "../md-gost-build", "../md-gost-postlint"]
 
 [tool.pyrefly]
 preset = "strict"
 project-includes = ["**/*.py"]
 project-excludes = ["**/__pycache__/**"]
 python-version = "3.11"
-search-path = [".", "tests", "../md-gost-lint", "../md-gost-build", "../md-gost-postlint"]
+search-path = [".", "tests", "../md-gost-core", "../md-gost-lint", "../md-gost-build", "../md-gost-postlint"]

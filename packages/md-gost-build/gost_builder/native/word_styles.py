@@ -6,8 +6,8 @@ from docx import Document
 from docx.document import Document as DocxDocument
 from docx.enum.style import WD_STYLE_TYPE
 from docx.shared import Twips
+from gost_core.profile import Profile
 
-from gost_builder.profile import Profile
 from gost_builder.reference import constants
 from gost_builder.reference.formatting import set_font
 from gost_builder.reference.notes import FOOTNOTE_REFERENCE, FOOTNOTE_TEXT

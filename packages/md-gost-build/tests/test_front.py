@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 
 import pytest
+from gost_core.profile import WorkType
 from test_helpers import ENCODING
 
 from gost_builder.errors import BuildError
 from gost_builder.front import NAMED_ITEM_DEPTH
 from gost_builder.manifest import load_manifest
-from gost_builder.profile import WorkType
 
 OUTPUT = "out.docx"
 TITLE = "title.docx"

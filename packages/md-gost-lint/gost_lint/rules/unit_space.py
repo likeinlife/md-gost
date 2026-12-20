@@ -2,7 +2,8 @@
 
 from collections.abc import Iterator
 
-from gost_lint.markdown import Document
+from gost_core.markdown import Document
+
 from gost_lint.rules.registry import rule
 from gost_lint.unit_space import UNIT_SPACE, unit_repairs
 

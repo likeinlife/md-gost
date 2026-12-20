@@ -36,10 +36,8 @@ def table_borders(table: Table) -> None:
 def autofit_table(table: Table) -> None:
     """Force the table to the full text width between the page margins.
 
-    Pandoc writes a narrow ``tblGrid``. With ``autofit``, Word then shrinks to
-    that preferred width, so the table sits against the leading margin (and the
-    GOST frame) instead of spanning the body. Prefer a fixed 100% width and an
-    equal column grid that adds up to the text area.
+    With ``autofit``, Word may shrink the table to a narrow ``tblGrid``.
+    Use a fixed 100% width and equal columns that span the text area.
     """
     properties = table._tbl.tblPr
     _set_width_and_layout(properties)

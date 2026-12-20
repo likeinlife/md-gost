@@ -4,8 +4,8 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from gost_lint.markdown import Block
-from gost_lint.markdown.syntax import INLINE_CODE
+from gost_core.markdown import Block
+from gost_core.markdown.syntax import INLINE_CODE
 
 FileIssue = Iterator[tuple[int, int, str]]
 MIN_POINTS = 2

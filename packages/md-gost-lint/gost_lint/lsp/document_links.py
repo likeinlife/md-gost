@@ -2,14 +2,14 @@
 
 from collections import defaultdict
 
+from gost_core.markdown import Document
+from gost_core.markdown.refs import LabelSpan
 from lsprotocol import types
 from pygls.workspace.position_codec import PositionCodec
 
 from gost_lint.lsp.marks import Declaration, Mark
 from gost_lint.lsp.navigation import declaration_marks, key_range, reference_marks
 from gost_lint.lsp.session import GostServer, document_book
-from gost_lint.markdown import Document
-from gost_lint.markdown.refs import LabelSpan
 
 
 def _declarations(chapters: list[Document]) -> dict[str, list[Declaration]]:

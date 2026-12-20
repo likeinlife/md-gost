@@ -3,11 +3,11 @@
 from pathlib import Path
 
 import pytest
+from gost_core.profile import MANIFEST, Profile, Setting, WorkType
 from test_helpers import ENCODING
 
 from gost_builder.errors import BuildError
-from gost_builder.manifest import MANIFEST, load_manifest
-from gost_builder.profile import Profile, Setting, WorkType
+from gost_builder.manifest import load_manifest
 
 ROOT = Path(__file__).resolve().parents[3]
 CHAPTER = "chapter.md"

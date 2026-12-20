@@ -10,7 +10,8 @@ import re
 from bisect import bisect_left, bisect_right
 from collections.abc import Collection, Iterator
 
-from gost_lint.markdown import Document
+from gost_core.markdown import Document
+
 from gost_lint.repairs import Repair
 
 HYPHEN = "TYPO001"

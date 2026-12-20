@@ -1,4 +1,4 @@
-"""Apply code, compact, and page styles to the reference document."""
+"""Set code and compact paragraph styles and page geometry."""
 
 from docx.document import Document as DocxDocument
 from docx.enum.style import WD_STYLE_TYPE
@@ -35,7 +35,7 @@ def _get_code_style(styles: constants.Style) -> constants.Style:
 
 
 def apply_compact_styles(styles: constants.Style) -> None:
-    """Keep Pandoc's compact paragraphs smaller than captions."""
+    """Keep compact paragraphs smaller than captions."""
     style = find_style(styles, "Compact")
     if style is not None:
         set_font(style, constants.COMPACT_FONT_SIZE)

@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 
-from gost_lint.bibliography import parse_entry
+from gost_core.bibliography import parse_entry
 
 from gost_builder.errors import BuildError
 

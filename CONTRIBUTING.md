@@ -7,10 +7,11 @@
 
 | Путь | Назначение |
 |------|------------|
-| `packages/md-gost/` | Команда `md-gost`: lint, format, build, postlint, lsp |
-| `packages/md-gost-build/` | Сборщик Markdown → ГОСТ `.docx` и тесты |
-| `packages/md-gost-lint/` | Общий парсер Markdown, линтер, форматтер и LSP |
-| `packages/md-gost-postlint/` | Проверка OOXML готового `.docx` |
+| [`packages/md-gost/`](packages/md-gost/README.md) | Команда `md-gost` с подкомандами lint, format, build, postlint, lsp |
+| [`packages/md-gost-core/`](packages/md-gost-core/README.md) | Парсер Markdown, общее дерево разметки и модель работы |
+| [`packages/md-gost-build/`](packages/md-gost-build/README.md) | Сборка документа Word и вставка готовых глав |
+| [`packages/md-gost-lint/`](packages/md-gost-lint/README.md) | Линтер Markdown, форматтер и LSP |
+| [`packages/md-gost-postlint/`](packages/md-gost-postlint/README.md) | Проверка OOXML итогового документа |
 | `packages/idef0/` | Диаграммы IDEF0 |
 | `examples/` | Образцы документов (`markup/`, lab, курсовые, ВКР) |
 | `editors/zed/`, `editors/vscode/` | Расширения редактора поверх `md-gost lsp` |
@@ -18,18 +19,25 @@
 | `.claude/skills/gost-config/` | Опции `book.toml` и `mdlint.toml` |
 | `.claude/skills/idef0/` | Правила диаграмм IDEF0 в главах |
 
-У `packages/md-gost-postlint/` своего манифеста нет: его подключает корневой
-`pyproject.toml`. У остальных пакетов свой `pyproject.toml`, и настройки Ruff,
-Pyrefly и pytest живут там. Рабочие каталоги `.md-to-gost/` и `.venv/`
+У каждого пакета есть свой `pyproject.toml` с зависимостями и настройками
+Ruff, Pyrefly и pytest. Корневой `pyproject.toml` объединяет пакеты для
+установки команды `md-gost`. Рабочие каталоги `.md-to-gost/` и `.venv/`
 добавлены в `.gitignore`.
 
 ## Модель документа
 
-Сборщик и линтер работают с общими объектами `gost_lint.markdown.Document`.
-Парсер хранит блоки и дерево разметки внутри них. При изменении синтаксиса
-проверьте как диапазоны текста в редакторе, так и вывод DOCX. За нумерацию
-и разрешение ссылок при сборке отвечает `gost_builder/native/analysis.py`,
-за запись объектов Word — модули в `gost_builder/native/`.
+За синтаксис отвечает `gost_core.markdown`. Объект `Work` объединяет
+Markdown-главы из `book.toml`. Каждая глава представлена объектом `Document`,
+который хранит исходный текст, блоки `Block` и дерево строчной разметки
+`Inline`. При изменении синтаксиса проверьте позиции в редакторе, диагностику
+линтера и вывод DOCX.
+
+Сборщик передаёт работу в `gost_lint.api.check` и использует те же объекты глав
+для генерации Word. За нумерацию и разрешение ссылок отвечает
+`gost_builder/native/analysis.py`, за запись объектов Word — остальные
+модули в `gost_builder/native/`. После вставки готовых глав сборщик вызывает
+`gost_docx_lint.check` для итогового DOCX. Обе проверки идут в процессе
+сборщика. Флаг `--no-lint` пропускает только проверку правил Markdown.
 
 ## Проверки
 
@@ -39,9 +47,8 @@ Ruff и wemake-python-styleguide запускает корневой pre-commit:
 pre-commit run --all-files
 ```
 
-Конфигурация WPS — `setup.cfg` в `packages/md-gost/`, `packages/md-gost-lint/`
-и `packages/md-gost-build/`. Pyrefly в pre-commit не входит. Из каталога
-пакета, который меняли:
+Конфигурация WPS хранится в `setup.cfg` каждого пакета. Pyrefly запускайте
+отдельно из каталога каждого изменённого пакета.
 
 ```bash
 uvx pyrefly check
@@ -53,15 +60,19 @@ uvx pyrefly check
 ## Тесты
 
 Для полного набора тестов сборщика установите [PlantUML и Graphviz](INSTALL.md).
-Проверки генерации Word выполняются без Pandoc. Каждую команду запускайте из корня
-репозитория.
+Запускайте команды из корня репозитория.
 
 ```bash
-cd packages/md-gost && uv run --group dev pytest
-cd packages/md-gost-build && uv run --group dev --extra plots pytest
-cd packages/md-gost-lint && uv run --group dev pytest
+(cd packages/md-gost && uv run --group dev pytest)
+(cd packages/md-gost-core && uv run --group dev pytest)
+(cd packages/md-gost-build && uv run --group dev --extra plots pytest)
+(cd packages/md-gost-lint && uv run --group dev pytest)
+(cd packages/md-gost-postlint && uv run --group dev pytest)
 ```
 
-Золотой тест сборщика сверяет `examples/markup/`. После правки исходников этого
-документа пересоберите `examples/markup/example.docx` и коммитьте его вместе с ними.
+Золотой тест сверяет сборку `examples/markup/` со снимком в
+`packages/md-gost-build/tests/golden.json`. Тест `test_example_parity.py`
+пересобирает четыре остальные работы во временных каталогах и сравнивает
+их с эталонными DOCX из `examples/`. При изменении исходников примера
+пересоберите его и проверьте результат перед обновлением эталона.
 Кеш `.md-to-gost/` в коммит не входит.

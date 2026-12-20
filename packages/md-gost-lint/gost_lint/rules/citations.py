@@ -2,10 +2,11 @@
 
 from collections.abc import Iterator
 
-from gost_lint.markdown import Block, Document
-from gost_lint.markdown.inlines import Inline
+from gost_core.markdown import Block, Document
+from gost_core.markdown.inlines import Inline
+from gost_core.work import Work
+
 from gost_lint.rules.registry import rule
-from gost_lint.work import Work
 
 FileIssue = Iterator[tuple[int, int, str]]
 WorkIssue = Iterator[tuple[Document, int, int, str]]

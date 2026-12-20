@@ -5,9 +5,9 @@ import zipfile
 
 import pytest
 from conftest import WorkFactory
+from gost_core.profile import Profile, WorkType
 from test_helpers import ENCODING, W_T
 
-from gost_builder.profile import Profile, WorkType
 from gost_builder.reference.constants import BODY_FONT_SIZE
 
 pytestmark = pytest.mark.build

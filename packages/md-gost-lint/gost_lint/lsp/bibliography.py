@@ -3,12 +3,12 @@
 import re
 from dataclasses import dataclass
 
+from gost_core.markdown import Document
+from gost_core.markdown.refs import LabelSpan
 from lsprotocol import types
 
 from gost_lint.lsp.bibliography_placement import bibliography_heading
 from gost_lint.lsp.session import Cursor
-from gost_lint.markdown import Document
-from gost_lint.markdown.refs import LabelSpan
 
 BARE_KEY = re.compile(r"(?<![\w\\/{#=])(?<!\]\()#(?P<key>bib:[\w-]+)")
 PREFIX = "bib:"

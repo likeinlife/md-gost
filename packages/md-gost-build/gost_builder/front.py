@@ -4,8 +4,9 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, NoReturn
 
+from gost_core.profile import WorkType
+
 from gost_builder.errors import BuildError
-from gost_builder.profile import WorkType
 
 MANIFEST = "book.toml"
 FRONT = "front"

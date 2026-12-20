@@ -3,8 +3,9 @@
 import re
 from dataclasses import dataclass
 
-from gost_lint.markdown import Block
-from gost_lint.markdown.grid import Grid
+from gost_core.markdown import Block
+from gost_core.markdown.grid import Grid
+
 from gost_lint.rules.table_shape import SEPARATOR_ROW
 
 CELL_NUMBER = re.compile(r"^(?P<num>\d+)[.)]\s+\S.*$")

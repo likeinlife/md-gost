@@ -3,12 +3,12 @@
 import re
 from dataclasses import dataclass
 
+from gost_core.markdown import Block, Document
+from gost_core.markdown.headings import ATTRIBUTES
 from lsprotocol import types
 from pygls.workspace.position_codec import PositionCodec
 
 from gost_lint.lsp.bibliography_templates import DESCRIPTION
-from gost_lint.markdown import Block, Document
-from gost_lint.markdown.headings import ATTRIBUTES
 
 SECTION = re.compile(
     r"(?:\d+[.\d]*\s+)?(?:(?:список|перечень)\s+(?:(?:использованн\w+|библиографических)\s+)?"

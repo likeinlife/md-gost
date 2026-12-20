@@ -3,12 +3,12 @@
 from pathlib import Path
 
 import pytest
+from gost_core.markdown import Document
 
 from gost_lint.lsp.completion_bibliography import bibliography_suggestions
 from gost_lint.lsp.completion_markup import markup_suggestions
 from gost_lint.lsp.completion_types import Suggestion
 from gost_lint.lsp.titles import title_for
-from gost_lint.markdown import Document
 
 CURSOR = "◊"
 CHAPTER = Path("references.md")

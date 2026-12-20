@@ -2,8 +2,9 @@
 
 from collections.abc import Iterator
 
-from gost_lint.markdown import Document
-from gost_lint.markdown.adjacent_blocks import with_next
+from gost_core.markdown import Document
+from gost_core.markdown.adjacent_blocks import with_next
+
 from gost_lint.rules.registry import rule
 
 FileIssue = Iterator[tuple[int, int, str]]

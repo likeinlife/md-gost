@@ -2,8 +2,9 @@
 
 from pathlib import Path
 
+from gost_core.markdown import Document
+
 from gost_lint.fixes import autofix
-from gost_lint.markdown import Document
 from gost_lint.rules.typo import hyphen_as_dash, straight_quotes
 
 

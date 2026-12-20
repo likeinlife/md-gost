@@ -2,10 +2,11 @@
 
 from collections.abc import Iterator
 
-from gost_lint.markdown import Block, Document
+from gost_core.markdown import Block, Document
+from gost_core.structural import CONCLUSION, bare_title
+from gost_core.work import Work
+
 from gost_lint.rules.registry import rule
-from gost_lint.structural import CONCLUSION, bare_title
-from gost_lint.work import Work
 
 WorkIssue = Iterator[tuple[Document, int, int, str]]
 FINAL_TITLE = CONCLUSION

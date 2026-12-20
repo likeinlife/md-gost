@@ -7,10 +7,10 @@ __pycache__/
 build/
 *.egg-info/
 
-# md-to-gost build cache (reference.docx, rendered diagrams)
+# md-gost build cache
 .md-to-gost/
 
-# pandoc scratch artifacts
+# Local DOCX scratch files
 _b.docx
 _bx/
 #

@@ -10,9 +10,8 @@ _PICTURE_NAMES = (qn("pic:cNvPr"), qn("wp:docPr"))
 def drop_machine_paths(doc: DocxDocument) -> None:
     """Leave only the file name in a picture description.
 
-    Pandoc copies the image source into ``descr``. A rendered diagram is an
-    absolute cache path, so the description would otherwise name the local
-    directory and the account that owns it.
+    An absolute cache path in ``descr`` would expose the local directory
+    and the account that owns it.
     """
     for tag in _PICTURE_NAMES:
         for node in doc.element.iter(tag):

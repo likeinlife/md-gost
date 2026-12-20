@@ -2,12 +2,12 @@
 
 from collections.abc import Iterator
 
+from gost_core.markdown import Document
 from lsprotocol import types
 from pygls.workspace.position_codec import PositionCodec
 
 from gost_lint.lsp.highlights import LABEL, LANGUAGE, PROPERTY, Highlight, highlights
 from gost_lint.lsp.session import GostServer, document_book
-from gost_lint.markdown import Document
 
 LEGEND = types.SemanticTokensLegend(
     token_types=[LABEL, LANGUAGE, PROPERTY],

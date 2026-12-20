@@ -6,8 +6,8 @@ from types import MappingProxyType
 
 import pytest
 from conftest import WorkFactory
+from gost_core.profile import Profile, WorkType
 
-from gost_builder.profile import Profile, WorkType
 from gost_builder.reference.constants import (
     BODY_FONT_SIZE,
     DSTU_HEADING_LINE_SPACING,

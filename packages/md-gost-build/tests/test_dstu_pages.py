@@ -8,9 +8,8 @@ import pytest
 from conftest import WorkFactory
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from gost_core.profile import Profile, WorkType
 from test_helpers import ENCODING
-
-from gost_builder.profile import Profile, WorkType
 
 pytestmark = pytest.mark.build
 

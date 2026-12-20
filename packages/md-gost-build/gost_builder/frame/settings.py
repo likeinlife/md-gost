@@ -7,9 +7,11 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
+from gost_core.profile import MANIFEST, Profile
+
 from gost_builder.errors import BuildError
 from gost_builder.front import VKR_TYPES
-from gost_builder.profile import MANIFEST, Profile, read_choice
+from gost_builder.profile import read_choice
 
 FrameSettings = dict[str, str | int]
 

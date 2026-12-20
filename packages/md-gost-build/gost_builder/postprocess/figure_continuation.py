@@ -1,11 +1,8 @@
 """Optional «Рисунок N, лист k» labels after known figure pagination.
 
-Ordinary ``build`` never invents continuation labels: OOXML from Pandoc has no
-page geometry for a figure, and Word writes ``w:lastRenderedPageBreak`` only
-after a real layout pass. The baseline keeps the image with its caption
-(``keepWithNext`` / ``fit_images``). Call ``apply_figure_sheet_labels`` only
-when sheet breaks are already known — the same class of decision as table
-continuation after pagination.
+A fresh build keeps images with their captions but cannot determine figure
+page breaks. Word writes ``w:lastRenderedPageBreak`` only after a layout pass.
+Call ``apply_figure_sheet_labels`` only when sheet breaks are already known.
 """
 
 import re
