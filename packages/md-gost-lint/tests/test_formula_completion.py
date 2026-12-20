@@ -16,6 +16,12 @@ MATURITY = r"""<!-- #eq:maturity -->
 $$K_{з} = \frac{\sum_{i=1}^{n} w_i x_i}{\sum_{i=1}^{n} w_i}$$
 
 где $"""
+UNION = r"""$$A = \bigcup_{i=1}^{n} A_i$$
+
+где $"""
+CASES = r"""$$f=\begin{cases} \alpha_i & x \ge 0 \\ \vec{v} & \text{иначе} \end{cases}$$
+
+где $"""
 EXPLAINED = r"""<!-- #eq:pert -->
 
 $$T_{ож} = \frac{t_{мин} + 4t_{нв} + t_{макс}}{6}$$
@@ -57,8 +63,10 @@ def test_structural_commands_are_not_symbols() -> None:
     labels = _labels(MATURITY)
     assert "frac" not in labels
     assert not any(label.startswith("\\") for label in labels)
+    assert _labels(CASES) == ["f", r"\alpha_i", "x", "v"]
+    assert _labels(CASES.replace(r"\end{cases}", "")) == []
 
 
-def test_weighted_sum_keeps_indexed_symbols() -> None:
-    labels = _labels(MATURITY)
-    assert labels == ["K_{з}", "i", "n", "w_i", "x_i"]
+def test_operators_keep_indexed_symbols() -> None:
+    assert _labels(MATURITY) == ["K_{з}", "i", "n", "w_i", "x_i"]
+    assert _labels(UNION) == ["A", "i", "n", "A_i"]

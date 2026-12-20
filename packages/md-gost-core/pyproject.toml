@@ -11,7 +11,7 @@ dependencies = []
 
 [tool.setuptools]
 include-package-data = false
-packages = ["gost_core", "gost_core.markdown"]
+packages = ["gost_core", "gost_core.latex", "gost_core.markdown"]
 
 [dependency-groups]
 dev = ["pytest==9.2.0"]

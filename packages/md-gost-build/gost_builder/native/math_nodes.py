@@ -7,9 +7,9 @@ from lxml.etree import _Element as Element
 Scripts = dict[str, list[Element]]
 ARGUMENT = "e"
 ON = "on"
+NORMAL = "normal"
 LOWER = "_"
 UPPER = "^"
-SCRIPTS = frozenset((LOWER, UPPER))
 
 
 def node(name: str, *children: Element, setting: str | None = None) -> Element:
@@ -21,20 +21,29 @@ def node(name: str, *children: Element, setting: str | None = None) -> Element:
     return element
 
 
-def run(text: str, *, roman: bool = False) -> Element:
+def run(text: str, *, style: str = "", font: str = "") -> Element:
     """Keep variable names italic and ordinary text upright."""
     token = node("t")
     token.text = text
-    if roman or not text.isalnum():
-        return node("r", node("rPr", node("sty", setting="p")), token)
+    if text != text.strip():
+        token.set(qn("xml:space"), "preserve")
+    properties = node("rPr")
+    if style == NORMAL:
+        return node("r", node("rPr", node("nor")), token)
+    if font:
+        properties.append(node("scr", setting=font))
+    if style or not text.isalnum():
+        properties.append(node("sty", setting=style or "p"))
+    if len(properties):
+        return node("r", properties, token)
     return node("r", token)
 
 
-def fraction(top: list[Element], bottom: list[Element]) -> Element:
-    """Emit a fraction with a horizontal bar."""
+def fraction(top: list[Element], bottom: list[Element], *, line: str = "bar") -> Element:
+    """Emit a fraction with the given bar style."""
     return node(
         "f",
-        node("fPr", node("type", setting="bar")),
+        node("fPr", node("type", setting=line)),
         node("num", *top),
         node("den", *bottom),
     )
@@ -62,12 +71,13 @@ def scripted(body: list[Element], scripts: Scripts) -> list[Element]:
     return [node(suffix, *children)]
 
 
-def operator(symbol: str, limits: Scripts, body: list[Element]) -> Element:
-    """Attach limits and the first argument to a sum, product or integral."""
+def operator(symbol: str, limits: Scripts, body: list[Element], *, stacked: bool) -> Element:
+    """Attach limits and the first argument to an n-ary operator."""
     properties = node(
         "naryPr",
         node("chr", setting=symbol),
-        node("limLoc", setting="subSup" if symbol == "∫" else "undOvr"),
+        node("limLoc", setting="undOvr" if stacked else "subSup"),
+        node("grow", setting=ON),
         node("subHide", setting="off" if LOWER in limits else ON),
         node("supHide", setting="off" if UPPER in limits else ON),
     )
@@ -80,9 +90,12 @@ def operator(symbol: str, limits: Scripts, body: list[Element]) -> Element:
     )
 
 
-def delimiters(left: str, right: str, body: list[Element]) -> Element:
+def delimiters(left: str, right: str, *parts: list[Element], separator: str = "") -> Element:
     """Grow explicit TeX fences to enclose fractions and tall expressions."""
     opening = node("begChr", setting=left)
     closing = node("endChr", setting=right)
-    properties = node("dPr", opening, closing, node("grow", setting=ON))
-    return node("d", properties, node(ARGUMENT, *body))
+    properties = node("dPr", opening)
+    if len(parts) > 1:
+        properties.append(node("sepChr", setting=separator))
+    properties.extend((closing, node("grow", setting=ON)))
+    return node("d", properties, *(node(ARGUMENT, *part) for part in parts))

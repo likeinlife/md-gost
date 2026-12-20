@@ -1,7 +1,11 @@
 """Offer the symbols of a display formula while its explanation is typed."""
 
 import re
+from collections.abc import Iterator
 
+from gost_core.latex import parser
+from gost_core.latex.nodes import Atom, Expression, Text
+from gost_core.latex.tokens import FormulaError
 from gost_core.markdown import Block, Document
 
 from gost_lint.lsp.completion_types import Suggestion
@@ -9,47 +13,15 @@ from gost_lint.lsp.completion_types import Suggestion
 WHERE = re.compile(r"^\s*[Гг]де\s")
 SLOT = re.compile(r"^(?:где\s+)?\$(?P<partial>[^$]*)$", re.IGNORECASE)
 USED = re.compile(r"\$([^$]+)\$")
-ATOM = re.compile(
-    r"\\(?P<command>[A-Za-z]+)"
-    r"|(?P<name>[A-Za-zА-Яа-яЁё]+)"
-    r"(?:_\{(?P<braced>[A-Za-zА-Яа-яЁё0-9, ]+)\}|_(?P<plain>[A-Za-zА-Яа-яЁё0-9]+))?",
+SYMBOL = re.compile(
+    r"(?:\\[A-Za-z]+|[A-Za-zА-Яа-яЁё]+)"
+    r"(?:_\{[A-Za-zА-Яа-яЁё0-9, ]+\}|_[A-Za-zА-Яа-яЁё0-9]+)?",
 )
-# Commands that structure a formula. The symbols inside their braces stay visible.
-LAYOUT = (
-    "frac",
-    "dfrac",
-    "tfrac",
-    "cfrac",
-    "left",
-    "right",
-    "big",
-    "Big",
-    "bigl",
-    "bigr",
-    "biggl",
-    "biggr",
-    "mathrm",
-    "mathbf",
-    "text",
-    "textit",
-    "operatorname",
-    "displaystyle",
-    "limits",
-    "nolimits",
-    "sum",
-    "prod",
-    "int",
-    "oint",
-    "lim",
-    "binom",
-    "over",
-    "cdot",
-    "times",
-    "quad",
-    "qquad",
-    "ldots",
-    "cdots",
-    "dots",
+# Control sequences that can name a quantity in the explanation.
+LETTER = re.compile(
+    r"\\(?:var)?(?:alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|"
+    r"xi|omicron|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|ell|hbar|wp|aleph)",
+    re.IGNORECASE,
 )
 Found = tuple[Block, str]
 Slot = tuple[int, str]
@@ -73,7 +45,7 @@ def formula_symbol_suggestions(
 def _choices(found: Found, slot: Slot, column: int) -> list[Suggestion]:
     paragraph, latex = found
     start, partial = slot
-    explained = _used("\n".join(paragraph.lines))
+    explained = set(USED.findall("\n".join(paragraph.lines)))
     return [
         Suggestion(symbol, "из формулы", f"${symbol}$ — ", start, column)
         for symbol in _symbols(latex)
@@ -107,30 +79,20 @@ def _slot(before: str) -> Slot | None:
     return match.start("partial") - 1, match["partial"]
 
 
+def _variables(expr: Expression) -> Iterator[int]:
+    if isinstance(expr, Atom):
+        if expr.text.isalpha() or LETTER.fullmatch(expr.text):
+            yield expr.start
+    elif not isinstance(expr, Text):
+        for child in expr.children:
+            yield from _variables(child)
+
+
 def _symbols(latex: str) -> list[str]:
-    found: list[str] = []
-    seen: set[str] = set()
-    for match in ATOM.finditer(latex):
-        token = _token(match)
-        if token and token not in seen:
-            seen.add(token)
-            found.append(token)
-    return found
-
-
-def _token(match: re.Match[str]) -> str:
-    command = match.group("command")
-    if command is not None:
-        return "" if command in LAYOUT else rf"\{command}"
-    name = match.group("name")
-    braced = match.group("braced")
-    if braced is not None:
-        return f"{name}_{{{braced}}}"
-    plain = match.group("plain")
-    if plain is not None:
-        return f"{name}_{plain}"
-    return name
-
-
-def _used(text: str) -> set[str]:
-    return set(USED.findall(text))
+    try:
+        positions = set(_variables(parser.parse(latex)))
+    except (FormulaError, RecursionError):
+        return []
+    candidates = SYMBOL.finditer(latex)
+    matches = (match[0] for match in candidates if match.start() in positions)
+    return list(dict.fromkeys(matches))

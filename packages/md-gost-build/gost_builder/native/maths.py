@@ -21,7 +21,7 @@ COMPACT = "Compact"
 
 def inline_math(paragraph: Paragraph, latex: str) -> None:
     """Append a math island to the current paragraph."""
-    paragraph._p.append(equation(latex))
+    paragraph._p.append(equation(latex, display=False))
 
 
 def _display(paragraph: Paragraph, latex: str) -> None:

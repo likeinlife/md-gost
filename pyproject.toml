@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Сборка и проверка документов по ГОСТ из Markdown"
 requires-python = ">=3.11"
 dependencies = [
+    "latex2mathml==3.81.1",
     "python-docx==1.2.0",
     "lxml==6.1.3",
     "typer==0.29.2",
@@ -32,6 +33,7 @@ packages = [
     "gost_builder.postprocess.tables",
     "gost_builder.idef0",
     "gost_core",
+    "gost_core.latex",
     "gost_core.markdown",
     "gost_lint",
     "gost_lint.rules",

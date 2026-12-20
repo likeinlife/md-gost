@@ -53,6 +53,18 @@ def test_nested_sums_and_cyrillic_index(tmp_path: Path) -> None:
     assert restored.cell(2, 1).text.strip() == "– оценка."
 
 
+def test_bigcup_with_limits_and_indexed_operand() -> None:
+    math = equation(r"A = \bigcup_{i=1}^{n} A_i")
+    operator = math.find("m:nary", NS)
+    assert operator is not None
+    assert operator.find("m:naryPr/m:chr[@m:val='\N{N-ARY UNION}']", NS) is not None
+    assert operator.find("m:naryPr/m:limLoc[@m:val='undOvr']", NS) is not None
+    assert [part.text for part in operator.findall("m:sub/m:r/m:t", NS)] == ["i", "=", "1"]
+    assert operator.findtext("m:sup/m:r/m:t", namespaces=NS) == "n"
+    assert operator.findtext("m:e/m:sSub/m:e/m:r/m:t", namespaces=NS) == "A"
+    assert operator.findtext("m:e/m:sSub/m:sub/m:r/m:t", namespaces=NS) == "i"
+
+
 def test_explanations_keep_source_offsets_and_styled_references() -> None:
     doc = Document()
     doc.styles.add_style("Compact", WD_STYLE_TYPE.PARAGRAPH)
