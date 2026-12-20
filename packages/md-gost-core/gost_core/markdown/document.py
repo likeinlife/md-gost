@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from functools import cached_property
+from heapq import merge
 
 from gost_core.markdown.format_scope import FormatScope
 from gost_core.markdown.source import DocumentSource
@@ -18,7 +19,11 @@ class Document(DocumentSource):
 
     def of_kind(self, *kinds: str) -> list[Block]:
         """Handle of kind."""
-        return [block for block in self.blocks if block.kind in kinds]
+        positions = self.index.positions
+        if len(kinds) == 1:
+            return [self.blocks[index] for index in positions.get(kinds[0], ())]
+        streams = (positions.get(kind, ()) for kind in set(kinds))
+        return [self.blocks[index] for index in merge(*streams)]
 
     def definitions(self) -> list[tuple[str, Block]]:
         """Return each declared figure, table, equation, listing, and citation label."""
@@ -30,7 +35,7 @@ class Document(DocumentSource):
 
     def sections(self) -> list[Section]:
         """Return each heading and its body up to the next heading."""
-        positions = _heading_positions(self.blocks)
+        positions = self.index.positions.get("heading", ())
         boundaries = [*positions[1:], len(self.blocks)]
         return [
             _section(self.blocks, heading_index, next_heading)
@@ -48,12 +53,8 @@ class Document(DocumentSource):
 
     def is_bibliography(self) -> bool:
         """Check whether this is a references file with no regular prose."""
-        kinds = {block.kind for block in self.blocks}
+        kinds = self.index.positions.keys()
         return bool(kinds) and kinds <= {"bib_marker", "comment"}
-
-
-def _heading_positions(blocks: list[Block]) -> list[int]:
-    return [index for index, block in enumerate(blocks) if block.kind == "heading"]
 
 
 def _section(blocks: list[Block], start: int, end: int) -> Section:

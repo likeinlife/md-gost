@@ -7,13 +7,14 @@ cross-file rules need this grouping; a lone .md is linted as a work of one.
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Self
+from typing import Self
 
 from gost_core.diagram import is_diagram
-from gost_core.manifest import read_settings
+from gost_core.manifest import manifest_chapters, read_settings
 from gost_core.markdown import Block, Document
 from gost_core.paths import relative_path, source_files
-from gost_core.profile import MANIFEST, ManifestError, Profile, WorkType, read_choice
+from gost_core.profile import MANIFEST, Profile, WorkType, read_choice
+from gost_core.work_index import WorkIndex
 
 DefinitionMap = dict[str, Block]
 DocumentDefinitions = tuple[Document, DefinitionMap]
@@ -30,7 +31,7 @@ def load_chapter(path: Path, root: Path) -> Document | None:
 
 
 @dataclass
-class Work:
+class _Chapters:
     """The chapters and source snapshots that belong to one document."""
 
     root: Path
@@ -43,6 +44,22 @@ class Work:
     diagrams: list[Path] = field(default_factory=list)
     # Paths selected for diagnostics, relative to the configuration root.
     focus: set[str] = field(default_factory=set)
+    _index: WorkIndex | None = field(default=None, init=False, repr=False, compare=False)
+
+    @property
+    def index(self) -> WorkIndex:
+        """Rebuild dependent lookups only when the chapter sequence changes."""
+        if self._index is None or not self._index.matches(self.docs):
+            self._index = WorkIndex(tuple(self.docs))
+        return self._index
+
+    def definitions(self) -> list[DocumentDefinitions]:
+        """Handle definitions."""
+        return [(doc, dict(labels)) for doc, labels in self.index.definitions]
+
+
+class Work(_Chapters):
+    """Load and select a complete book or a standalone source."""
 
     @classmethod
     def from_manifest(
@@ -59,7 +76,7 @@ class Work:
         work = cls(
             manifest.parent,
             manifest,
-            _manifest_chapters(cfg),
+            manifest_chapters(cfg),
             toc=cfg.get("toc", True),
             profile=profile,
             work_type=work_type,
@@ -123,10 +140,6 @@ class Work:
         chapters = list(filter(_is_markdown, self.chapters))
         return len(chapters) == 1 and not self.toc
 
-    def definitions(self) -> list[DocumentDefinitions]:
-        """Handle definitions."""
-        return [(doc, dict(doc.definitions())) for doc in self.docs]
-
 
 def select_chapter(work: Work, path: Path, repo_root: Path) -> None:
     """Include a requested chapter or an unlisted draft in the diagnostics scope."""
@@ -152,14 +165,3 @@ def find_manifest(path: Path, boundary: Path | None = None) -> Path | None:
 def find_manifests(directory: Path) -> list[Path]:
     """Find manifests without traversing dependencies and build artifacts."""
     return sorted(source_files(directory, MANIFEST))
-
-
-def _manifest_chapters(config: dict[str, Any]) -> list[str]:
-    chapters = config.get("chapters")
-    if not isinstance(chapters, list) or not chapters:
-        message = "chapters в book.toml должен содержать непустой список путей к главам"
-        raise ManifestError(message)
-    if not all(isinstance(chapter, str) and chapter for chapter in chapters):
-        message = "каждый путь в chapters должен быть непустой строкой"
-        raise ManifestError(message)
-    return chapters

@@ -28,6 +28,7 @@ class Block:
     end: int
     lines: list[str]
     meta: dict[str, Any] = field(default_factory=dict)
+    _starts: list[int] | None = field(default=None, init=False, repr=False, compare=False)
 
     @property
     def text(self) -> str:
@@ -79,7 +80,9 @@ class Block:
         """Locate the first character of a nested node in zero-based source coordinates."""
         if not self.inlines:
             return
-        starts = _line_starts(self.lines)
+        if self._starts is None:
+            self._starts = _line_starts(self.lines)
+        starts = self._starts
         for root in self.inlines:
             for node in root.walk(kind):
                 row = bisect_right(starts, node.start) - 1

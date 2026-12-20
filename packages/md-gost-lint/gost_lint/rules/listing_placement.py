@@ -77,7 +77,7 @@ def listing_needs_main_reference(work: Work) -> WorkIssue:
     if not _is_formal(work.profile, work.work_type):
         return
     referenced = _main_listing_refs(work)
-    for doc, labels in work.definitions():
+    for doc, labels in work.index.definitions:
         for label, block in labels.items():
             if label.startswith("lst:") and label not in referenced:
                 yield (doc, block.start, 1, f"на #{label} {MAIN_REF_NOTE}")

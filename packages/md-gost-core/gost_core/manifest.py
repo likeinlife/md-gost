@@ -17,6 +17,11 @@ def read_settings(path: Path) -> dict[str, Any]:
     except (OSError, ValueError) as exc:
         message = f"{path}: {exc}"
         raise ManifestError(message) from exc
+    _check_flags(path, settings)
+    return settings
+
+
+def _check_flags(path: Path, settings: dict[str, Any]) -> None:
     for key in _FLAGS:
         if key in settings and not isinstance(settings[key], bool):
             message = f"{path}: `{key}` must be true or false"
@@ -24,4 +29,15 @@ def read_settings(path: Path) -> dict[str, Any]:
     if not isinstance(settings.get("frame", False), (bool, dict)):
         message = f"{path}: `frame` must be a boolean or a table"
         raise ManifestError(message)
-    return settings
+
+
+def manifest_chapters(config: dict[str, Any]) -> list[str]:
+    """Validate the ordered chapter names used to construct a work."""
+    chapters = config.get("chapters")
+    if not isinstance(chapters, list) or not chapters:
+        message = "chapters в book.toml должен содержать непустой список путей к главам"
+        raise ManifestError(message)
+    if not all(isinstance(chapter, str) and chapter for chapter in chapters):
+        message = "каждый путь в chapters должен быть непустой строкой"
+        raise ManifestError(message)
+    return chapters

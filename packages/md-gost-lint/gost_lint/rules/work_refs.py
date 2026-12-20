@@ -13,12 +13,12 @@ WorkIssue = Iterator[tuple[Document, int, int, str]]
 @rule("REF003", "error", "ссылка на необъявленную метку", scope=WORK_SCOPE)
 def undefined_reference(work: Work) -> WorkIssue:
     """Handle undefined reference."""
-    known = {label for _, labels in work.definitions() for label in labels}
+    known = work.index.labels
     for doc in work.docs:
         yield from _undefined_references(doc, known)
 
 
-def _undefined_references(doc: Document, known: set[str]) -> WorkIssue:
+def _undefined_references(doc: Document, known: frozenset[str]) -> WorkIssue:
     for label, line, column in doc.references():
         if label not in known:
             yield (doc, line, column, f"ссылка [@{label}] — такой метки в работе нет")
@@ -49,8 +49,8 @@ def _duplicate_labels(
 @rule("REF005", "warning", "таблица или рисунок не упомянуты в тексте", scope=WORK_SCOPE)
 def unreferenced_label(work: Work) -> WorkIssue:
     """Handle unreferenced label."""
-    used = {label for doc in work.docs for label, _, _ in doc.references()}
-    for doc, labels in work.definitions():
+    used = work.index.first_use
+    for doc, labels in work.index.definitions:
         for label, block in labels.items():
             if label.startswith("bib:") or label in used:
                 continue
@@ -60,8 +60,8 @@ def unreferenced_label(work: Work) -> WorkIssue:
 @rule("REF008", "warning", "источник объявлен, но не процитирован", scope=WORK_SCOPE)
 def uncited_source(work: Work) -> WorkIssue:
     """Handle uncited source."""
-    used = {label for doc in work.docs for label, _, _ in doc.references()}
-    for doc, labels in work.definitions():
+    used = work.index.first_use
+    for doc, labels in work.index.definitions:
         for label, block in labels.items():
             if label.startswith("bib:") and label not in used:
                 yield (
