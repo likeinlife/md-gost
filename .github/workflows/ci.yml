@@ -71,6 +71,37 @@ jobs:
           done
           exit "$status"
 
+  tests:
+    name: pytest (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [md-gost, md-gost-core, md-gost-lint, md-gost-build, md-gost-postlint, idef0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Подготовить PlantUML и Graphviz
+        if: matrix.package == 'md-gost-build'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 -o plantuml.jar \
+            https://github.com/plantuml/plantuml/releases/download/v1.2026.5/plantuml-1.2026.5.jar
+          echo 'de65ffc34b5c7fdad4e86309ce2dcceff98778799ae17b93a8f492d7a69080e1  plantuml.jar' | sha256sum -c -
+          echo "PLANTUML_JAR=$RUNNER_TEMP/plantuml.jar" >> "$GITHUB_ENV"
+
+      - name: Запустить тесты пакета
+        working-directory: packages/${{ matrix.package }}
+        env:
+          MPLBACKEND: Agg
+        run: uv run --frozen --group dev --all-extras pytest
+
   wheel:
     name: Python wheel
     runs-on: ubuntu-latest
@@ -83,6 +114,16 @@ jobs:
 
       - name: Собрать wheel
         run: uv build --wheel
+
+      - name: Проверить установленный wheel вне репозитория
+        run: |
+          uv venv "$RUNNER_TEMP/installed"
+          uv pip install --python "$RUNNER_TEMP/installed/bin/python" dist/*.whl
+          cp -R examples/lab "$RUNNER_TEMP/lab"
+          cd "$RUNNER_TEMP"
+          installed/bin/md-gost lint lab
+          installed/bin/md-gost build lab
+          installed/bin/md-gost postlint lab/lab.docx
 
       - uses: actions/upload-artifact@v4
         with:
@@ -150,7 +191,7 @@ jobs:
   release:
     name: GitHub Release
     if: github.ref_type == 'tag'
-    needs: [checks, wheel, vscode, zed]
+    needs: [checks, tests, wheel, vscode, zed]
     runs-on: ubuntu-latest
     permissions:
       contents: write
