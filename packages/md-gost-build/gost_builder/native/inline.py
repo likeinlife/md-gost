@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from docx.text.paragraph import Paragraph
 from gost_core.markdown.inlines import Inline
 
-from gost_builder.errors import BuildError
 from gost_builder.native import maths, word
 from gost_builder.native.references import Index
 from gost_builder.native.word_notes import footnote
@@ -45,19 +44,10 @@ class TextWriter:
         elif node.kind == "link":
             word.link(paragraph, node.text, node.target)
         elif node.kind == "note":
-            body = self._note(node)
+            body = self.index.note_body(node)
             self.nodes(footnote(paragraph), body, prefix=" ")
         else:
             _literal(paragraph, node)
-
-    def _note(self, node: Inline) -> tuple[Inline, ...]:
-        if node.children:
-            return node.children
-        key = node.text[2:-1]
-        if key not in self.index.notes:
-            message = f"Undefined footnote: {node.text}"
-            raise BuildError(message)
-        return self.index.notes[key]
 
     def _emphasis(self, paragraph: Paragraph, node: Inline) -> None:
         start = len(paragraph.runs)

@@ -47,16 +47,21 @@ class Counters:
 
     manifest: Manifest
     single_listing: bool
+    root: int
+    appendix: str = ""
     section: int = 0
     prefix: str = ""
     counts: Counter[tuple[str, str]] = field(default_factory=Counter)
 
     def heading(self, title: Heading) -> None:
         """Update the active counter scope."""
-        if title.level != 1:
+        if title.level == 1:
+            self.appendix = title.appendix
+            self.prefix = self.appendix if self.manifest.profile == Profile.DSTU else ""
+        if self.appendix or title.level != self.root:
             return
-        self.prefix = title.appendix if self.manifest.profile == Profile.DSTU else ""
-        if self.prefix or title.unnumbered:
+        if title.unnumbered:
+            self.prefix = ""
             return
         if self.manifest.object_numbering == ObjectNumbering.SECTION:
             self.section += 1

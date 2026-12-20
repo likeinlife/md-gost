@@ -24,11 +24,13 @@ EXPECTED_BOUNDARIES = (
 )
 
 
+@pytest.mark.parametrize("paper", ['paper="a3"', "paper=a3", "paper='a3'"])
 @pytest.mark.parametrize("frame", [False, True])
-def test_appendix_page_formats(work: WorkFactory, *, frame: bool) -> None:
+def test_appendix_page_formats(work: WorkFactory, paper: str, *, frame: bool) -> None:
     frame_config = "[frame]\npage_start = 7\n" if frame else ""
     manifest = f"{MANIFEST}page_break_before_h1 = false\n{frame_config}"
-    completed, directory = work(APPENDIX_FORMATS, manifest=manifest, lint=True)
+    chapter = APPENDIX_FORMATS.replace('paper="a3"', paper)
+    completed, directory = work(chapter, manifest=manifest, lint=True)
     assert completed.returncode == 0, completed.stdout + completed.stderr
     doc = Document(str(directory / "out.docx"))
     _check_sections(doc, frame=frame)

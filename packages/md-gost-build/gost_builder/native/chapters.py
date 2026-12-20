@@ -54,7 +54,7 @@ class Heading:
         """Describe an appendix page format or the normal body."""
         if not self.appendix:
             return BODY
-        paper = "A3" if 'paper="a3"' in self.block.heading.attrs else "A4"
+        paper = "A3" if "paper=a3" in self.block.heading.attrs else "A4"
         orientation = "Landscape" if ".landscape" in self.block.heading.attrs else "Portrait"
         return paper + orientation
 

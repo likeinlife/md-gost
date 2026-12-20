@@ -31,17 +31,17 @@ def render(
 ) -> None:
     """Emit a document in manifest order from the chapter snapshots."""
     sys.stdout.write("==> Rendering DOCX from Markdown AST\n")
-    parts, index = analysis.analyze(manifest, order, documents)
+    plan = analysis.analyze(manifest, order, documents)
     doc = word_styles.new_document(manifest.profile)
     if manifest.toc:
         word.toc(doc, manifest.toc_depth)
     writer = Writer(
         manifest,
-        Body(doc, TextWriter(index)),
+        Body(doc, TextWriter(plan.index)),
         Media(src, _images(src, order, output), manifest.prefer_vector),
-        Sections(analysis.numbering_root(parts)),
+        Sections(plan.root),
     )
-    for part in parts:
+    for part in plan.parts:
         writer.emit(part)
     writer.bibliography()
     doc.save(str(output))

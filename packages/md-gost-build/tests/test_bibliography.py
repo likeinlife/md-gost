@@ -99,6 +99,26 @@ class TestBibliography:
         notes = "".join(W_T.findall(parts["word/footnotes.xml"]))
         assert "Иванов И. И. Название работы." in notes
 
+    def test_circular_note(self, work: WorkFactory) -> None:
+        completed, _ = work("Текст.[^a]\n\n[^a]: Ссылка.[^b]\n\n[^b]: Ссылка.[^a]\n")
+        assert completed.returncode != 0
+        assert "Circular footnote" in completed.stderr
+
+    def test_note_citation_order(self, built: BuiltFactory) -> None:
+        parts = built(
+            "# Глава\n\nТекст.[^first] Далее [@bib:body].\n\n"
+            "[^unused]: Лишняя ссылка [@bib:skip].\n\n"
+            "[^first]: Данные [@bib:note].\n\n"
+            "<!-- #bib:skip Неиспользованный источник. -->\n"
+            "<!-- #bib:body Второй источник. -->\n"
+            "<!-- #bib:note Первый источник. -->\n",
+        )
+        text = _document_text(parts)
+        assert "Данные [1]." in "".join(W_T.findall(parts["word/footnotes.xml"]))
+        assert "Далее [2]." in text
+        assert text.index("Первый источник.") < text.index("Второй источник.")
+        assert "Неиспользованный источник." not in text
+
     def test_citation_order_body_then_appendix(self, tmp_path: Path) -> None:
         _write_ordered_sources(tmp_path)
         completed = build(tmp_path, lint=False)

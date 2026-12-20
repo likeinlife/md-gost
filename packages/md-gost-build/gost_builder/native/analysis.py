@@ -1,5 +1,6 @@
 """Bind declarations and number a chapter sequence before generating media."""
 
+from dataclasses import dataclass
 from pathlib import Path
 
 from gost_core.markdown import Block, Document
@@ -11,6 +12,15 @@ from gost_builder.manifest import Manifest
 from gost_builder.native.chapters import MANUAL
 from gost_builder.native.objects import Counters, Part, legacy, pair
 from gost_builder.native.references import Index, assign_refs
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Keep the numbering root and references with the parts they describe."""
+
+    parts: list[Part]
+    index: Index
+    root: int
 
 
 def _parts(document: Document, index: Index) -> list[Part]:
@@ -54,18 +64,22 @@ def analyze(
     manifest: Manifest,
     order: ChapterOrder,
     documents: dict[Path, Document],
-) -> tuple[list[Part], Index]:
+) -> Plan:
     """Build an independent label scope for each document, including annotations."""
     index = Index()
     parts = _sequence(order, documents, index)
     if manifest.number_sections:
         _check_numbers(parts)
-    listings = sum(part.block.kind == "listing" for part in parts)
-    single = manifest.profile == Profile.DSTU and listings == 1
-    parts = pair(parts, index, Counters(manifest, single))
+    root = numbering_root(parts)
+    parts = pair(parts, index, Counters(manifest, _single_listing(manifest, parts), root))
     chapters = [documents[path] for path in order.inputs if isinstance(path, Path)]
-    assign_refs(chapters, index)
-    return parts, index
+    assign_refs(chapters, index, parts)
+    return Plan(parts, index, root)
+
+
+def _single_listing(manifest: Manifest, parts: list[Part]) -> bool:
+    listings = sum(part.block.kind == "listing" for part in parts)
+    return manifest.profile == Profile.DSTU and listings == 1
 
 
 def numbering_root(parts: list[Part]) -> int:

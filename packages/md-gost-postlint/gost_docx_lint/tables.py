@@ -3,19 +3,20 @@
 from xml.etree import ElementTree as ET
 
 from gost_docx_lint.model import WORD, Finding
+from gost_docx_lint.properties import enabled, is_formula, keeps
 
 _ROWS_LISTED = 5
 _START_BLOCK_DATA_ROWS = 2
-_FORMULA = f'.//{WORD}tc/{WORD}p/{WORD}pPr/{WORD}pStyle[@{WORD}val="GOSTFormula"]'
+_PARAGRAPHS = f".//{WORD}tc/{WORD}p"
 _HEADER = f"{WORD}trPr/{WORD}tblHeader"
 
 
-def table_findings(root: ET.Element) -> list[Finding]:
+def table_findings(root: ET.Element, names: dict[str, str]) -> list[Finding]:
     """Check each formula or table in document order."""
     findings: list[Finding] = []
     for index, table in enumerate(root.findall(f".//{WORD}tbl"), start=1):
         rows = table.findall(f"{WORD}tr")
-        if table.find(_FORMULA) is not None:
+        if is_formula(table, names):
             if rows and not _row_keeps_next(rows[0]):
                 message = f"формула в таблице {index} не удерживается с пояснением"
                 findings.append(Finding("POST007", message))
@@ -27,10 +28,7 @@ def table_findings(root: ET.Element) -> list[Finding]:
 
 
 def _row_keeps_next(row: ET.Element) -> bool:
-    return all(
-        paragraph.find(f"{WORD}pPr/{WORD}keepNext") is not None
-        for paragraph in row.findall(f".//{WORD}tc/{WORD}p")
-    )
+    return all(keeps(para, "keepNext") for para in row.iterfind(_PARAGRAPHS))
 
 
 def _split_findings(index: int, rows: list[ET.Element]) -> list[Finding]:
@@ -46,14 +44,13 @@ def _split_findings(index: int, rows: list[ET.Element]) -> list[Finding]:
 def _splittable_rows(rows: list[ET.Element]) -> list[int]:
     splittable: list[int] = []
     for row_number, row in enumerate(rows, start=1):
-        properties = row.find(f"{WORD}trPr")
-        if properties is None or properties.find(f"{WORD}cantSplit") is None:
+        if not enabled(row.find(f"{WORD}trPr/{WORD}cantSplit")):
             splittable.append(row_number)
     return splittable
 
 
 def _header_findings(index: int, rows: list[ET.Element]) -> list[Finding]:
-    header_rows = [row for row in rows if row.find(_HEADER) is not None]
+    header_rows = [row for row in rows if enabled(row.find(_HEADER))]
     findings: list[Finding] = []
     for row_number, row in enumerate(header_rows, start=1):
         if _row_keeps_next(row):
@@ -80,7 +77,7 @@ def _start_block_findings(index: int, rows: list[ET.Element]) -> list[Finding]:
 def _header_end(rows: list[ET.Element]) -> int:
     header_end = 0
     for row_index, row in enumerate(rows):
-        if row_index == 0 or row.find(_HEADER) is not None:
+        if row_index == 0 or enabled(row.find(_HEADER)):
             header_end = row_index
             continue
         break

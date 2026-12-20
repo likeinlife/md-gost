@@ -4,7 +4,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
-from samples import INVALID_DOCUMENT, caption, package, picture, row
+from samples import INVALID_DOCUMENT, STYLES, caption, package, picture, row
 
 from gost_docx_lint import Finding, check, inspect_docx
 
@@ -13,13 +13,15 @@ LOCKED = "<w:cantSplit/>"
 HEADER = "<w:tblHeader/>"
 FORMULA = "GOSTFormula"
 TALL = "POST002"
+TABLE_CAPTION = "tab"
+DETACHED = "POST005"
 
 
 def test_layout_warnings_in_report_order(tmp_path: Path) -> None:
     first = row(HEADER) + row("") * 5
     equation = row("", caption(FORMULA))
     body = (
-        caption("tab")
+        caption(TABLE_CAPTION)
         + caption("listing")
         + caption("fig")
         + f"<w:tbl>{first}</w:tbl><w:tbl>{equation}</w:tbl>"
@@ -27,8 +29,8 @@ def test_layout_warnings_in_report_order(tmp_path: Path) -> None:
     )
     findings = inspect_docx(package(tmp_path, body))
     assert [finding.code for finding in findings] == [
-        "POST005",
-        "POST005",
+        DETACHED,
+        DETACHED,
         "POST006",
         "POST001",
         "POST004",
@@ -42,13 +44,33 @@ def test_layout_warnings_in_report_order(tmp_path: Path) -> None:
     assert "125%" in findings[7].message
 
 
+def test_imported_styles(tmp_path: Path) -> None:
+    styles = STYLES.replace("GOST", "Import0__Import1_GOST")
+    equation = row("", caption("_TableParagraph_Import0_GOSTFormula"))
+    captions = caption(TABLE_CAPTION) + caption("fig")
+    body = f"{captions}<w:tbl>{equation}</w:tbl>"
+    findings = inspect_docx(package(tmp_path, body, styles))
+    assert [finding.code for finding in findings] == [DETACHED, "POST006", "POST007"]
+
+
+@pytest.mark.parametrize("flag", ["0", "false", "off"])
+def test_disabled_properties(tmp_path: Path, flag: str) -> None:
+    unlocked = f'<w:cantSplit w:val="{flag}"/>'
+    ordinary = f'<w:tblHeader w:val="{flag}"/>'
+    detached = caption("normal", f'<w:keepNext w:val="{flag}"/>')
+    rows = row(HEADER + unlocked, detached)
+    rows += row(ordinary + LOCKED, detached)
+    findings = inspect_docx(package(tmp_path, f"<w:tbl>{rows}</w:tbl>"))
+    assert [finding.code for finding in findings] == ["POST001", "POST004"]
+
+
 def test_kept_layout_and_small_picture(tmp_path: Path) -> None:
     kept = caption("normal", KEEP)
     cells = row(HEADER + LOCKED, kept)
     cells += row(LOCKED, kept) * 2 + row(LOCKED)
     equation = row("", caption(FORMULA, KEEP))
     body = (
-        caption("tab", KEEP)
+        caption(TABLE_CAPTION, KEEP)
         + f"<w:tbl>{cells}</w:tbl><w:tbl>{equation}</w:tbl>"
         + picture("330200")
         + caption("fig", "<w:keepLines/>")
@@ -72,9 +94,9 @@ def test_strict_image_thresholds(tmp_path: Path, height: str, codes: list[str]) 
 
 
 def test_findings_do_not_fail_check(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    path = package(tmp_path, caption("tab"))
+    path = package(tmp_path, caption(TABLE_CAPTION))
     message = "подпись таблицы не удерживается вместе с объектом"
-    assert inspect_docx(path) == [Finding("POST005", message)]
+    assert inspect_docx(path) == [Finding(DETACHED, message)]
     assert capsys.readouterr() == ("", "")
     assert check(path) == 0
     assert capsys.readouterr() == (

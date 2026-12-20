@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 from gost_docx_lint.captions import caption_findings
 from gost_docx_lint.images import image_findings
 from gost_docx_lint.model import Finding
+from gost_docx_lint.properties import style_names
 from gost_docx_lint.tables import table_findings
 
 READ_ERRORS = (OSError, KeyError, ET.ParseError, zipfile.BadZipFile)
@@ -18,9 +19,10 @@ def inspect_docx(path: Path) -> list[Finding]:
     with zipfile.ZipFile(path) as package:
         root = ET.fromstring(package.read("word/document.xml"))
         styles_root = ET.fromstring(package.read("word/styles.xml"))
+    names = style_names(styles_root)
     return [
-        *caption_findings(root, styles_root),
-        *table_findings(root),
+        *caption_findings(root, names),
+        *table_findings(root, names),
         *image_findings(root),
     ]
 

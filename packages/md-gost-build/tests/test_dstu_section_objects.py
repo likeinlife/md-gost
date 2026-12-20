@@ -143,3 +143,16 @@ def test_object_numbering_rejected(tmp_path: Path, option: str) -> None:
     )
     with pytest.raises(BuildError, match=OPTION):
         load_manifest(tmp_path)
+
+
+def test_section_root_below_unnumbered_title(work: WorkFactory) -> None:
+    body = (
+        "# Работа {-}\n\n## Анализ\n\n"
+        "<!-- #eq:first -->\n\n$$a = b$$\n\n"
+        "## Расчёт\n\n<!-- #eq:second -->\n\n$$c = d$$\n\n"
+        "Формулы [@eq:first] и [@eq:second].\n"
+    )
+    text = _built_text(work, body, section=True)
+    assert "1 Анализ" in text
+    assert "2 Расчёт" in text
+    assert "Формулы (1.1) и (2.1)." in text

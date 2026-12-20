@@ -17,7 +17,7 @@ STYLES = (
 PAGE = '<w:sectPr><w:pgSz w:h="1000"/><w:pgMar w:top="100" w:bottom="100"/></w:sectPr>'
 
 
-def package(directory: Path, body: str) -> Path:
+def package(directory: Path, body: str, styles: str = STYLES) -> Path:
     path = directory / "документ.DOCX"
     document = (
         f'<w:document xmlns:w="{WORD}" xmlns:wp="{DRAWING}">'
@@ -25,7 +25,7 @@ def package(directory: Path, body: str) -> Path:
     )
     with ZipFile(path, "w") as archive:
         archive.writestr("word/document.xml", document)
-        archive.writestr("word/styles.xml", STYLES)
+        archive.writestr("word/styles.xml", styles)
     return path
 
 
