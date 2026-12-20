@@ -13,6 +13,7 @@ from gost_builder.frame.archive import read_package
 from gost_builder.frame.constants import PART_FIRST
 from gost_builder.frame.sections import word_tag
 from gost_builder.inserts.format_parts import DOCUMENT
+from gost_builder.ooxml import WORD_NAMESPACE
 
 OUTPUT = "out.docx"
 TITLE = "Титул.docx"
@@ -54,8 +55,22 @@ def _check_mixed(path: Path) -> None:
     assert list(filter(expected.__contains__, texts)) == expected
     assert "См. формулу (1)." in "".join(filter(None, texts))
     assert b"MDGostInsert" not in package[DOCUMENT]
-    fields = etree.fromstring(package[PART_FIRST]).iter(word_tag("fldSimple"))
-    assert "PAGE" in [field.get(word_tag("instr")) for field in fields]
+    _check_stamp_fields(package)
+
+
+def _check_stamp_fields(package: dict[str, bytes]) -> None:
+    namespaces = {"w": WORD_NAMESPACE}
+    styles = etree.fromstring(package["word/styles.xml"])
+    fields = etree.fromstring(package[PART_FIRST]).findall(".//w:fldSimple", namespaces)
+    assert {field.get(word_tag("instr")) for field in fields} == {"PAGE", "NUMPAGES"}
+    for field in fields:
+        paragraph = next(field.iterancestors(word_tag("p")))
+        style = paragraph.find("w:pPr/w:pStyle", namespaces)
+        assert style is not None
+        style_id = style.get(word_tag("val"))
+        size = styles.find(f"w:style[@w:styleId='{style_id}']/w:rPr/w:sz", namespaces)
+        assert size is not None
+        assert size.get(word_tag("val")) == "18"  # 9 pt even after field recalculation
 
 
 def test_docx_only(tmp_path: Path) -> None:

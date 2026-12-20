@@ -7,7 +7,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
-from gost_builder.frame.settings import DEFAULTS
+from gost_builder.frame.settings import DEFAULTS, SHEETS
 from gost_builder.front import FRONT, VKR_TYPES, Role
 from gost_builder.manifest import MAX_TOC_DEPTH, MIN_TOC_DEPTH, PAGE_NUMBER_PATTERN, Manifest
 from gost_builder.object_numbering import OPTION, ObjectNumbering
@@ -132,6 +132,10 @@ def _frame_schema() -> dict[str, Any]:
     properties: dict[str, Any] = {}
     for name, default in DEFAULTS.items():
         properties[name] = {TYPE: [STRING, "integer"], "default": default}
+    properties[SHEETS] = {
+        TYPE: [STRING, "integer"],
+        DESC: "Задаёт «Листов» вручную. По умолчанию Word считает все страницы (NUMPAGES).",
+    }
     return {TYPE: "object", PROPS: properties, "additionalProperties": False}
 
 

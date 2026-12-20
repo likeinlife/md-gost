@@ -8,10 +8,11 @@ from lxml import etree
 from lxml.etree import _Element as Element
 
 from gost_builder.errors import BuildError
+from gost_builder.frame.constants import STAMP_NUMBER_ID
 from gost_builder.frame.host import clear_host_spacing
 from gost_builder.frame.placement import place_frame
 from gost_builder.frame.sections import word_tag
-from gost_builder.frame.settings import FrameSettings
+from gost_builder.frame.settings import SHEETS, FrameSettings
 from gost_builder.ooxml import WORD_NAMESPACE
 
 FRAME = Path(__file__).resolve().parent / "templates"
@@ -23,7 +24,7 @@ PLACEHOLDERS = MappingProxyType(
         "{{AUTHOR}}": "author",
         "{{CHECKER}}": "checker",
         "{{ORG}}": "org",
-        "{{SHEETS}}": "sheets",
+        "{{SHEETS}}": SHEETS,
         "{{FIRST_SHEET}}": "first_sheet",
     },
 )
@@ -35,7 +36,9 @@ def substitute(xml_bytes: bytes, frame_settings: FrameSettings) -> bytes:
     tree = etree.fromstring(xml_bytes)
     for node in tree.findall(f".//{{{WORD_NAMESPACE}}}t"):
         if node.text == "{{FIRST_SHEET}}" and "first_sheet" not in frame_settings:
-            _insert_page_field(node)
+            _insert_page_field(node, "PAGE")
+        elif node.text == "{{SHEETS}}" and SHEETS not in frame_settings:
+            _insert_page_field(node, "NUMPAGES")
         else:
             node.text = _replace_fields(node.text, frame_settings)
     place_frame(tree)
@@ -43,15 +46,19 @@ def substitute(xml_bytes: bytes, frame_settings: FrameSettings) -> bytes:
     return etree.tostring(tree, xml_declaration=True, encoding="UTF-8", standalone=True)
 
 
-def _insert_page_field(node: Element) -> None:
-    """Let Word count preceding inserted pages when it lays out the first stamp."""
+def _insert_page_field(node: Element, instruction: str) -> None:
+    """Keep the stamp's run formatting and let Word calculate the field after pagination."""
     run = node.getparent()
     if run is None:
         message = "Missing frame page-number run"
         raise BuildError(message)
+    # LibreOffice takes the recalculated field's size from the paragraph style.
+    style = run.find(f"../{word_tag('pPr')}/{word_tag('pStyle')}")
+    if style is not None:
+        style.set(word_tag("val"), STAMP_NUMBER_ID)
     node.text = "1"
     field = etree.Element(word_tag("fldSimple"))
-    field.set(word_tag("instr"), "PAGE")
+    field.set(word_tag("instr"), instruction)
     field.set(word_tag("dirty"), "true")
     run.addprevious(field)
     field.append(run)

@@ -20,11 +20,12 @@ DEFAULTS = MappingProxyType(
         "title": "Отчет по учебной технологической (проектно-технологической) практике",
         "org": "ДГТУ, кафедра «ИТ»",
         "designation": "УП.280000.000",
-        "sheets": "55",
         "first_sheet": "1",
         "page_start": 1,
     },
 )
+SHEETS = "sheets"
+FRAME_KEYS = frozenset(DEFAULTS) | {SHEETS}
 
 # DD.DD.DD.XX0000.000 ПЗ — direction, record book, revision, document kind.
 VKR_CIPHER = re.compile(r"^\d{2}\.\d{2}\.\d{2}\.\d{6}\.000 ПЗ$")
@@ -49,14 +50,14 @@ def load_params(manifest: Path, *, continuous: bool = False) -> FrameSettings:
 
 
 def _warn_unknown_keys(frame: dict[str, str | int]) -> None:
-    unknown = sorted(set(frame) - set(DEFAULTS))
+    unknown = sorted(set(frame) - FRAME_KEYS)
     if unknown:
         keys = ", ".join(unknown)
         sys.stdout.write(f"add_frame: WARNING — ignoring unknown [frame] keys: {keys}\n")
 
 
 def _known_frame_settings(frame: FrameSettings) -> FrameSettings:
-    return {key: setting_value for key, setting_value in frame.items() if key in DEFAULTS}
+    return {key: setting_value for key, setting_value in frame.items() if key in FRAME_KEYS}
 
 
 def _check_vkr_designation(config: dict[str, Any], frame_settings: FrameSettings) -> None:

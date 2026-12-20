@@ -2,6 +2,7 @@
 
 import re
 
+from gost_lint.lsp.bibliography_templates import TEMPLATES as BIBLIOGRAPHY_TEMPLATES
 from gost_lint.lsp.completion_block_templates import TEMPLATES as BLOCK_TEMPLATES
 from gost_lint.lsp.completion_tables import TABLE
 from gost_lint.lsp.completion_templates import Template
@@ -26,34 +27,6 @@ GRID = Template(
     ("tbl", "table"),
 )
 LINK = Template("Ссылка", ("link", "ссылка", "["), "[${1:Текст ссылки}](${2:адрес})")
-BIB = "bib"
-BIBLIOGRAPHY = Template(
-    "Источник",
-    (BIB, "источник"),
-    "<!-- #bib:${1:KEY} ${2:Описание источника} -->",
-    (BIB, "source"),
-)
-BIBLIOGRAPHY_BOOK = Template(
-    "Источник book",
-    ("bib-book", "книга"),
-    (
-        '<!-- #bib:${1:KEY} book author="${2:}" title="${3:}" '
-        'place="${4:}" publisher="${5:}" year="${6:}" -->'
-    ),
-    (BIB, "book"),
-)
-BIBLIOGRAPHY_ARTICLE = Template(
-    "Источник article",
-    ("bib-article", "статья"),
-    ('<!-- #bib:${1:KEY} article author="${2:}" title="${3:}" journal="${4:}" year="${5:}" -->'),
-    (BIB, "article"),
-)
-BIBLIOGRAPHY_WEB = Template(
-    "Источник web",
-    ("bib-web", "сайт"),
-    '<!-- #bib:${1:KEY} web title="${2:}" url="${3:}" accessed="${4:}" -->',
-    (BIB, "web"),
-)
 FORMULA = Template(
     "Формула",
     ("eq", "formula", "формула", "latex", "$$"),
@@ -68,10 +41,7 @@ TEMPLATES = (
     FIGURE,
     GRID,
     LINK,
-    BIBLIOGRAPHY,
-    BIBLIOGRAPHY_BOOK,
-    BIBLIOGRAPHY_ARTICLE,
-    BIBLIOGRAPHY_WEB,
+    *BIBLIOGRAPHY_TEMPLATES,
     FORMULA,
     *BLOCK_TEMPLATES,
 )

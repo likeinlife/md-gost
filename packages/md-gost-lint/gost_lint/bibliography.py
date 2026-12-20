@@ -17,6 +17,13 @@ REQUIRED = MappingProxyType(
         "web": ("title", "url", "accessed"),
     },
 )
+OPTIONAL = MappingProxyType(
+    {
+        "book": ("pages", "isbn"),
+        "article": ("volume", "issue", "pages", "doi"),
+        "web": ("author", "site"),
+    },
+)
 FIELD = re.compile(r'\s+(?P<name>[a-z_]+)="(?P<value>[^"]*)"')
 STRUCTURED = re.compile(
     r"^(?P<kind>book|article|web)(?P<body>(?:\s+[a-z]+=\"[^\"]*\")*)\s*$",

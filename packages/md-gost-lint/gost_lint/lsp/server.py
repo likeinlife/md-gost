@@ -4,13 +4,14 @@ from lsprotocol import types
 
 from gost_lint.lsp.code_actions import register_code_actions
 from gost_lint.lsp.completion import Suggestion, complete
+from gost_lint.lsp.completion_bibliography import marker_at
 from gost_lint.lsp.completion_types import EditorOptions
 from gost_lint.lsp.document_links import document_links
 from gost_lint.lsp.events import register_events
 from gost_lint.lsp.formatting import formatting
 from gost_lint.lsp.navigation import hover_title, key_locations, key_range, label_at
 from gost_lint.lsp.semantic_tokens import register_semantic_tokens
-from gost_lint.lsp.session import Cursor, GostServer
+from gost_lint.lsp.session import Cursor, GostServer, open_buffer
 from gost_lint.lsp.toml_complete import toml_completion_items
 
 server = GostServer()
@@ -20,7 +21,7 @@ server.feature(types.TEXT_DOCUMENT_FORMATTING)(formatting)
 server.feature(types.TEXT_DOCUMENT_RANGE_FORMATTING)(formatting)
 register_semantic_tokens(server)
 server.feature(types.TEXT_DOCUMENT_DOCUMENT_LINK, types.DocumentLinkOptions())(document_links)
-MARKUP_TRIGGERS = ("@", ":", "|", "#", "!", "[", "(", "/", "+")
+MARKUP_TRIGGERS = ("@", ":", "|", "#", "!", "[", "(", "/", "+", " ")
 FENCE_TRIGGERS = ("`", "~", "{", ".", '"', "'")
 TOML_TRIGGERS = ("=", '"', "'", "[", ".")
 COMPLETION = types.CompletionOptions(
@@ -56,6 +57,11 @@ def _completion_item(
 @server.feature(types.TEXT_DOCUMENT_COMPLETION, COMPLETION)
 def completion(request: types.CompletionParams) -> list[types.CompletionItem]:
     """Handle completion."""
+    # A space in ordinary prose should neither load the book nor suggest templates.
+    if request.context and request.context.trigger_character == " ":
+        opened = open_buffer(server, request.text_document.uri)
+        if opened is None or marker_at(opened.document, request.position.line) is None:
+            return []
     cursor = server.cursor(request.text_document.uri, request.position)
     if cursor is None:
         return toml_completion_items(server, request, _completion_item)

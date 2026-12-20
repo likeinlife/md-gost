@@ -28,3 +28,13 @@ STYLE_AE = (
     '<w:rPr><w:rFonts w:ascii="ISOCPEUR" w:hAnsi="ISOCPEUR"/><w:i/>'
     '<w:lang w:val="uk-UA"/></w:rPr></w:style>'
 )
+
+STAMP_NUMBER_ID = "GOSTStampNumber"
+STYLE_STAMP_NUMBER = (
+    f'<w:style xmlns:w="{WORD_NAMESPACE}" w:type="paragraph" w:customStyle="1" '
+    f'w:styleId="{STAMP_NUMBER_ID}">'
+    '<w:name w:val="Номер в штампе"/><w:basedOn w:val="ae"/>'
+    '<w:rPr><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>'
+)
+
+FRAME_STYLES = (STYLE_A3, STYLE_AE, STYLE_STAMP_NUMBER)

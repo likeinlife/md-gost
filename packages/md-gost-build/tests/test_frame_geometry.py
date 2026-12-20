@@ -1,10 +1,12 @@
 """A4 form 2 / 2a frame insets from the physical page edge."""
 
 from frame_helpers import check_form
+from lxml.etree import fromstring
 
 from gost_builder.frame import geometry
 from gost_builder.frame.constants import PART_DEFAULT, PART_FIRST
 from gost_builder.frame.headers import build_headers
+from gost_builder.frame.sections import word_tag
 from gost_builder.frame.settings import DEFAULTS
 
 
@@ -46,6 +48,19 @@ def test_frame_size() -> None:
 def test_form_two() -> None:
     first, _default = build_headers(dict(DEFAULTS))
     check_form(first, PART_FIRST)
+
+
+def test_stamp_title_has_no_first_line_indent() -> None:
+    title = "Курсовая работа. Сравнение способов кэширования"
+    first, _default = build_headers({**DEFAULTS, "title": title})
+    header = fromstring(first)
+    for variant in ("Choice", "Fallback"):
+        drawing = next(header.iter(f"{{*}}{variant}"))
+        text = next(node for node in drawing.iter(word_tag("t")) if node.text == title)
+        paragraph = next(text.iterancestors(word_tag("p")))
+        indent = paragraph.find(f"{word_tag('pPr')}/{word_tag('ind')}")
+        assert indent is not None
+        assert indent.get(word_tag("firstLine")) == "0"
 
 
 def test_form_two_a() -> None:

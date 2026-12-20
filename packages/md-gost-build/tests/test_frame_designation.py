@@ -100,10 +100,26 @@ def _check_names(payload: bytes, *names: str) -> None:
 
 def _check_page_field(payload: bytes) -> None:
     header = fromstring(payload)
-    fields = [node for node in header.iter(word_tag("instrText")) if "PAGE" in (node.text or "")]
+    fields = [
+        node for node in header.iter(word_tag("instrText")) if "PAGE" in (node.text or "").split()
+    ]
     assert len(fields) == FRAME_VARIANTS
     for field in fields:
         paragraph = next(field.iterancestors(word_tag("p")))
         alignment = paragraph.find(f"{word_tag('pPr')}/{word_tag('jc')}")
         assert alignment is not None
         assert alignment.get(word_tag("val")) == "right"
+        indent = paragraph.find(f"{word_tag('pPr')}/{word_tag('ind')}")
+        assert indent is not None
+        # 90 twips plus the existing text box inset leave about 2 mm to the frame.
+        assert indent.get(word_tag("right")) == "90"
+        for run in paragraph.iter(word_tag("r")):
+            props = run.find(word_tag("rPr"))
+            assert props is not None
+            fonts = props.find(word_tag("rFonts"))
+            assert fonts is not None
+            assert fonts.get(word_tag("ascii")) == fonts.get(word_tag("hAnsi")) == "Arial"
+            assert props.find(word_tag("i")) is not None
+            size = props.find(word_tag("sz"))
+            assert size is not None
+            assert size.get(word_tag("val")) == "18"

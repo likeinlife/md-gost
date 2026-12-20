@@ -5,13 +5,12 @@ from lxml.etree import _Element as Element
 
 from gost_builder.frame.constants import (
     CT,
+    FRAME_STYLES,
     HEADER_CT,
     HEADER_REL,
     PART_DEFAULT,
     PART_FIRST,
     PR,
-    STYLE_A3,
-    STYLE_AE,
 )
 from gost_builder.frame.sections import word_tag
 
@@ -71,12 +70,13 @@ def _append_relationship(tree: Element, identifier: str, part: str) -> None:
 
 
 def ensure_styles(xml_bytes: bytes) -> bytes:
-    """Handle ensure styles."""
+    """Add missing paragraph styles used by the stamp headers."""
     tree = etree.fromstring(xml_bytes)
     have = set()
     for style_id in tree.findall(word_tag("style")):
         have.add(style_id.get(word_tag("styleId")))
-    for sid, xml in (("a3", STYLE_A3), ("ae", STYLE_AE)):
-        if sid not in have:
-            tree.append(etree.fromstring(xml))
+    for xml in FRAME_STYLES:
+        style = etree.fromstring(xml)
+        if style.get(word_tag("styleId")) not in have:
+            tree.append(style)
     return etree.tostring(tree, xml_declaration=True, encoding="UTF-8", standalone=True)

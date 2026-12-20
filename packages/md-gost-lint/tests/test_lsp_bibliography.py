@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from lsp_client import Client, Message, initialized_client, open_markdown
+from lsp_client import Client, Message, initialized_client, open_markdown, start_client
 
 DOC = "textDocument"
 BIB = "bib:новый"
@@ -27,6 +27,7 @@ EDIT = "edit"
 NEW_TEXT = "newText"
 RANGE = "range"
 VERSION = 7
+SNIPPET = 2
 START = "start"
 END = "end"
 GROUP_LINE = f"📖 {GROUP}"
@@ -59,6 +60,48 @@ def _assert_append(edit: Message, line: int) -> None:
     point = _point(line, 0)
     assert edit[RANGE] == {START: point, END: point}
     assert edit[NEW_TEXT] == f"\r\n{NEW_MARKER}\r\n"
+
+
+class TestCompletion:
+    def test_space_trigger(self, folder: Path) -> None:
+        capabilities = {
+            DOC: {"completion": {"completionItem": {"snippetSupport": True}}},
+            "general": {"positionEncodings": [UTF8]},
+        }
+        with start_client(folder) as client:
+            options = {"rootUri": folder.as_uri(), "capabilities": capabilities}
+            response = client.request("initialize", options)
+            provider = response["capabilities"]["completionProvider"]
+            assert " " in provider["triggerCharacters"]
+            client.notify("initialized", {})
+            self._check_completions(client, folder / BIBLIOGRAPHY)
+            assert client.request("shutdown") is None
+            client.notify("exit", {})
+
+    def _check_completions(self, client: Client, path: Path) -> None:
+        head = f"<!-- #{BIB} "
+        fields = f'{head}web title="Сайт" '
+        open_markdown(client, path, f"{head} -->\n{fields} -->\n ")
+        kinds = self._trigger(client, path, 0, head)
+        assert set(kinds) == {"book", "article", "web"}
+        point = _point(0, len(head.encode()))
+        assert kinds["web"]["insertTextFormat"] == SNIPPET
+        assert kinds["web"]["textEdit"] == {
+            RANGE: {START: point, END: point},
+            NEW_TEXT: 'web title="${1:}" url="${2:}" accessed="${3:}"',
+        }
+        choices = self._trigger(client, path, 1, fields)
+        assert set(choices) == {"url", "accessed", "author", "site"}
+        assert not self._trigger(client, path, 2, " ")
+
+    def _trigger(self, client: Client, path: Path, line: int, prefix: str) -> dict[str, Message]:
+        request = {
+            DOC: {URI: path.as_uri()},
+            "position": _point(line, len(prefix.encode())),
+            "context": {"triggerKind": 2, "triggerCharacter": " "},
+        }
+        choices = client.request("textDocument/completion", request)
+        return {choice["label"]: choice for choice in choices}
 
 
 class TestEditorCommand:

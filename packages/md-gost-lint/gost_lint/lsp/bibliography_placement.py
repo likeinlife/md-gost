@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from lsprotocol import types
 from pygls.workspace.position_codec import PositionCodec
 
+from gost_lint.lsp.bibliography_templates import DESCRIPTION
 from gost_lint.lsp.headings import ATTRIBUTES
 from gost_lint.markdown import Block, Document
 
@@ -14,7 +15,6 @@ SECTION = re.compile(
     r"(?:источников|литературы|ссылок|информационных ресурсов)|источники|литература|библиография)",
     re.IGNORECASE,
 )
-DESCRIPTION = "Описание источника"
 
 
 @dataclass(frozen=True)

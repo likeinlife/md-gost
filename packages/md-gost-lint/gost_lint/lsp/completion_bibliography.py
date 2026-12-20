@@ -1,20 +1,18 @@
-"""Completions inside ``<!-- #bib:… -->`` markers for structured DSTU entries."""
+"""Complete the type and fields of a structured ``<!-- #bib:… -->`` marker."""
 
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from gost_lint.bibliography import FIELD, REQUIRED
+from gost_lint.bibliography import FIELD, OPTIONAL, REQUIRED, parse_entry
+from gost_lint.lsp.bibliography_templates import DESCRIPTION, entry_snippet, field_snippet
+from gost_lint.lsp.completion_templates import template_text
 from gost_lint.lsp.completion_types import Suggestion
 from gost_lint.markdown import Document
 
-MARKER = re.compile(
-    r"^(?P<head><!--\s*#bib:(?P<key>[\w-]*)\s*)(?P<body>.*?)(?P<close>-->)?\s*$",
-)
-KIND_HEAD = re.compile(r"^(?P<kind>[a-z_]*)(?=(?:\s|$))")
-NAME_TAIL = re.compile(r"[a-z_]*")
-NAME_ENDING = re.compile(r"[a-z_]*$")
-KINDS = tuple(REQUIRED)
+# Consume just one separator. The next space may belong to an auto-inserted " -->".
+MARKER = re.compile(r"^\s*<!--\s*#bib:[\w-]+\s")
+TOKEN = re.compile(rf"(?<!\S)(?:{DESCRIPTION}|[a-zA-Z_]*)(?!\S)")
 KIND_DETAIL = {
     "book": "книга / ГОСТ",
     "article": "статья",
@@ -24,13 +22,43 @@ KIND_DETAIL = {
 
 @dataclass(frozen=True)
 class _Slot:
-    """Editable token inside a bibliography marker body."""
+    """A single editable word, possibly empty, between complete fields."""
 
     prefix: str
     start: int
     end: int
     kind: str | None
     present: frozenset[str]
+    closing: str
+
+    def suggestion(
+        self,
+        label: str,
+        detail: str,
+        template: str,
+        *,
+        snippets: bool,
+    ) -> Suggestion:
+        """Replace the whole token, including any suffix to the right of the cursor."""
+        return Suggestion(
+            label,
+            detail,
+            template_text(template, snippets=snippets) + self.closing,
+            self.start,
+            self.end,
+            snippet=snippets,
+            filter_text=f"{DESCRIPTION} {label}" if self.prefix == DESCRIPTION else label,
+        )
+
+
+def marker_at(document: Document, line: int) -> re.Match[str] | None:
+    """Recognize an open or closed marker outside code and other literal blocks."""
+    if line >= len(document.lines):
+        return None
+    found = MARKER.match(document.lines[line])
+    if found is None or not document.is_prose_position(line, 0):
+        return None
+    return found
 
 
 def bibliography_suggestions(
@@ -41,106 +69,67 @@ def bibliography_suggestions(
     snippets: bool,
 ) -> list[Suggestion] | None:
     """Return type or field edits when the cursor is inside a ``#bib:`` marker."""
-    slot = _slot_at(document, line, column)
+    marker = marker_at(document, line)
+    if marker is None:
+        return None
+    slot = _slot(marker, column)
     if slot is None:
         return None
     if slot.kind is None:
         return list(_kinds(slot, snippets=snippets))
-    return list(_fields(slot, snippets=snippets))
+    return list(_fields(slot, slot.kind, snippets=snippets))
 
 
-def _slot_at(document: Document, line: int, column: int) -> _Slot | None:
-    if line >= len(document.lines):
-        return None
-    found = MARKER.match(document.lines[line])
-    if found is None:
-        return None
-    body_start = found.start("body")
-    if column < body_start or column > found.end("body"):
-        return None
-    return _slot(found["body"], body_start, column)
-
-
-def _slot(body: str, offset: int, column: int) -> _Slot | None:
+def _slot(marker: re.Match[str], column: int) -> _Slot | None:
+    offset = marker.end()
+    body, close, _ = marker.string[offset:].partition("-->")
     relative = column - offset
-    if relative < 0 or relative > len(body):
+    token = next(
+        (part for part in TOKEN.finditer(body) if part.start() <= relative <= part.end()),
+        None,
+    )
+    if token is None:
         return None
-    head = KIND_HEAD.match(body)
-    if head is None:
+
+    # Both sides must be valid independently. A word inside a quoted title
+    # leaves an unfinished field to its left, even in an unclosed comment.
+    before = body[: token.start()]
+    after = body[token.end() :]
+    entry = parse_entry(before)
+    if (before.strip() and entry is None) or FIELD.sub("", after).strip():
         return None
-    kind_end = head.end("kind")
-    kind = head["kind"]
-    if relative <= kind_end:
-        return _Slot(kind[:relative], offset, offset + kind_end, None, frozenset())
-    if kind not in REQUIRED:
-        return None
-    return _field_slot(body, offset, relative, kind)
-
-
-def _field_slot(body: str, offset: int, relative: int, kind: str) -> _Slot | None:
-    before = body[:relative]
-    start, prefix = _prefix(before, offset, relative)
-    if start is None:
-        return None
-    tail = NAME_TAIL.match(body, relative)
-    end = offset + (relative if tail is None else tail.end())
-    present = frozenset(match["name"] for match in FIELD.finditer(body))
-    return _Slot(prefix, start, end, kind, present)
-
-
-def _prefix(before: str, offset: int, relative: int) -> tuple[int | None, str]:
-    if before and before[-1] not in " \t":
-        token = NAME_ENDING.search(before)
-        if token is None or not token.group(0):
-            return None, ""
-        return offset + token.start(), token.group(0)
-    return offset + relative, ""
+    prefix = DESCRIPTION if token[0] == DESCRIPTION else body[token.start() : relative].casefold()
+    return _Slot(
+        prefix,
+        offset + token.start(),
+        offset + token.end(),
+        entry.kind if entry else None,
+        frozenset(match["name"] for match in FIELD.finditer(body)),
+        " -->" if not close and not after else "",
+    )
 
 
 def _kinds(slot: _Slot, *, snippets: bool) -> Iterator[Suggestion]:
-    folded = slot.prefix.casefold()
-    for kind in KINDS:
-        if kind.startswith(folded):
-            yield Suggestion(
-                kind,
-                KIND_DETAIL[kind],
-                _kind_text(kind, snippets=snippets),
-                slot.start,
-                slot.end,
-                snippet=snippets,
-                filter_text=kind,
-            )
-
-
-def _fields(slot: _Slot, *, snippets: bool) -> Iterator[Suggestion]:
-    kind = slot.kind
-    if kind is None:
-        return
-    folded = slot.prefix.casefold()
-    for index, name in enumerate(REQUIRED[kind]):
-        if name in slot.present or not name.startswith(folded):
+    for kind, required in REQUIRED.items():
+        if slot.prefix != DESCRIPTION and not kind.startswith(slot.prefix):
             continue
-        text = _field_snippet(name, index + 1) if snippets else f'{name}=""'
-        yield Suggestion(
-            name,
-            f"поле {kind}",
-            text,
-            slot.start,
-            slot.end,
-            snippet=snippets,
-            filter_text=name,
+        fields = ", ".join(required)
+        yield slot.suggestion(
+            kind,
+            f"{KIND_DETAIL[kind]} — {fields}",
+            entry_snippet(kind, slot.present),
+            snippets=snippets,
         )
 
 
-def _kind_text(kind: str, *, snippets: bool) -> str:
-    fields = REQUIRED[kind]
-    if snippets:
-        rendered = [_field_snippet(name, index + 1) for index, name in enumerate(fields)]
-        joined = " ".join(rendered)
-    else:
-        joined = " ".join(f'{name}=""' for name in fields)
-    return f"{kind} {joined}"
-
-
-def _field_snippet(name: str, index: int) -> str:
-    return f'{name}="${{{index}:}}"'
+def _fields(slot: _Slot, kind: str, *, snippets: bool) -> Iterator[Suggestion]:
+    for name in (*REQUIRED[kind], *OPTIONAL[kind]):
+        if name in slot.present or not name.startswith(slot.prefix):
+            continue
+        status = "обязательное" if name in REQUIRED[kind] else "необязательное"
+        yield slot.suggestion(
+            name,
+            f"{status} поле {kind}",
+            field_snippet(name),
+            snippets=snippets,
+        )
